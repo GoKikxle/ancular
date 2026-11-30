@@ -17,6 +17,21 @@ export type Match = {
   confirmed?: boolean;
 };
 
+/**
+ * Safety net for v2 events: only trust how close a photo's face is to the guest's own
+ * selfie. A photo counts as theirs only when it's very close; a little further and we
+ * ask "Is this you?"; anything else (including photos pulled in only because they look
+ * like another match, which can chain onto other people in group and crowd shots) is
+ * not shown. Photos the guest confirmed always stay.
+ */
+const V2_SURE = 0.32;
+const V2_MAYBE = 0.38;
+export function strictV2(list: Match[]): Match[] {
+  return list
+    .filter((m) => m.confirmed || m.distance <= V2_MAYBE)
+    .map((m) => (m.confirmed ? m : { ...m, confidence: m.distance <= V2_SURE ? "sure" : "maybe" }));
+}
+
 type Stage = "consent" | "selfie" | "angle" | "searching" | "results";
 
 type Props = {
@@ -30,7 +45,9 @@ type Props = {
   faceModel?: FaceModel;
 };
 
-export function GuestFinder({ eventId, eventName, hasConsent, initialMatches, preview = false, faceModel = "v1" }: Props) {
+export function GuestFinder({ eventId, eventName, hasConsent, initialMatches: rawInitial, preview = false, faceModel = "v1" }: Props) {
+  const safe = (list: Match[]) => (faceModel === "v2" ? strictV2(list) : list);
+  const initialMatches = safe(rawInitial);
   const [stage, setStage] = useState<Stage>(
     !hasConsent ? "consent" : initialMatches.length ? "results" : "selfie"
   );
@@ -102,7 +119,7 @@ export function GuestFinder({ eventId, eventName, hasConsent, initialMatches, pr
       setStage("selfie");
       return;
     }
-    setMatches((data ?? []) as Match[]);
+    setMatches(safe((data ?? []) as Match[]));
     setSearchedOnce(true);
     setStage("results");
   }
@@ -114,7 +131,7 @@ export function GuestFinder({ eventId, eventName, hasConsent, initialMatches, pr
     refining.current = true;
     const { data } = await runSearch(faceCodes.current);
     refining.current = false;
-    if (data) setMatches(data as Match[]);
+    if (data) setMatches(safe(data as Match[]));
   }
 
   async function withdraw() {
