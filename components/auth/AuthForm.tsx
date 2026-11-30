@@ -172,9 +172,19 @@ export function AuthForm({ mode, next, initialError }: Props) {
         />
       </div>
       <div>
-        <label htmlFor="password" className="label">
-          Password
-        </label>
+        <div className="flex items-baseline justify-between gap-3">
+          <label htmlFor="password" className="label">
+            Password
+          </label>
+          {isLogin && (
+            <Link
+              href={`/forgot-password${next ? `?next=${encodeURIComponent(destination)}` : ""}`}
+              className="t-meta underline underline-offset-4 hover:text-ink"
+            >
+              Forgot password?
+            </Link>
+          )}
+        </div>
         <input
           id="password"
           type="password"
