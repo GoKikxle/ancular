@@ -69,7 +69,7 @@ export async function notifyGuestsPhotosReady(eventId: string): Promise<{ sent: 
   const emails: OutgoingEmail[] = rows.map((r) => {
     const stop = `${siteUrl()}/api/email-opt-out?e=${ev.id}&u=${r.user_id}&t=${optOutToken(ev.id, r.user_id)}`;
     const hi = r.display_name ? `Hi ${esc(r.display_name.split(" ")[0])},` : "Hi,";
-    const html = `<!doctype html><html><body style="margin:0;background:#f4f4f4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#0f0d14">
+    const html = `<!doctype html><html><head><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><style>:root{color-scheme:light only;supported-color-schemes:light only;}</style></head><body style="margin:0;background:#f4f4f4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#0f0d14">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f4;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:4px;overflow:hidden">
 ${cover ? `<tr><td><img src="${esc(cover)}" width="560" alt="${esc(ev.name)}" style="display:block;width:100%;height:auto;border:0"></td></tr>` : ""}
