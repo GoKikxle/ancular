@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { detectAllFaces, preloadFaces, toVectorLiteral } from "@/lib/face";
 import { DETECT_MAX, drawScaled, loadBitmap } from "@/lib/image";
+import { rescanV3 } from "@/lib/rescan-v3";
 
 type State =
   | { step: "idle" }
@@ -18,7 +19,7 @@ type State =
  * found in photos that an earlier upload missed (for example, uploads from a phone whose
  * graphics chip read faces wrongly). Runs in the host's browser like uploads do.
  */
-export function RescanPhotos({ eventId }: { eventId: string }) {
+export function RescanPhotos({ eventId, faceModel = "v2" }: { eventId: string; faceModel?: "v2" | "v3" }) {
   const router = useRouter();
   const [state, setState] = useState<State>({ step: "idle" });
   const stopped = useRef(false);
@@ -28,6 +29,32 @@ export function RescanPhotos({ eventId }: { eventId: string }) {
     setState({ step: "loading" });
     const supabase = createClient();
     try {
+      if (faceModel === "v3") {
+        const { data: photos, error } = await supabase
+          .from("photos")
+          .select("id")
+          .eq("event_id", eventId)
+          .eq("status", "ready")
+          .order("created_at");
+        if (error) throw new Error("load");
+        const list = (photos ?? []).map((p) => ({ id: p.id as string, url: `/api/photos/${p.id}/original` }));
+        setState({ step: "scanning", done: 0, total: list.length });
+        const { failed } = await rescanV3(
+          eventId,
+          list,
+          (done) => setState({ step: "scanning", done, total: list.length }),
+          () => stopped.current
+        );
+        if (stopped.current) {
+          setState({ step: "idle" });
+        } else if (failed) {
+          setState({ step: "error", message: `${failed} photos couldn't be scanned. Run the re-scan again to retry them.` });
+        } else {
+          setState({ step: "finished", photos: list.length });
+        }
+        router.refresh();
+        return;
+      }
       await preloadFaces("v2", "host");
       const { data: photos, error } = await supabase
         .from("photos")

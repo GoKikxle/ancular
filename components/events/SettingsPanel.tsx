@@ -34,7 +34,7 @@ export function SettingsPanel({ event, isOwner }: { event: EventRow; isOwner: bo
 
       <BrandingPanel event={event} />
 
-      {event.face_model === "v1" ? <FaceUpgrade eventId={event.id} /> : <RescanPhotos eventId={event.id} />}
+      {event.face_model === "v1" ? <FaceUpgrade eventId={event.id} /> : <RescanPhotos eventId={event.id} faceModel={event.face_model === "v3" ? "v3" : "v2"} />}
 
       {isOwner && (
         <form action={remove} className="border-t border-hairline pt-8">

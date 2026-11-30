@@ -17,7 +17,7 @@ export type EventRow = {
   /** Free (default) or Event pass unlocked for this event. */
   plan?: "free" | "pass";
   /** Face model for this event's face codes. Missing on rows from before it existed: treat as "v1". */
-  face_model?: "v1" | "v2";
+  face_model?: "v1" | "v2" | "v3";
   /** Branding shown on the invite and "photos coming soon" page. Paths in the public "branding" bucket. */
   brand_logo_path?: string | null;
   brand_cover_path?: string | null;
@@ -70,6 +70,8 @@ export const KIND_LABELS: Record<EventKind, string> = {
 
 /** Consent wording version. v2 adds the 18-or-over confirmation. */
 export const CONSENT_VERSION = "2026-11-v2-18plus";
+/** Consent wording for server-side matching with Amazon Rekognition (v3 events). */
+export const CONSENT_VERSION_V3 = "2026-12-v3-aws-london-18plus";
 
 export function formatEventDate(date: string | null) {
   if (!date) return null;
