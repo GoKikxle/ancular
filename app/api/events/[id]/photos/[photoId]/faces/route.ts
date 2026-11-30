@@ -1,0 +1,60 @@
+import { NextResponse } from "next/server";
+import { hostOrAdmin } from "@/lib/event-access";
+import { deleteFaces, indexPhotoFaces, rekognitionEnabled } from "@/lib/rekognition";
+import { createAdminClient } from "@/lib/supabase/server";
+
+export const maxDuration = 60;
+
+/**
+ * Find the faces in one uploaded photo (v3 events). The browser sends a resized JPEG
+ * (about 2500px on the long side); we index it on AWS and save the faces. Re-sending
+ * replaces the photo's faces, which is how re-scans work.
+ */
+export async function POST(request: Request, { params }: { params: Promise<{ id: string; photoId: string }> }) {
+  const { id: eventId, photoId } = await params;
+  if (!rekognitionEnabled()) return NextResponse.json({ error: "Face matching isn't set up." }, { status: 503 });
+
+  const { allowed } = await hostOrAdmin(eventId);
+  if (!allowed) return NextResponse.json({ error: "Only the event's host can do this." }, { status: 403 });
+
+  const admin = createAdminClient();
+  const { data: photo } = await admin.from("photos").select("id, event_id").eq("id", photoId).maybeSingle();
+  if (!photo || photo.event_id !== eventId) return NextResponse.json({ error: "Photo not found." }, { status: 404 });
+
+  const bytes = new Uint8Array(await request.arrayBuffer());
+  if (bytes.length < 1000 || bytes.length > 5 * 1024 * 1024) {
+    return NextResponse.json({ error: "That photo couldn't be read." }, { status: 400 });
+  }
+
+  // Replace any faces from an earlier scan.
+  const { data: old } = await admin.from("faces").select("id, rk_face_id").eq("photo_id", photoId);
+  const oldRk = (old ?? []).map((f) => f.rk_face_id as string | null).filter((x): x is string => !!x);
+
+  let faces;
+  try {
+    faces = await indexPhotoFaces(eventId, photoId, bytes);
+  } catch (err) {
+    console.error("indexPhotoFaces", err);
+    return NextResponse.json({ error: "Couldn't read the faces in this photo. Try again." }, { status: 502 });
+  }
+
+  if (old?.length) {
+    await admin.from("faces").delete().eq("photo_id", photoId);
+    if (oldRk.length) await deleteFaces(eventId, oldRk).catch(() => undefined);
+  }
+  if (faces.length) {
+    const { error } = await admin.from("faces").insert(
+      faces.map((f) => ({ event_id: eventId, photo_id: photoId, rk_face_id: f.faceId, box: f.box }))
+    );
+    if (error) {
+      await deleteFaces(eventId, faces.map((f) => f.faceId)).catch(() => undefined);
+      return NextResponse.json({ error: "Couldn't save the faces. Try again." }, { status: 500 });
+    }
+  }
+  await admin
+    .from("photos")
+    .update({ status: "ready", face_count: faces.length, indexed_at: new Date().toISOString() })
+    .eq("id", photoId);
+
+  return NextResponse.json({ faces: faces.length });
+}

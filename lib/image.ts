@@ -6,7 +6,7 @@ export async function loadBitmap(file: Blob): Promise<ImageBitmap> {
   return createImageBitmap(file, { imageOrientation: "from-image" });
 }
 
-export function drawScaled(bitmap: ImageBitmap, maxSide: number): HTMLCanvasElement {
+export function drawScaled(bitmap: ImageBitmap | HTMLCanvasElement, maxSide: number): HTMLCanvasElement {
   const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);

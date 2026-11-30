@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { grantPreviewConsent, withdrawPreviewConsent } from "@/app/e/[code]/actions";
 import { createClient } from "@/lib/supabase/client";
-import { CONSENT_VERSION } from "@/lib/events";
+import { CONSENT_VERSION, CONSENT_VERSION_V3 } from "@/lib/events";
 import { plainError } from "@/lib/errors";
 import { toVectorLiteral, type FaceModel } from "@/lib/face";
 import { ConsentStep } from "./ConsentStep";
@@ -72,7 +72,7 @@ export function GuestFinder({ eventId, eventName, hasConsent, initialMatches: ra
     }
     const { error: err } = await createClient().rpc("grant_face_consent", {
       p_event: eventId,
-      p_wording_version: CONSENT_VERSION,
+      p_wording_version: faceModel === "v3" ? CONSENT_VERSION_V3 : CONSENT_VERSION,
       p_adult: true,
     });
     if (err) {
@@ -84,7 +84,19 @@ export function GuestFinder({ eventId, eventName, hasConsent, initialMatches: ra
 
   // Ask the database for photos matching these selfie codes. Falls back to the
   // older one-code search if the database hasn't been updated yet.
+  /** v3: the selfies go to the server, are compared on AWS, and aren't stored. */
+  async function runSearchV3(images: Blob[]): Promise<{ data: Match[] | null; error: { message: string } | null }> {
+    const form = new FormData();
+    images.forEach((b, i) => form.append("selfie", b, `selfie-${i}.jpg`));
+    const res = await fetch(`/api/events/${eventId}/search`, { method: "POST", body: form }).catch(() => null);
+    if (!res) return { data: null, error: { message: "Could not search just now. Check your connection and try again." } };
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) return { data: null, error: { message: body.error ?? "Could not search just now. Try again." } };
+    return { data: (body.matches ?? []) as Match[], error: null };
+  }
+
   async function runSearch(codes: number[][]) {
+    if (faceModel === "v3") return runSearchV3(selfies.current);
     const supabase = createClient();
     const res = await supabase.rpc("find_my_photos", {
       p_event: eventId,
@@ -94,6 +106,13 @@ export function GuestFinder({ eventId, eventName, hasConsent, initialMatches: ra
       return supabase.rpc("match_my_face", { p_event: eventId, p_embedding: toVectorLiteral(codes[0]) });
     }
     return res;
+  }
+
+  // v3: selfies kept in memory only, for the head-turned step and refreshing results.
+  const selfies = useRef<Blob[]>([]);
+  function gotFrontImage(jpeg: Blob) {
+    selfies.current = [jpeg];
+    setStage("angle");
   }
 
   // First selfie done: ask for a quick second one with the head turned.
@@ -127,7 +146,8 @@ export function GuestFinder({ eventId, eventName, hasConsent, initialMatches: ra
   // Quietly search again after a confirmation: confirmed photos act as extra
   // reference faces, which finds side profiles the selfie alone missed.
   async function refine() {
-    if (preview || faceCodes.current.length === 0 || refining.current) return;
+    if (preview || refining.current) return;
+    if (faceModel === "v3" ? selfies.current.length === 0 : faceCodes.current.length === 0) return;
     refining.current = true;
     const { data } = await runSearch(faceCodes.current);
     refining.current = false;
@@ -136,6 +156,7 @@ export function GuestFinder({ eventId, eventName, hasConsent, initialMatches: ra
 
   async function withdraw() {
     faceCodes.current = [];
+    selfies.current = [];
     if (preview) {
       const result = await withdrawPreviewConsent(eventId);
       if (result.error) {
@@ -165,17 +186,18 @@ export function GuestFinder({ eventId, eventName, hasConsent, initialMatches: ra
         </p>
       )}
 
-      {stage === "consent" && <ConsentStep eventName={eventName} onAgree={agree} />}
+      {stage === "consent" && <ConsentStep eventName={eventName} onAgree={agree} onDevice={faceModel !== "v3"} />}
 
       {stage === "selfie" && (
         <div className="max-w-xl">
           <p className="t-meta">Step 1 of 2</p>
           <h1 className="display mt-3">Take a selfie</h1>
           <p className="t-lead t-muted mt-5">
-            Face the camera in good light, just you in the picture. The photo stays on your phone.
+            Face the camera in good light, just you in the picture.{" "}
+            {faceModel === "v3" ? "It's only used to find your photos and isn't kept." : "The photo stays on your phone."}
           </p>
           <div className="mt-8">
-            <SelfieCamera onFace={gotFront} model={faceModel} />
+            <SelfieCamera onFace={gotFront} onImage={gotFrontImage} model={faceModel} />
           </div>
           {searchedOnce && (
             <button type="button" className="btn btn-quiet btn-lg mt-2 w-full max-w-sm" onClick={() => setStage("results")}>
@@ -194,7 +216,16 @@ export function GuestFinder({ eventId, eventName, hasConsent, initialMatches: ra
             the side.
           </p>
           <div className="mt-8">
-            <SelfieCamera key="angle" onFace={(code) => search([...faceCodes.current, code])} model={faceModel} angled />
+            <SelfieCamera
+              key="angle"
+              onFace={(code) => search([...faceCodes.current, code])}
+              onImage={(jpeg) => {
+                selfies.current = [...selfies.current.slice(0, 1), jpeg];
+                search([]);
+              }}
+              model={faceModel}
+              angled
+            />
           </div>
           <button
             type="button"

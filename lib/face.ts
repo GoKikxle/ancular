@@ -15,7 +15,8 @@ type FaceApi = typeof import("@vladmandic/face-api");
  * with turned heads and side profiles.
  * New events use v2; older events move over when the host re-scans them.
  */
-export type FaceModel = "v1" | "v2";
+/** v1/v2 read faces in the browser; v3 sends photos to Amazon Rekognition on the server. */
+export type FaceModel = "v1" | "v2" | "v3";
 
 const loaders: Partial<Record<string, Promise<FaceApi>>> = {};
 

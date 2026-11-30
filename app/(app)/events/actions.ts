@@ -1,5 +1,7 @@
 "use server";
 
+import { deleteCollection, deleteFaces, rekognitionEnabled } from "@/lib/rekognition";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isEmailVerified } from "@/lib/auth";
@@ -67,6 +69,8 @@ export async function createEvent(_: FormState, form: FormData): Promise<FormSta
       venue: f.venue,
       join_mode: f.joinMode,
       face_retention_days: f.retention,
+      // New events match faces with Amazon Rekognition when it's set up.
+      ...(rekognitionEnabled() ? { face_model: "v3" } : {}),
     })
     .select("id")
     .single();
@@ -157,7 +161,15 @@ export async function deleteEvent(eventId: string, _: FormState, form: FormData)
     redirect("/dashboard");
   }
 
-  // Photos first (storage), then the database rows. Face codes and matches cascade.
+  // Face data held by AWS first, then photos (storage), then the database rows.
+  if (rekognitionEnabled()) {
+    try {
+      await deleteCollection(eventId);
+    } catch {
+      return { error: "Couldn't delete the face data. Try again." };
+    }
+  }
+  // Face codes and matches in the database cascade with the event.
   try {
     await deletePrefix(eventPrefix(eventId));
   } catch {
@@ -166,6 +178,13 @@ export async function deleteEvent(eventId: string, _: FormState, form: FormData)
   const { error } = await supabase.from("events").delete().eq("id", eventId);
   if (error) return { error: plainError(error.message, "Could not delete this event. Try again.") };
   redirect("/dashboard");
+}
+
+/** AWS face ids for these photos, read before the rows cascade away. */
+async function rekognitionFaceIds(supabase: Awaited<ReturnType<typeof getUser>>["supabase"], photoIds: string[]) {
+  if (!rekognitionEnabled() || photoIds.length === 0) return [];
+  const { data } = await supabase.from("faces").select("rk_face_id").in("photo_id", photoIds).not("rk_face_id", "is", null);
+  return (data ?? []).map((f) => f.rk_face_id as string);
 }
 
 /** Delete many photos at once (host only; row level security refuses anyone else). */
@@ -179,12 +198,14 @@ export async function deletePhotos(eventId: string, photoIds: string[]): Promise
     revalidatePath(`/events/${eventId}`);
     return { deleted };
   }
+  const rkIds = await rekognitionFaceIds(supabase, ids);
   const { data, error } = await supabase
     .from("photos")
     .delete()
     .eq("event_id", eventId)
     .in("id", ids)
     .select("id");
+  if (!error && rkIds.length) await deleteFaces(eventId, rkIds).catch(() => undefined);
   if (error) return { deleted: 0, error: "Couldn't delete those photos. Try again." };
   const gone = (data ?? []).map((row) => row.id as string);
   // Remove the files in small batches so one slow request doesn't hold up the rest.
@@ -204,7 +225,9 @@ export async function deletePhoto(eventId: string, photoId: string) {
     revalidatePath(`/events/${eventId}`);
     return;
   }
+  const rkIds = await rekognitionFaceIds(supabase, [photoId]);
   const { error } = await supabase.from("photos").delete().eq("id", photoId).eq("event_id", eventId);
+  if (!error && rkIds.length) await deleteFaces(eventId, rkIds).catch(() => undefined);
   if (!error) {
     await deletePrefix(`${eventPrefix(eventId)}${photoId}/`).catch(() => undefined);
   }

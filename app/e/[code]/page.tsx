@@ -80,7 +80,7 @@ export default async function InvitePage({
   // Only events missing from Supabase come from the local preview store.
   // A live invite must not be replaced, even for a signed-out visitor.
   let fromPreviewStore = false;
-  let previewFaceModel: "v1" | "v2" = "v1";
+  let previewFaceModel: "v1" | "v2" | "v3" = "v1";
   if (!invite && previewEnabled()) {
     const preview = await getPreviewEventByInviteCode(code);
     if (preview) {
@@ -210,7 +210,7 @@ export default async function InvitePage({
         <h1 className="display">Find every photo you&apos;re in</h1>
         <p className="t-lead t-muted mt-5">
           Create a free account or sign in, then take one selfie. You&apos;ll
-          only see photos of you, and your selfie stays on your phone.
+          only see photos of you, and your selfie is never kept.
         </p>
         <div className="mt-8 flex flex-col gap-2">
           {fromPreviewStore ? (
@@ -249,8 +249,7 @@ export default async function InvitePage({
       <Shell header={header}>
         <h1 className="display">Confirm your email to continue</h1>
         <p className="t-lead t-muted mb-8 mt-5">
-          We need a confirmed email before you can join this event. Your selfie
-          still stays on your phone.
+          We need a confirmed email before you can join this event.
         </p>
         <ConfirmEmailPanel
           email={user.email}
@@ -355,7 +354,7 @@ export default async function InvitePage({
         eventName={invite.name}
         hasConsent={!!consent?.adult_confirmed}
         initialMatches={(matches ?? []) as Match[]}
-        faceModel={(eventModel?.face_model as "v1" | "v2" | undefined) ?? "v1"}
+        faceModel={(eventModel?.face_model as "v1" | "v2" | "v3" | undefined) ?? "v1"}
       />
     </Shell>
   );

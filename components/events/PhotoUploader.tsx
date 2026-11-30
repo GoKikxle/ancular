@@ -26,9 +26,14 @@ type UploadTarget = { url: string; headers: Record<string, string> };
 const UPLOADS = 4;
 const PREPARED_AHEAD = 6;
 
+/** v3: the copy sent to Rekognition to find faces (big enough for faces in crowd shots, under 5 MB). */
+const RK_MAX = 2560;
+
 type Prepared = {
   item: Item;
   faces: { embedding: number[]; box: unknown }[];
+  /** v3 only: JPEG for server-side face finding. */
+  detect?: Blob;
   preview: Blob;
   thumb: Blob;
   width: number;
@@ -116,6 +121,16 @@ export function PhotoUploader({ eventId, faceModel = "v1" }: { eventId: string; 
       update(item.id, { state: "working" });
       try {
         const bitmap = await loadBitmap(item.file);
+        if (faceModel === "v3") {
+          const [preview, thumb, detect] = await Promise.all([
+            canvasToJpeg(drawScaled(bitmap, PREVIEW_MAX), 0.82),
+            canvasToJpeg(drawScaled(bitmap, THUMB_MAX), 0.78),
+            canvasToJpeg(drawScaled(bitmap, RK_MAX), 0.88),
+          ]);
+          const { width, height } = bitmap;
+          bitmap.close();
+          return { item, faces: [], preview, thumb, detect, width, height };
+        }
         const faces = await detectAllFaces(drawScaled(bitmap, DETECT_MAX), faceModel);
         const [preview, thumb] = await Promise.all([
           canvasToJpeg(drawScaled(bitmap, PREVIEW_MAX), 0.82),
@@ -165,6 +180,18 @@ export function PhotoUploader({ eventId, faceModel = "v1" }: { eventId: string; 
           const doneData = await done.json().catch(() => ({}));
           if (!done.ok) throw new Error(doneData.error ?? "Upload failed");
           update(item.id, { state: "done", faces: faces.length });
+          return;
+        }
+
+        if (faceModel === "v3" && p.detect) {
+          const found = await fetch(`/api/events/${eventId}/photos/${photoId}/faces`, {
+            method: "POST",
+            headers: { "Content-Type": "image/jpeg" },
+            body: p.detect,
+          });
+          const foundData = await found.json().catch(() => ({}));
+          if (!found.ok) throw new Error(foundData.error ?? "The upload failed. Try again.");
+          update(item.id, { state: "done", faces: foundData.faces ?? 0 });
           return;
         }
 
@@ -233,7 +260,8 @@ export function PhotoUploader({ eventId, faceModel = "v1" }: { eventId: string; 
     }));
     setItems((list) => [...list, ...newItems]);
 
-    if (modelState !== "ready") {
+    if (modelState !== "ready" && faceModel === "v3") setModelState("ready");
+    else if (modelState !== "ready") {
       setModelState("loading");
       try {
         await preloadFaces(faceModel, "host");

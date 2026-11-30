@@ -3,14 +3,31 @@
 import { useState } from "react";
 import Link from "next/link";
 
-const POINTS = [
+const POINTS_DEVICE = [
   ["Your selfie stays on your phone.", "Ancular reads a face code from it on this device and only sends that code to search."],
   ["The code is used once.", "We compare it with the faces in this event's photos, then throw it away."],
   ["Only you see the results.", "Not the host, not other guests."],
   ["You can undo this.", "Delete your face data for this event at any time from this page."],
 ] as const;
 
-export function ConsentStep({ eventName, onAgree }: { eventName: string; onAgree: () => Promise<void> }) {
+const POINTS = [
+  ["Your selfie is used once.", "It's sent securely to our face matching provider (Amazon Web Services, in London), compared with the faces in this event's photos, and not stored."],
+  ["Only this event.", "We only compare it with photos from this event."],
+  ["Only you see the results.", "Not the host, not other guests."],
+  ["You can undo this.", "Delete your face data for this event at any time from this page."],
+] as const;
+
+export function ConsentStep({
+  eventName,
+  onAgree,
+  onDevice = false,
+}: {
+  eventName: string;
+  onAgree: () => Promise<void>;
+  /** Older events read faces on the phone; newer ones match on the server. */
+  onDevice?: boolean;
+}) {
+  const points = onDevice ? POINTS_DEVICE : POINTS;
   const [checked, setChecked] = useState(false);
   const [adult, setAdult] = useState(false);
   const [under18, setUnder18] = useState(false);
@@ -53,7 +70,7 @@ export function ConsentStep({ eventName, onAgree }: { eventName: string; onAgree
       <p className="t-lead t-muted mt-5">Four things to know. It takes a few seconds to read.</p>
 
       <ol className="mt-8 border-t border-hairline md:mt-10">
-        {POINTS.map(([title, body], i) => (
+        {points.map(([title, body], i) => (
           <li key={title} className="grid grid-cols-[2rem_1fr] border-b border-hairline py-4">
             <span className="t-meta tabular-nums">{String(i + 1).padStart(2, "0")}</span>
             <div>

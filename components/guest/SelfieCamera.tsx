@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SELFIE_PROBLEMS, preloadFaces, readSelfie, type FaceModel } from "@/lib/face";
-import { drawScaled, loadBitmap } from "@/lib/image";
+import { canvasToJpeg, drawScaled, loadBitmap } from "@/lib/image";
 
 type CameraState = "starting" | "live" | "blocked" | "checking";
 
@@ -12,10 +12,13 @@ type CameraState = "starting" | "live" | "blocked" | "checking";
  */
 export function SelfieCamera({
   onFace,
+  onImage,
   model = "v1",
   angled = false,
 }: {
-  onFace: (embedding: number[]) => void;
+  onFace?: (embedding: number[]) => void;
+  /** v3: the selfie as a JPEG, sent to the server to search and not stored. */
+  onImage?: (jpeg: Blob) => void;
   model?: FaceModel;
   /** Second selfie with the head turned: the face finder is allowed to be less sure. */
   angled?: boolean;
@@ -29,9 +32,13 @@ export function SelfieCamera({
 
   useEffect(() => {
     let cancelled = false;
-    preloadFaces(model, "guest")
-      .then(() => !cancelled && setModelReady(true))
-      .catch(() => !cancelled && setProblem("Couldn't load the face finder. Check your connection and refresh."));
+    if (model === "v3") {
+      queueMicrotask(() => !cancelled && setModelReady(true));
+    } else {
+      preloadFaces(model, "guest")
+        .then(() => !cancelled && setModelReady(true))
+        .catch(() => !cancelled && setProblem("Couldn't load the face finder. Check your connection and refresh."));
+    }
 
     if (!navigator.mediaDevices?.getUserMedia) {
       queueMicrotask(() => !cancelled && setCamera("blocked"));
@@ -62,10 +69,16 @@ export function SelfieCamera({
   async function check(source: HTMLCanvasElement) {
     setProblem(null);
     setCamera((c) => (c === "live" ? "checking" : c));
+    if (model === "v3") {
+      const jpeg = await canvasToJpeg(drawScaled(source, 1280), 0.9);
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+      onImage?.(jpeg);
+      return;
+    }
     const result = await readSelfie(source, { model, angled });
     if (result.ok) {
       streamRef.current?.getTracks().forEach((t) => t.stop());
-      onFace(result.face.embedding);
+      onFace?.(result.face.embedding);
       return;
     }
     setProblem(SELFIE_PROBLEMS[result.reason]);

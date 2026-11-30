@@ -17,8 +17,9 @@ const sections = [
     title: "Face data and how it's made",
     body: [
       "To match a selfie to event photos, Ancular turns each face into a face code: a list of numbers that describes the shape of a face. Face codes are biometric data. UK GDPR treats them as special category data, and the Nigeria Data Protection Act 2023 treats them as sensitive personal data.",
-      "Face codes for event photos are created in the host's browser while the photos upload, and stored with the event.",
-      "Your selfie is read on your own phone. The image is never uploaded. Only its face code is sent to search the event once, and it isn't saved.",
+      "For new events, faces are read and matched by our face matching provider, Amazon Web Services (Amazon Rekognition), in its London (UK) region. When a host uploads a photo, a copy is sent to AWS, which stores a face code for each face in it in a collection that belongs only to that event.",
+      "When you search, your selfie is sent securely to AWS, compared with that event's face codes, and not stored by us or by AWS. Only the list of matching photos is saved, so you can see your results.",
+      "Some older events read faces in the browser instead: there, your selfie is read on your own phone and only its face code is sent to search.",
     ],
   },
   {
@@ -40,7 +41,7 @@ const sections = [
   {
     title: "How long we keep it",
     body: [
-      "Face codes for an event are deleted automatically after the host's retention period, 30 days after the event by default. Hosts can delete an event, and everything in it, at any time.",
+      "Face codes for an event, including those held by AWS, are deleted automatically after the host's retention period, 30 days after the event by default. When a host deletes a photo or an event, its face codes are deleted too.",
     ],
   },
   {
@@ -52,7 +53,7 @@ const sections = [
   {
     title: "Where your data is kept",
     body: [
-      "Your account, event details and face codes are stored with Supabase in the European Union (Ireland). Photos are stored with our storage provider, and the website is served by Vercel. These providers only process data to run Ancular, under data processing agreements.",
+      "Your account, event details and face codes are stored with Supabase in the European Union (Ireland). Face matching for new events runs on Amazon Web Services in London (UK). Photos are stored with our storage provider, and the website is served by Vercel. These providers only process data to run Ancular, under data processing agreements.",
       "For users in Nigeria this is a transfer outside Nigeria, and for users in the UK a transfer to the EU. Both are made with the safeguards the NDPA and the UK GDPR require.",
     ],
   },
@@ -83,7 +84,7 @@ const sections = [
 ];
 
 const short = [
-  "Your selfie is read on your phone and never uploaded.",
+  "Your selfie is only used to search, then discarded.",
   "Face matching only happens after you agree, per event.",
   "Guests only see photos they appear in.",
   "Face data is deleted after the event, 30 days by default.",

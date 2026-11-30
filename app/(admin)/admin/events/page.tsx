@@ -1,4 +1,5 @@
 import { Fact, KpiTile, LoadError, PageHead } from "@/components/admin/AdminParts";
+import { MoveToRekognition } from "@/components/admin/MoveToRekognition";
 import { loadOverview, n, pct, when } from "@/lib/admin-overview";
 
 export default async function AdminEvents() {
@@ -69,6 +70,7 @@ export default async function AdminEvents() {
           </table>
         </div>
       </section>
+      <MoveToRekognition />
       <p className="t-meta max-w-2xl">Selfie searches record only how many photos were found, never a face.</p>
     </div>
   );
