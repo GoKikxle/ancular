@@ -28,6 +28,7 @@ export function AuthForm({ mode, next, initialError }: Props) {
   const [error, setError] = useState<string | null>(initialError ?? null);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [needsConfirm, setNeedsConfirm] = useState(false);
+  const [existingAccount, setExistingAccount] = useState(false);
 
   const callbackUrl = () =>
     `${window.location.origin}/auth/callback?next=${encodeURIComponent(destination)}`;
@@ -35,6 +36,7 @@ export function AuthForm({ mode, next, initialError }: Props) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setExistingAccount(false);
 
     if (!isLogin && !isAdult) {
       setError("Ancular accounts are for adults. Ask a parent or guardian to search for you.");
@@ -69,6 +71,12 @@ export function AuthForm({ mode, next, initialError }: Props) {
           options: { emailRedirectTo: callbackUrl(), data: { full_name: name.trim() } },
         });
         if (err) throw err;
+        // Email already registered: Supabase returns a user with no identities and sends no email.
+        if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          setExistingAccount(true);
+          setLoading(false);
+          return;
+        }
         // Confirm-email on: no session until they click the link.
         if (!data.session || (data.user && !isEmailVerified(data.user))) {
           setNeedsConfirm(true);
@@ -208,6 +216,24 @@ export function AuthForm({ mode, next, initialError }: Props) {
           />
           <span>I&apos;m 18 or older</span>
         </label>
+      )}
+
+      {existingAccount && (
+        <div role="alert" className="t-ui rounded-[4px] bg-fill px-3 py-2.5">
+          <p>You already have an Ancular account with this email. Sign in to continue.</p>
+          <p className="pt-2">
+            <Link href={switchHref} className="font-semibold text-ink underline underline-offset-4">
+              Sign in
+            </Link>
+            {" · "}
+            <Link
+              href={`/forgot-password${next ? `?next=${encodeURIComponent(destination)}` : ""}`}
+              className="font-semibold text-ink underline underline-offset-4"
+            >
+              Forgot password?
+            </Link>
+          </p>
+        </div>
       )}
 
       {error && (
