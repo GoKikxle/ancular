@@ -59,6 +59,11 @@ export function loadFaceApi(
   return loaders[key]!;
 }
 
+/** Forget loaded models so they load again on the current backend (after a backend switch). */
+export function resetFaceApi() {
+  for (const k of Object.keys(loaders)) delete loaders[k];
+}
+
 export type DetectedFace = {
   embedding: number[];
   /** Fractions of the image size */

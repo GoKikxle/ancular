@@ -52,7 +52,6 @@ export function PhotoUploader({ eventId, faceModel = "v1" }: { eventId: string; 
   const busy = items.some((i) => i.state === "waiting" || i.state === "working");
   const done = items.filter((i) => i.state === "done").length;
   const failed = items.filter((i) => i.state === "failed").length;
-  const facesFound = items.reduce((n, i) => n + (i.faces ?? 0), 0);
 
   useEffect(() => {
     let cancelled = false;
@@ -239,13 +238,13 @@ export function PhotoUploader({ eventId, faceModel = "v1" }: { eventId: string; 
       try {
         await preloadFaces(faceModel, "host");
         setModelState("ready");
-      } catch {
+      } catch (err) {
         setModelState("error");
-        setItems((list) =>
-          list.map((i) =>
-            i.state === "waiting" ? { ...i, state: "failed", error: "Face finder didn't load. Check your connection." } : i
-          )
-        );
+        const msg =
+          err instanceof Error && err.message === "FACE_CHECK_FAILED"
+            ? "This device can't scan faces reliably. Please upload from a computer."
+            : "Face finder didn't load. Check your connection.";
+        setItems((list) => list.map((i) => (i.state === "waiting" ? { ...i, state: "failed", error: msg } : i)));
         return;
       }
     }
@@ -305,7 +304,6 @@ export function PhotoUploader({ eventId, faceModel = "v1" }: { eventId: string; 
             <p className="t-item">
               {busy ? `Uploading: ${done + failed} of ${total} done` : `${done} of ${total} uploaded`}
             </p>
-            <p className="t-meta">{facesFound} faces in these photos</p>
           </div>
           <div className="mt-3 h-1 overflow-hidden rounded-full bg-fill">
             <div className="h-full rounded-full bg-ink transition-[width] duration-300" style={{ width: `${pct}%` }} />
