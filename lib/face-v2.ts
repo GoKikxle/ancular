@@ -13,7 +13,7 @@
  * Model file: /public/models/faceres.json (+ .bin, about 7 MB).
  */
 
-import { cropCanvas, iou, loadFaceApi, sizeOf, type DetectedFace, type Drawable, type SelfieCheck } from "./face";
+import { cropCanvas, iou, loadFaceApi, resetFaceApi, sizeOf, type DetectedFace, type Drawable, type SelfieCheck } from "./face";
 
 type FaceApi = typeof import("@vladmandic/face-api");
 type Graph = { execute: (x: unknown) => unknown };
@@ -35,8 +35,84 @@ async function loadFaceres(faceapi: FaceApi): Promise<Graph> {
   return graph;
 }
 
-/** Load the detector for this mode plus the v2 face reader. */
+type TfBackend = {
+  getBackend: () => string;
+  setBackend: (name: string) => Promise<boolean>;
+  ready: () => Promise<void>;
+};
+
+const checked: Partial<Record<"host" | "guest", Promise<void>>> = {};
+
+function cosine(a: number[], b: number[]) {
+  let s = 0;
+  for (let i = 0; i < a.length; i++) s += a[i] * b[i];
+  return s;
+}
+
+/**
+ * Some phone graphics chips run the face models with too little precision: faces go
+ * unfound and face codes come out wrong, with no error. Before scanning anything we run
+ * the models on a known test photo and compare with the right answer. If this device
+ * gets it wrong, we switch to the slower but exact WebAssembly engine and check again.
+ */
+async function selfCheck(faceapi: FaceApi, model: Graph, mode: "host" | "guest"): Promise<boolean> {
+  const [img, ref] = await Promise.all([
+    new Promise<HTMLImageElement>((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = reject;
+      i.src = "/models/selftest.jpg";
+    }),
+    fetch("/models/selftest.json").then((r) => r.json() as Promise<{ box: PixelBox; embedding: number[] }>),
+  ]);
+  const canvas = document.createElement("canvas");
+  canvas.width = img.naturalWidth;
+  canvas.height = img.naturalHeight;
+  canvas.getContext("2d")!.drawImage(img, 0, 0);
+  const options =
+    mode === "host"
+      ? new faceapi.SsdMobilenetv1Options({ minConfidence: 0.5 })
+      : new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.5 });
+  const found = await faceapi.detectAllFaces(canvas, options);
+  if (found.length < 2) return false; // the test photo has two clear faces
+  return cosine(readFace(faceapi, model, canvas, ref.box), ref.embedding) >= 0.9;
+}
+
+/** Move to the WebAssembly engine and load the models again there. */
+async function switchToWasm(faceapi: FaceApi) {
+  const tf = faceapi.tf as unknown as TfBackend;
+  await tf.setBackend("wasm");
+  await tf.ready();
+  if (faceapi.nets.ssdMobilenetv1.isLoaded) faceapi.nets.ssdMobilenetv1.dispose();
+  if (faceapi.nets.tinyFaceDetector.isLoaded) faceapi.nets.tinyFaceDetector.dispose();
+  resetFaceApi();
+  graph = null;
+}
+
+/**
+ * Check the engine works on this device; if not, switch to WebAssembly and check again.
+ * Throws FACE_CHECK_FAILED if neither engine gives the right answer.
+ */
+async function ensureEngine(mode: "host" | "guest") {
+  const faceapi = await loadFaceApi(mode, { detectorOnly: true });
+  if (await selfCheck(faceapi, await loadFaceres(faceapi), mode)) return;
+  if ((faceapi.tf as unknown as TfBackend).getBackend() !== "wasm") {
+    await switchToWasm(faceapi);
+    const fa = await loadFaceApi(mode, { detectorOnly: true });
+    if (await selfCheck(fa, await loadFaceres(fa), mode)) return;
+  }
+  throw new Error("FACE_CHECK_FAILED");
+}
+
+/** Load the detector for this mode plus the v2 face reader, checked on this device. */
 export async function loadV2(mode: "host" | "guest") {
+  if (!checked[mode]) {
+    checked[mode] = ensureEngine(mode).catch((err) => {
+      delete checked[mode];
+      throw err;
+    });
+  }
+  await checked[mode];
   const faceapi = await loadFaceApi(mode, { detectorOnly: true });
   const model = await loadFaceres(faceapi);
   return { faceapi, model };
@@ -69,8 +145,24 @@ function readFace(faceapi: FaceApi, model: Graph, source: Drawable, box: PixelBo
   return values.map((v) => v / n);
 }
 
-/** All faces in a group photo: whole frame plus zoomed-in quarters for crowds, as in v1. */
+/**
+ * All faces in a group photo. When a photo comes back with no faces, we check the engine
+ * again before trusting that: on phones the graphics engine can fail partway through a
+ * batch (often when memory runs low) and then silently find nothing.
+ */
 export async function detectAllFacesV2(input: HTMLCanvasElement): Promise<DetectedFace[]> {
+  const faces = await scanFacesV2(input);
+  if (faces.length > 0) return faces;
+  const { faceapi, model } = await loadV2("host");
+  if (await selfCheck(faceapi, model, "host")) return faces; // engine is fine: there really are no faces
+  delete checked.host;
+  if ((faceapi.tf as unknown as TfBackend).getBackend() !== "wasm") await switchToWasm(faceapi);
+  await loadV2("host"); // checks the engine again, or throws FACE_CHECK_FAILED
+  return scanFacesV2(input);
+}
+
+/** Whole frame plus zoomed-in quarters for crowds, as in v1. */
+async function scanFacesV2(input: HTMLCanvasElement): Promise<DetectedFace[]> {
   const { faceapi, model } = await loadV2("host");
   const W = input.width;
   const H = input.height;

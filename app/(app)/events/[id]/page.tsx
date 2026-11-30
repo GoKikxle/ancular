@@ -96,7 +96,6 @@ export default async function EventPage({
   if (!event) notFound();
   const allowance: EventAllowance | null = user && billingEnabled() ? await readEventAllowance(supabase, id) : null;
   const pending = guests.filter((g) => g.status === "pending").length;
-  const facesTotal = readyPhotos.reduce((n, p) => n + p.face_count, 0);
 
   return (
     <div>
@@ -111,10 +110,9 @@ export default async function EventPage({
           .join(", ")}
       </p>
 
-      <dl className="mt-8 grid max-w-xl grid-cols-3 border-t border-hairline md:mt-10">
+      <dl className="mt-8 grid max-w-md grid-cols-2 border-t border-hairline md:mt-10">
         {[
           { label: "Photos", value: readyPhotos.length },
-          { label: "Faces found", value: facesTotal },
           { label: "Guests searched", value: consentCount },
         ].map((s) => (
           <div key={s.label} className="flex flex-col-reverse pt-4">

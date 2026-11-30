@@ -8,9 +8,6 @@ import { SubmitButton } from "@/components/ui/SubmitButton";
 import { PhotoImg } from "@/components/photos/PhotoImg";
 import { usePhotoUrls } from "@/components/photos/usePhotoUrls";
 
-function faces(n: number) {
-  return `${n} ${n === 1 ? "face" : "faces"}`;
-}
 
 function plural(n: number) {
   return `${n.toLocaleString("en-GB")} ${n === 1 ? "photo" : "photos"}`;
@@ -210,9 +207,6 @@ export function PhotoGrid({ eventId, photos }: { eventId: string; photos: PhotoR
                   </form>
                 </>
               )}
-              <span className="pointer-events-none absolute bottom-1.5 left-1.5 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-ink">
-                {faces(p.face_count)}
-              </span>
             </li>
           );
         })}
@@ -235,10 +229,11 @@ export function PhotoGrid({ eventId, photos }: { eventId: string; photos: PhotoR
                 <div className="mx-auto flex max-w-xl flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="t-item truncate">{photo?.original_name ?? "Event photo"}</p>
-                    <p className="t-item-sub">
-                      {faces(photo?.face_count ?? 0)}
-                      {photo?.width && photo?.height ? ` · ${photo.width} × ${photo.height}` : ""}
-                    </p>
+                    {photo?.width && photo?.height ? (
+                      <p className="t-item-sub">
+                        {photo.width} × {photo.height}
+                      </p>
+                    ) : null}
                   </div>
                   <div className="flex gap-2">
                     <a href={`/api/photos/${id}/original?download`} className="btn btn-quiet">

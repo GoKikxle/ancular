@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { EventFields } from "@/components/events/EventFields";
 import { FaceUpgrade } from "@/components/events/FaceUpgrade";
+import { RescanPhotos } from "@/components/events/RescanPhotos";
 import { BrandingPanel } from "@/components/events/BrandingPanel";
 import { deleteEvent, updateEvent, type FormState } from "@/app/(app)/events/actions";
 import type { EventRow } from "@/lib/events";
@@ -33,7 +34,7 @@ export function SettingsPanel({ event, isOwner }: { event: EventRow; isOwner: bo
 
       <BrandingPanel event={event} />
 
-      {event.face_model === "v1" && <FaceUpgrade eventId={event.id} />}
+      {event.face_model === "v1" ? <FaceUpgrade eventId={event.id} /> : <RescanPhotos eventId={event.id} />}
 
       {isOwner && (
         <form action={remove} className="border-t border-hairline pt-8">
