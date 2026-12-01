@@ -28,7 +28,7 @@ export default async function PricingPage() {
       <MarketingHeader base="/" />
       <main>
         <section className="lp-wrap pb-20 pt-12 md:pb-28 md:pt-20">
-          <div className="mx-auto max-w-[1040px]">
+          <div>
             <div className="text-center">
               <h1
                 className="lp-display reveal-up mx-auto max-w-[14ch]"
