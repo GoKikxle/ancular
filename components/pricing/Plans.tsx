@@ -159,8 +159,8 @@ export function Plans({
       name: "Enterprise",
       Icon: IconEnterprise,
       for: "Churches, agencies and venues.",
-      price: money(price.enterpriseFrom),
-      unit: "/ month, from",
+      price: "Custom",
+      unit: "",
       note: "Priced for your organisation",
       points: [
         { t: "Unlimited events" },

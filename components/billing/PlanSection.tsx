@@ -158,7 +158,7 @@ export function PlanSection({ host, justPaid, billingOn }: { host: Host; justPai
             <p className="t-meta">Switching plan starts the new one now and credits unused time on the old one.</p>
           )}
           <p className="t-meta">
-            Need more? Enterprise starts at {gbp(PRICES.GBP.enterpriseFrom)}/month.{" "}
+            Need more? Enterprise is priced for your organisation.{" "}
             <a href="mailto:hello@ancular.com?subject=Ancular%20Enterprise" className="font-semibold text-ink underline underline-offset-4">
               Talk to us
             </a>

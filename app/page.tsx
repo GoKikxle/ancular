@@ -228,8 +228,8 @@ export default function Home() {
                   {formatMoney(gbp.premium.month, "GBP")} a month, for studios
                 </li>
                 <li>
-                  <strong>Enterprise</strong> · from{" "}
-                  {formatMoney(gbp.enterpriseFrom, "GBP")} a month
+                  <strong>Enterprise</strong> · custom pricing for large
+                  organisations
                 </li>
               </ul>
             </div>
