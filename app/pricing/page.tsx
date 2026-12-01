@@ -55,7 +55,7 @@ export default async function PricingPage() {
             </div>
             {!signedIn && (
               <p className="t-meta mt-8 text-center">
-                Your first event is free for 7 days. No card needed.{" "}
+                Ready to try it?{" "}
                 <Link
                   href="/signup"
                   className="font-semibold text-ink underline underline-offset-4"
