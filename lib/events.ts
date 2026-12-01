@@ -15,7 +15,7 @@ export type EventRow = {
   status: "active" | "archived";
   created_at: string;
   /** Free (default) or Event pass unlocked for this event. */
-  plan?: "free" | "pass";
+  plan?: "legacy" | "trial" | "free" | "pass" | "sub";
   /** Face model for this event's face codes. Missing on rows from before it existed: treat as "v1". */
   face_model?: "v1" | "v2" | "v3";
   /** Branding shown on the invite and "photos coming soon" page. Paths in the public "branding" bucket. */

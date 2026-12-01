@@ -17,8 +17,6 @@ import {
 } from "@/lib/preview-events";
 import { deletePreviewPhoto, deletePreviewPhotosForEvent } from "@/lib/preview-photos";
 import { plainError } from "@/lib/errors";
-import { readLiveEventAllowance } from "@/lib/live-events";
-import { LIVE_EVENT_LIMIT_MESSAGE } from "@/lib/plans";
 
 export type FormState = { error?: string; saved?: boolean; atLiveLimit?: boolean } | undefined;
 
@@ -53,11 +51,8 @@ export async function createEvent(_: FormState, form: FormData): Promise<FormSta
     return { error: "Confirm your email before creating an event. Check your inbox for the Ancular link." };
   }
 
-  const allowance = await readLiveEventAllowance(supabase, user.id);
-  if (!allowance.canCreate) {
-    return { error: LIVE_EVENT_LIMIT_MESSAGE, atLiveLimit: true };
-  }
-
+  // The database decides what covers the event: the free trial, the host's plan,
+  // or nothing yet (then the host unlocks it with an Event pass).
   const { data, error } = await supabase
     .from("events")
     .insert({
@@ -75,9 +70,6 @@ export async function createEvent(_: FormState, form: FormData): Promise<FormSta
     .select("id")
     .single();
 
-  if (error?.message && /3 live events/i.test(error.message)) {
-    return { error: LIVE_EVENT_LIMIT_MESSAGE, atLiveLimit: true };
-  }
   if (error || !data) return { error: plainError(error?.message, "Could not create the event. Try again.") };
   redirect(`/events/${data.id}?tab=photos`);
 }

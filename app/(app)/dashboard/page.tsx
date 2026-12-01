@@ -5,7 +5,7 @@ import { getUser } from "@/lib/supabase/server";
 import { EventsBoard } from "@/components/dashboard/EventsBoard";
 import { loadBoard, type BoardRow } from "@/lib/dashboard";
 import { KIND_LABELS, formatEventDate } from "@/lib/events";
-import { readLiveEventAllowance } from "@/lib/live-events";
+import { readHostPlanState } from "@/lib/plan-state";
 import { listPreviewEvents } from "@/lib/preview-events";
 import { listPreviewPhotos } from "@/lib/preview-photos";
 import { loadOrgProfile } from "@/lib/org-profile";
@@ -41,9 +41,9 @@ export default async function DashboardPage() {
     ({ hosting, joined } = await loadBoard(supabase, user.id));
   }
 
-  const live = user ? await readLiveEventAllowance(supabase, user.id) : null;
-  const canCreate = !live || live.canCreate;
-  const showFreeNudge = live?.plan === "free";
+  const host = user ? await readHostPlanState(supabase) : null;
+  // Creating is always allowed: an event the plan doesn't cover can be unlocked with a pass.
+  const canCreate = true;
   const org = user ? await loadOrgProfile(supabase, user.id) : null;
   const showProfileBanner =
     !!org && org.steps.done < org.steps.total && !org.profile?.banner_dismissed_at;
@@ -63,9 +63,9 @@ export default async function DashboardPage() {
           <ProfileBanner steps={org.steps} />
         </div>
       )}
-      {showFreeNudge && live && (
-        <div className="mt-8">
-          <UpgradeNudge used={live.used} atLimit={!live.canCreate} />
+      {host && (
+        <div className="mt-8 empty:hidden">
+          <UpgradeNudge host={host} />
         </div>
       )}
 

@@ -39,6 +39,8 @@ export async function notifyGuestsPhotosReady(eventId: string): Promise<{ sent: 
   if (!ev) return { sent: 0, error: "Event not found." };
   if (ev.photos_notified_at) return { sent: 0, already: true };
   if (!ev.photos_live) return { sent: 0, error: "Photos are still held. Untick “Hold photos” first." };
+  const { data: open } = await admin.rpc("event_open_for_guests", { p_event: eventId });
+  if (!open) return { sent: 0, error: "Guests can't open this event right now. Unlock it or extend it first." };
 
   const { count } = await admin
     .from("photos")

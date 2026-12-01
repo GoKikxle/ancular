@@ -38,6 +38,8 @@ type Invite = {
   verified_name?: string | null;
   verified_domain?: string | null;
   verified_at?: string | null;
+  /** 'open', 'not_open' (host hasn't unlocked it) or 'closed' (its time is up). */
+  guest_state?: "open" | "not_open" | "closed" | null;
 };
 
 function verificationOf(invite: Invite): Verification | null {
@@ -127,6 +129,19 @@ export default async function InvitePage({
   );
   const next = `/e/${code}`;
   const comingSoon = invite.photos_ready === false;
+  const guestClosed = !!invite.guest_state && invite.guest_state !== "open";
+  const closedPage = (
+    <Shell header={header}>
+      <h1 className="display">
+        {invite.guest_state === "not_open" ? "This event isn't open yet" : "Photo finding for this event has ended"}
+      </h1>
+      <p className="t-lead t-muted mt-5">
+        {invite.guest_state === "not_open"
+          ? "The host hasn't opened it to guests yet. Check back later, or ask them."
+          : "Ask the host if you still need your photos. They can reopen it."}
+      </p>
+    </Shell>
+  );
   const comingSoonPage = (state: "signed-out" | "joined") => (
     <ComingSoon
       eventName={invite.name}
@@ -204,6 +219,7 @@ export default async function InvitePage({
   }
 
   if (!user) {
+    if (guestClosed) return closedPage;
     if (comingSoon) return comingSoonPage("signed-out");
     return (
       <Shell header={header}>
@@ -268,6 +284,7 @@ export default async function InvitePage({
     .maybeSingle();
 
   const hosting = membership?.role === "host";
+  if (guestClosed && !hosting) return closedPage;
 
   if (!membership) {
     const suggested =

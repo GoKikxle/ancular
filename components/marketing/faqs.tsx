@@ -1,13 +1,18 @@
 import Link from "next/link";
 import {
-  FREE_LIVE_EVENTS_PER_MONTH,
-  FREE_PHOTOS_PER_EVENT,
-  PRO_PHOTOS_PER_EVENT,
+  LIMITS,
+  PASS_UPLOADS,
+  PRICES,
+  SUB_GRACE_DAYS,
+  TRIAL_DAYS,
+  TRIAL_PHOTOS,
+  formatMoney,
+  n,
 } from "@/lib/plans";
 
 export type Faq = { q: string; a: React.ReactNode };
 
-const n = (x: number) => x.toLocaleString("en-GB");
+const gbp = (x: number) => formatMoney(x, "GBP");
 
 export const PRICING_FAQS: Faq[] = [
   {
@@ -16,31 +21,35 @@ export const PRICING_FAQS: Faq[] = [
   },
   {
     q: "Can I try Ancular for free?",
-    a: `Yes. Free covers ${FREE_LIVE_EVENTS_PER_MONTH} live events per calendar month and ${n(FREE_PHOTOS_PER_EVENT)} photos per event, with unlimited guests and no card. Anyone can sign up.`,
-  },
-  {
-    q: "What counts as a live event?",
-    a: "An event that is still active (not archived or ended). Free counts live events you created in the current calendar month. Guests still join with an invite code only.",
+    a: `Yes. Your first event comes with a free ${TRIAL_DAYS}-day trial: up to ${n(TRIAL_PHOTOS)} photos, unlimited guests, and no card. After that, keep it open with an Event pass or a plan.`,
   },
   {
     q: "What counts as an event?",
     a: "One album with its own invite link: a wedding, a conference, a Sunday service, a weekend trip. You can upload to it over several days.",
   },
   {
-    q: "What happens if I reach the live-event or photo limit?",
-    a: `Nothing already uploaded is lost. At ${FREE_LIVE_EVENTS_PER_MONTH} live events this month, create more after you go Pro or next month. At the photo limit, uploads pause until you add an Event pass to that event or go Pro. Free covers ${n(FREE_PHOTOS_PER_EVENT)} photos per event.`,
+    q: "How long can guests find their photos?",
+    a: `With an Event pass, for one month from when you put the photos live (untick “Hold photos”), and ${gbp(PRICES.GBP.extend)} for each extra month. On Pro and Premium, for as long as your plan is active, and ${SUB_GRACE_DAYS} days after it ends.`,
   },
   {
     q: "Is the Event pass a subscription?",
-    a: "No. It's one payment that raises the photo limit on one event. It doesn't add Free live-event slots. Hosting several events a month? Pro will usually work out cheaper.",
+    a: `No. It's one payment of ${gbp(PRICES.GBP.pass)} for one event, up to ${n(PASS_UPLOADS)} photos. Hosting two or more events a month? Pro will usually work out cheaper.`,
   },
   {
-    q: "Can I cancel Pro?",
-    a: "Any time, from Settings. Your events and photos stay. New uploads and new live events go back to the Free limits, unless that event has an Event pass.",
+    q: "What happens if I reach a limit?",
+    a: `Nothing already uploaded is lost. At an event's photo limit, uploads pause. If your plan's events for the month are used, a new event can still go ahead with an Event pass. If you run out of face scans, add ${n(5000)} more for ${gbp(PRICES.GBP.scans)}.`,
+  },
+  {
+    q: "Do deleted photos free up space?",
+    a: "Only a little. Every upload counts towards the event's limit, even if you delete it later, with a small allowance for mistakes. That keeps prices low for everyone.",
+  },
+  {
+    q: "Can I cancel?",
+    a: `Any time, from Settings. Your events stay open to guests for ${SUB_GRACE_DAYS} days after your plan ends. Subscribe again and they reopen.`,
   },
 
   {
-    q: `My event has more than ${n(PRO_PHOTOS_PER_EVENT)} photos. What then?`,
+    q: `My event has more than ${n(LIMITS.premium.uploadsPerEvent)} photos. What then?`,
     a: (
       <>
         Festivals, conventions and large conferences can go well past that.
@@ -120,7 +129,8 @@ export const HOME_FAQS: Faq[] = [
     a: (
       <>
         Yes. Festivals, conventions and conferences can go well past{" "}
-        {n(PRO_PHOTOS_PER_EVENT)} photos. Email{" "}
+        {n(LIMITS.premium.uploadsPerEvent)} photos. Our Enterprise plan is
+        built for them. Email{" "}
         <a
           href="mailto:hello@ancular.com"
           className="font-semibold text-ink underline underline-offset-4"

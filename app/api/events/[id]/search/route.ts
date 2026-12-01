@@ -40,16 +40,23 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { data: event } = await admin.from("events").select("status, face_model").eq("id", eventId).maybeSingle();
   if (!event || event.status !== "active") return NextResponse.json({ error: "This event is closed." }, { status: 400 });
   if (event.face_model !== "v3") return NextResponse.json({ error: "Refresh the page and try again." }, { status: 409 });
+  const { data: open } = await admin.rpc("event_open_for_guests", { p_event: eventId });
+  if (!open) {
+    return NextResponse.json({ error: "Photo finding for this event has ended. Ask the host." }, { status: 403 });
+  }
 
-  // Light guard against runaway costs: 30 searches an hour per guest per event.
+  // Guard against runaway costs: 10 searches a day per guest per event.
   const { count } = await admin
     .from("selfie_searches")
     .select("id", { count: "exact", head: true })
     .eq("event_id", eventId)
     .eq("user_id", user.id)
-    .gte("created_at", new Date(Date.now() - 60 * 60 * 1000).toISOString());
-  if ((count ?? 0) >= 30) {
-    return NextResponse.json({ error: "That's a lot of searches. Try again in a little while." }, { status: 429 });
+    .gte("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
+  if ((count ?? 0) >= 10) {
+    return NextResponse.json(
+      { error: "You've searched this event 10 times today. Your photos are saved below; try again tomorrow." },
+      { status: 429 }
+    );
   }
 
   const form = await request.formData();

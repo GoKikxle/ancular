@@ -1,35 +1,74 @@
 /**
- * Ancular's plans, in one place. The pricing page reads these, and the Stripe
- * checkout (billing branch, lib/billing.ts) should import them too, so the
- * price on the page is always the price people pay.
+ * Ancular's plans, in one place (pricing v2, December 2026). The pricing page, Settings and
+ * Stripe checkout all read these, so the price on the page is the price people pay.
+ * The database enforces the same limits (supabase/migrations/0017_pricing_v2.sql,
+ * plan_limits() and event_upload_limit()); keep both in step.
  *
  * Hosts pay; guests never pay to find their photos.
- * Prices are in minor units (pence, kobo). Naira payments come later via Paystack.
- * Display currency follows location (₦ in Nigeria, £ elsewhere); Stripe still charges GBP.
+ * Prices are in minor units (pence, kobo). Stripe charges GBP; ₦ is shown in Nigeria only.
  *
- * Free plan rules (hosts only):
- *   - Up to FREE_LIVE_EVENTS_PER_MONTH live events per calendar month (UTC).
- *     Live = events.status 'active' (not archived/ended), created in the current month.
- *     Archiving or deleting frees a slot within the month; Pro has no event-count cap.
- *   - FREE_PHOTOS_PER_EVENT photos per event (Event pass / Pro raise the photo cap).
- * Event pass unlocks one event's photo limit only — it does not add live-event slots.
+ *   Trial       each account's first event: 7 days, 200 photos, no card.
+ *   Event pass  one event, 500 uploads, guests search for 1 month from when photos go live.
+ *   Pro         10 new events a month, 1,000 uploads each, 5,000 face scans a month.
+ *   Premium     30 new events a month, 3,000 uploads each, 12,000 face scans a month.
+ *   Enterprise  set up by us: unlimited events, 10,000 uploads each, 30,000 scans a month.
+ *
+ * Uploads, scans and new events count once, even if deleted later (10% allowance per event).
  */
 
-export const FREE_LIVE_EVENTS_PER_MONTH = 3;
-export const FREE_PHOTOS_PER_EVENT = 200;
-export const PASS_PHOTOS_PER_EVENT = 3000;
-export const PRO_PHOTOS_PER_EVENT = 5000;
+export type SubPlan = "pro" | "premium";
+export type HostPlan = "free" | SubPlan | "enterprise";
+export type EventPlan = "legacy" | "trial" | "free" | "pass" | "sub";
+export type Interval = "month" | "year";
 
-/** Shown when a Free host tries to create a 4th live event this month. */
-export const LIVE_EVENT_LIMIT_MESSAGE =
-  `Free covers ${FREE_LIVE_EVENTS_PER_MONTH} live events this month. Go Pro for unlimited events.`;
+export const TRIAL_DAYS = 7;
+export const TRIAL_PHOTOS = 200;
+
+export const PASS_UPLOADS = 500;
+export const PASS_GUEST_MONTHS = 1;
+
+export const LIMITS = {
+  pro: { eventsPerMonth: 10, uploadsPerEvent: 1000, scansPerMonth: 5000 },
+  premium: { eventsPerMonth: 30, uploadsPerEvent: 3000, scansPerMonth: 12000 },
+  enterprise: { eventsPerMonth: Infinity, uploadsPerEvent: 10000, scansPerMonth: 30000 },
+} as const;
+
+/** After a subscription ends, its events stay open to guests for this many days. */
+export const SUB_GRACE_DAYS = 30;
+export const SCAN_PACK_SIZE = 5000;
+export const LEGACY_UPLOADS = 5000;
 
 export type Currency = "GBP" | "NGN";
 
+/**
+ * NGN figures are a display conversion (about ₦1,300 to £1, rounded), not a separate
+ * Paystack price list yet. Checkout still charges the GBP price.
+ */
 export const PRICES = {
-  GBP: { pass: 1900, pro: 1200 },
-  NGN: { pass: 2500000, pro: 1500000 },
-} as const satisfies Record<Currency, { pass: number; pro: number }>;
+  GBP: {
+    pass: 2500,
+    extend: 1000,
+    scans: 1500,
+    pro: { month: 3500, year: 33000 },
+    premium: { month: 7500, year: 79000 },
+    enterpriseFrom: 20000,
+  },
+  NGN: {
+    pass: 3250000,
+    extend: 1300000,
+    scans: 1950000,
+    pro: { month: 4550000, year: 42900000 },
+    premium: { month: 9750000, year: 102700000 },
+    enterpriseFrom: 26000000,
+  },
+} as const;
+
+export const PLAN_NAMES: Record<HostPlan, string> = {
+  free: "No plan",
+  pro: "Pro",
+  premium: "Premium",
+  enterprise: "Enterprise",
+};
 
 /** Show ₦ only for visitors in Nigeria. Everyone else sees £. Checkout stays GBP. */
 export function displayCurrencyForCountry(country: string | null | undefined): Currency {
@@ -43,4 +82,12 @@ export function formatMoney(minor: number, currency: Currency) {
     currency,
     maximumFractionDigits: whole % 1 === 0 ? 0 : 2,
   }).format(whole);
+}
+
+export const n = (x: number) => x.toLocaleString("en-GB");
+
+/** Yearly saving against twelve monthly payments, in minor units. */
+export function yearlySaving(plan: SubPlan, currency: Currency = "GBP") {
+  const p = PRICES[currency][plan];
+  return p.month * 12 - p.year;
 }

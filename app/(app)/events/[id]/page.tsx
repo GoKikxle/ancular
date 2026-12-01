@@ -14,8 +14,9 @@ import { NotifyGuestsCard } from "@/components/events/NotifyGuestsCard";
 import { emailEnabled } from "@/lib/email";
 import { NavArrowLeft } from "@/components/layout/BackLink";
 import { EventPlanBar } from "@/components/billing/EventPlanBar";
-import { readEventAllowance, type EventAllowance } from "@/lib/allowance";
-import { PASS_PHOTOS_PER_EVENT, PASS_PRICE_PENCE, PRO_PRICE_PENCE, billingEnabled, formatPrice } from "@/lib/billing";
+import { readEventPlanState, type EventPlanState } from "@/lib/plan-state";
+import { formatPrice } from "@/lib/billing";
+import { PASS_UPLOADS, PLAN_NAMES, PRICES } from "@/lib/plans";
 
 type Tab = "photos" | "guests" | "share" | "settings";
 const TABS: { id: Tab; label: string }[] = [
@@ -94,7 +95,20 @@ export default async function EventPage({
   }
 
   if (!event) notFound();
-  const allowance: EventAllowance | null = user && billingEnabled() ? await readEventAllowance(supabase, id) : null;
+  const plan: EventPlanState | null = user ? await readEventPlanState(supabase, id) : null;
+  const planLabel = !plan
+    ? ""
+    : plan.eventPlan === "trial"
+      ? "Free trial"
+      : plan.eventPlan === "pass"
+        ? "Event pass"
+        : plan.eventPlan === "sub"
+          ? plan.hostPlan === "free"
+            ? "Plan ended"
+            : PLAN_NAMES[plan.hostPlan]
+          : plan.eventPlan === "legacy"
+            ? "Beta event"
+            : "Not unlocked";
   const pending = guests.filter((g) => g.status === "pending").length;
 
   return (
@@ -147,14 +161,21 @@ export default async function EventPage({
       <div className="mt-6 border-t border-hairline pt-8 md:pt-10">
         {tab === "photos" && (
           <div className="space-y-10">
-            {allowance && (
+            {plan && plan.eventPlan !== "legacy" && (
               <EventPlanBar
                 eventId={id}
-                {...allowance}
+                eventPlan={plan.eventPlan}
+                hostPlan={plan.hostPlan}
+                planLabel={planLabel}
+                uploadsUsed={plan.uploadsUsed}
+                uploadsLimit={plan.uploadsLimit}
+                guestOpen={plan.guestOpen}
+                guestUntil={plan.guestUntil}
+                trialEnds={plan.trialEnds}
                 justPaid={paid === "1"}
-                passPrice={formatPrice(PASS_PRICE_PENCE)}
-                proPrice={formatPrice(PRO_PRICE_PENCE)}
-                passLimit={PASS_PHOTOS_PER_EVENT}
+                passPrice={formatPrice(PRICES.GBP.pass)}
+                extendPrice={formatPrice(PRICES.GBP.extend)}
+                passUploads={PASS_UPLOADS}
               />
             )}
             <PhotoUploader eventId={id} faceModel={event.face_model ?? "v1"} />
