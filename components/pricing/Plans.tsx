@@ -102,6 +102,7 @@ export function Plans({
       for: "One wedding, party or graduation.",
       price: money(price.pass),
       unit: "/ event, once",
+      note: "No subscription needed",
       points: [
         { t: `Up to ${n(PASS_UPLOADS)} photos` },
         { t: `Guests find their photos for ${PASS_GUEST_MONTHS} month from when they go live` },
@@ -118,7 +119,10 @@ export function Plans({
       for: "Solo photographers and regular hosts.",
       price: money(price.pro[interval]),
       unit: per,
-      note: interval === "year" ? `Save ${money(yearlySaving("pro", currency))} a year` : undefined,
+      note:
+        interval === "year"
+          ? `Save ${money(yearlySaving("pro", currency))} a year`
+          : `Or ${money(price.pro.year)} a year`,
       points: [
         { t: `${LIMITS.pro.eventsPerMonth} new events a month` },
         { t: `Up to ${n(LIMITS.pro.uploadsPerEvent)} photos per event` },
@@ -135,7 +139,10 @@ export function Plans({
       for: "Studios and busy photographers.",
       price: money(price.premium[interval]),
       unit: per,
-      note: interval === "year" ? `Save ${money(yearlySaving("premium", currency))} a year` : undefined,
+      note:
+        interval === "year"
+          ? `Save ${money(yearlySaving("premium", currency))} a year`
+          : `Or ${money(price.premium.year)} a year`,
       points: [
         { t: `${LIMITS.premium.eventsPerMonth} new events a month` },
         { t: `Up to ${n(LIMITS.premium.uploadsPerEvent)} photos per event` },
@@ -154,6 +161,7 @@ export function Plans({
       for: "Churches, agencies and venues.",
       price: money(price.enterpriseFrom),
       unit: "/ month, from",
+      note: "Priced for your organisation",
       points: [
         { t: "Unlimited events" },
         { t: "Photo and scan limits to fit you" },
@@ -241,7 +249,7 @@ export function Plans({
                     </span>
                     <span className="pc-unit">{unit}</span>
                   </p>
-                  {note && <p className="t-meta -mt-2 mb-2">{note}</p>}
+                  <p className="t-meta mt-3 min-h-[1.25rem]">{note}</p>
                   <ul className="pc-points">
                     {points.map((pt) => (
                       <li key={pt.t} className={pt.soon ? "text-ink-3" : undefined}>
