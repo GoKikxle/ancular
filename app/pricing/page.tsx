@@ -27,7 +27,7 @@ export default async function PricingPage() {
     <div className="lp">
       <MarketingHeader base="/" />
       <main>
-        <section className="lp-wrap pb-20 pt-12 md:pb-28 md:pt-20">
+        <section className="lp-align pb-20 pt-12 md:pb-28 md:pt-20">
           <div>
             <div className="text-center">
               <h1
