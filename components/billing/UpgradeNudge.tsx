@@ -1,39 +1,50 @@
 import Link from "next/link";
-import { FREE_LIVE_EVENTS_PER_MONTH } from "@/lib/plans";
+import { nextEventCoverage, type HostPlanState } from "@/lib/plan-state";
+import { PLAN_NAMES, PRICES, TRIAL_DAYS, TRIAL_PHOTOS, formatMoney, n } from "@/lib/plans";
 
-/** Plain nudge for Free hosts — settings, dashboard, and the live-event limit. */
-export function UpgradeNudge({
-  used,
-  atLimit = false,
-}: {
-  used?: number;
-  atLimit?: boolean;
-}) {
-  const count =
-    typeof used === "number"
-      ? `${used} of ${FREE_LIVE_EVENTS_PER_MONTH} live events this month`
-      : `${FREE_LIVE_EVENTS_PER_MONTH} live events a month`;
+const link = "font-semibold text-ink underline underline-offset-4";
+
+/** What covers the host's next event. Dashboard and Create an event. */
+export function UpgradeNudge({ host }: { host: HostPlanState }) {
+  const coverage = nextEventCoverage(host);
+  const pass = formatMoney(PRICES.GBP.pass, "GBP");
+
+  if (coverage === "trial") {
+    return (
+      <p className="t-ui max-w-xl rounded-[4px] bg-fill px-3 py-2.5">
+        Your first event comes with a free {TRIAL_DAYS}-day trial, up to {n(TRIAL_PHOTOS)} photos. No card needed.{" "}
+        <Link href="/pricing" className={link}>
+          See plans
+        </Link>
+      </p>
+    );
+  }
+
+  if (coverage === "subscription") {
+    if (host.eventsLimit === null) return null;
+    return (
+      <p className="t-ui max-w-xl rounded-[4px] bg-fill px-3 py-2.5">
+        {PLAN_NAMES[host.plan]} · {host.eventsCreated} of {host.eventsLimit} new events used this month.
+      </p>
+    );
+  }
 
   return (
     <p className="t-ui max-w-xl rounded-[4px] bg-fill px-3 py-2.5">
-      {atLimit ? (
+      {host.plan === "free" ? (
         <>
-          Free covers {FREE_LIVE_EVENTS_PER_MONTH} live events this month.{" "}
-          <Link href="/settings" className="font-semibold text-ink underline underline-offset-4">
-            Go Pro
+          Your free trial has been used. New events need an Event pass ({pass} each), or{" "}
+          <Link href="/settings" className={link}>
+            choose a plan
           </Link>{" "}
-          for unlimited events, or wait until next month. Event pass raises the photo limit on one event; it
-          doesn&apos;t add event slots.
+          if you host often.
         </>
       ) : (
         <>
-          You&apos;re on Free · {count}.{" "}
-          <Link href="/settings" className="font-semibold text-ink underline underline-offset-4">
-            Go Pro
-          </Link>{" "}
-          for unlimited events, or unlock more photos on an event with an{" "}
-          <Link href="/billing/pass" className="font-semibold text-ink underline underline-offset-4">
-            Event pass
+          You&apos;ve used this month&apos;s {host.eventsLimit} new events. A new event needs an Event pass ({pass}),
+          or{" "}
+          <Link href="/settings" className={link}>
+            upgrade your plan
           </Link>
           .
         </>

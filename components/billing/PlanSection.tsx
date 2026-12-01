@@ -1,143 +1,169 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { goToBillingPortal, goToCheckout } from "./checkout";
-import { FREE_LIVE_EVENTS_PER_MONTH } from "@/lib/plans";
+import {
+  LIMITS,
+  PLAN_NAMES,
+  PRICES,
+  SCAN_PACK_SIZE,
+  TRIAL_DAYS,
+  TRIAL_PHOTOS,
+  formatMoney,
+  n,
+  yearlySaving,
+  type HostPlan,
+  type Interval,
+  type SubPlan,
+} from "@/lib/plans";
 
-/** Settings: choose Free or Pro. Event pass is bought on an event's Photos tab. */
-export function PlanSection({
-  plan,
-  renews,
-  proPrice,
-  proLimit,
-  freeLimit,
-  liveUsed,
-  justPaid,
-  billingOn,
-}: {
-  plan: "free" | "pro";
+type Host = {
+  plan: HostPlan;
+  interval: Interval | null;
   renews: string | null;
-  proPrice: string;
-  proLimit: number;
-  freeLimit: number;
-  liveUsed: number;
-  justPaid: boolean;
-  billingOn: boolean;
-}) {
-  const [selected, setSelected] = useState<"free" | "pro">(plan === "pro" ? "pro" : "free");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  trialStarted: boolean;
+  eventsCreated: number;
+  eventsLimit: number | null;
+  scansUsed: number;
+  scansLimit: number | null;
+  hasSubscription: boolean;
+};
 
-  async function run(fn: () => Promise<void>) {
+const gbp = (x: number) => formatMoney(x, "GBP");
+
+/** Settings: current plan and usage, choose Pro or Premium (monthly or yearly), scan packs. */
+export function PlanSection({ host, justPaid, billingOn }: { host: Host; justPaid: boolean; billingOn: boolean }) {
+  const [interval, setInterval] = useState<Interval>(host.interval ?? "month");
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const subscribed = host.plan !== "free";
+
+  async function run(key: string, fn: () => Promise<void>) {
     setError(null);
-    setBusy(true);
+    setBusy(key);
     try {
       await fn();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
-      setBusy(false);
+      setBusy(null);
     }
   }
 
-  if (plan === "pro") {
-    return (
-      <div className="space-y-4">
-        <p className="t-item">Pro</p>
-        <p className="t-item-sub">
-          Unlimited events, each up to {proLimit.toLocaleString("en-GB")} photos.
-          {renews ? ` Renews ${renews}.` : ""}
-        </p>
-        {billingOn ? (
-          <button type="button" className="btn btn-quiet btn-lg" disabled={busy} onClick={() => run(goToBillingPortal)}>
-            {busy ? "Opening…" : "Manage billing"}
-          </button>
-        ) : (
-          <p className="t-meta">Billing management opens once payments are switched on.</p>
-        )}
-        {error && (
-          <p role="alert" className="t-ui rounded-[4px] bg-danger-soft px-3 py-2.5 !text-danger">
-            {error}
-          </p>
-        )}
-      </div>
-    );
-  }
-
-  const atLiveLimit = liveUsed >= FREE_LIVE_EVENTS_PER_MONTH;
+  const choices: SubPlan[] = ["pro", "premium"];
 
   return (
-    <div className="space-y-4">
-      {justPaid ? (
+    <div className="space-y-6">
+      {justPaid && (
         <p className="t-item-sub" aria-live="polite">
-          Payment received. Switching you to Pro…
-        </p>
-      ) : (
-        <p className="t-item-sub">
-          Free covers {FREE_LIVE_EVENTS_PER_MONTH} live events this month
-          {` (${liveUsed} of ${FREE_LIVE_EVENTS_PER_MONTH} used)`} and{" "}
-          {freeLimit.toLocaleString("en-GB")} photos per event. Live means the event is active, not archived.
-          Unlock a single event&apos;s photo limit from its Photos tab, or go Pro for unlimited events.
+          Payment received. It can take a few seconds to show here; refresh if it doesn&apos;t.
         </p>
       )}
 
-      {atLiveLimit && (
-        <p className="t-ui rounded-[4px] bg-fill px-3 py-2.5">
-          You&apos;ve used this month&apos;s {FREE_LIVE_EVENTS_PER_MONTH} live events. Go Pro below for unlimited
-          events, or wait until next month.
+      <div className="space-y-1">
+        <p className="t-item">
+          {subscribed ? PLAN_NAMES[host.plan] : "No plan yet"}
+          {subscribed && host.interval ? ` · ${host.interval === "year" ? "yearly" : "monthly"}` : ""}
         </p>
-      )}
-
-      <div className="grid gap-3 sm:grid-cols-2" role="listbox" aria-label="Plan">
-        <button
-          type="button"
-          role="option"
-          aria-selected={selected === "free"}
-          className="rounded-[4px] border border-hairline bg-white p-4 text-left transition-[border-color,box-shadow] data-[on=true]:border-ink data-[on=true]:shadow-[inset_0_0_0_1px_var(--ink)]"
-          data-on={selected === "free"}
-          onClick={() => setSelected("free")}
-        >
-          <p className="t-item">Free</p>
-          <p className="t-meta mt-1">
-            {FREE_LIVE_EVENTS_PER_MONTH} live events / month · {freeLimit.toLocaleString("en-GB")} photos · current
-            plan
+        {subscribed ? (
+          <p className="t-item-sub tabular-nums">
+            {host.eventsLimit !== null
+              ? `${host.eventsCreated} of ${host.eventsLimit} new events this month. `
+              : "Unlimited events. "}
+            {host.scansLimit !== null ? `${n(host.scansUsed)} of ${n(host.scansLimit)} face scans used. ` : ""}
+            {host.renews ? `Renews ${host.renews}.` : ""}
           </p>
-        </button>
-        <button
-          type="button"
-          role="option"
-          aria-selected={selected === "pro"}
-          className="rounded-[4px] border border-hairline bg-white p-4 text-left transition-[border-color,box-shadow] data-[on=true]:border-ink data-[on=true]:shadow-[inset_0_0_0_1px_var(--ink)]"
-          data-on={selected === "pro"}
-          onClick={() => setSelected("pro")}
-        >
-          <p className="t-item">Pro · {proPrice}/month</p>
-          <p className="t-meta mt-1">
-            Unlimited events · up to {proLimit.toLocaleString("en-GB")} photos each
+        ) : (
+          <p className="t-item-sub">
+            {host.trialStarted
+              ? `Your free trial has been used. Unlock single events with an Event pass (${gbp(PRICES.GBP.pass)}), or choose a plan below.`
+              : `Your first event comes with a free ${TRIAL_DAYS}-day trial, up to ${n(TRIAL_PHOTOS)} photos.`}
           </p>
-        </button>
+        )}
       </div>
 
-      {selected === "pro" ? (
-        billingOn ? (
-          <button
-            type="button"
-            className="btn btn-primary btn-lg"
-            disabled={busy || justPaid}
-            onClick={() => run(() => goToCheckout({ kind: "pro" }))}
-          >
-            {busy ? "Opening checkout…" : `Go Pro · ${proPrice}/month`}
-          </button>
-        ) : (
-          <Link href="/pricing" className="btn btn-primary btn-lg">
-            See Pro on pricing
-          </Link>
-        )
-      ) : (
-        <p className="t-meta">
-          You&apos;re on Free. Choose Pro above to upgrade, or buy an Event pass on an event for a higher photo
-          limit.
-        </p>
+      {subscribed && billingOn && (
+        <div className="flex flex-wrap gap-2">
+          {host.hasSubscription && (
+            <button type="button" className="btn btn-quiet" disabled={busy !== null} onClick={() => run("portal", goToBillingPortal)}>
+              {busy === "portal" ? "Opening…" : "Manage billing or cancel"}
+            </button>
+          )}
+          {host.plan !== "enterprise" && (
+            <button
+              type="button"
+              className="btn btn-quiet"
+              disabled={busy !== null}
+              onClick={() => run("scans", () => goToCheckout({ kind: "scans" }))}
+            >
+              {busy === "scans" ? "Opening checkout…" : `+${n(SCAN_PACK_SIZE)} face scans · ${gbp(PRICES.GBP.scans)}`}
+            </button>
+          )}
+        </div>
+      )}
+
+      {host.plan !== "enterprise" && (
+        <div className="space-y-3">
+          <div className="inline-flex rounded-full bg-fill p-1" role="radiogroup" aria-label="Billing">
+            {(["month", "year"] as const).map((i) => (
+              <button
+                key={i}
+                type="button"
+                role="radio"
+                aria-checked={interval === i}
+                onClick={() => setInterval(i)}
+                className={`t-ui rounded-full px-4 py-1.5 ${interval === i ? "bg-white text-ink shadow-sm" : "text-ink-3"}`}
+              >
+                {i === "month" ? "Monthly" : "Yearly"}
+              </button>
+            ))}
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {choices.map((plan) => {
+              const current = host.plan === plan && host.interval === interval;
+              const price = PRICES.GBP[plan][interval];
+              const l = LIMITS[plan];
+              return (
+                <div key={plan} className="rounded-[4px] border border-hairline bg-white p-4">
+                  <p className="t-item">
+                    {PLAN_NAMES[plan]} · {gbp(price)}/{interval === "year" ? "year" : "month"}
+                  </p>
+                  <p className="t-meta mt-1">
+                    {l.eventsPerMonth} events a month · {n(l.uploadsPerEvent)} photos each · {n(l.scansPerMonth)} face
+                    scans
+                    {interval === "year" ? ` · save ${gbp(yearlySaving(plan))}` : ""}
+                  </p>
+                  {billingOn ? (
+                    <button
+                      type="button"
+                      className={`btn mt-3 w-full ${current ? "btn-quiet" : "btn-primary"}`}
+                      disabled={busy !== null || current}
+                      onClick={() => run(plan, () => goToCheckout({ kind: "sub", plan, interval }))}
+                    >
+                      {current
+                        ? "Current plan"
+                        : busy === plan
+                          ? "Opening checkout…"
+                          : subscribed
+                            ? `Switch to ${PLAN_NAMES[plan]}`
+                            : `Choose ${PLAN_NAMES[plan]}`}
+                    </button>
+                  ) : (
+                    <p className="t-meta mt-3">Payments open soon.</p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          {subscribed && (
+            <p className="t-meta">Switching plan starts the new one now and credits unused time on the old one.</p>
+          )}
+          <p className="t-meta">
+            Need more? Enterprise is priced for your organisation.{" "}
+            <a href="mailto:hello@ancular.com?subject=Ancular%20Enterprise" className="font-semibold text-ink underline underline-offset-4">
+              Talk to us
+            </a>
+          </p>
+        </div>
       )}
 
       {error && (

@@ -14,7 +14,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { id: eventId, photoId } = await params;
   if (!rekognitionEnabled()) return NextResponse.json({ error: "Face matching isn't set up." }, { status: 503 });
 
-  const { allowed } = await hostOrAdmin(eventId);
+  const { allowed, admin: isAdminUser } = await hostOrAdmin(eventId);
   if (!allowed) return NextResponse.json({ error: "Only the event's host can do this." }, { status: 403 });
 
   const admin = createAdminClient();
@@ -24,6 +24,21 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const bytes = new Uint8Array(await request.arrayBuffer());
   if (bytes.length < 1000 || bytes.length > 5 * 1024 * 1024) {
     return NextResponse.json({ error: "That photo couldn't be read." }, { status: 400 });
+  }
+
+  // Subscription events use the owner's monthly face scans (Ancular admins don't).
+  if (!isAdminUser) {
+    const { data: ok, error: scanErr } = await admin.rpc("use_face_scan", { p_event: eventId });
+    if (scanErr) return NextResponse.json({ error: "Couldn't check your face scans. Try again." }, { status: 500 });
+    if (!ok) {
+      return NextResponse.json(
+        {
+          error: "This month's face scans are used up. Add 5,000 more in Settings, or upgrade your plan.",
+          code: "scan_limit",
+        },
+        { status: 403 }
+      );
+    }
   }
 
   // Replace any faces from an earlier scan.

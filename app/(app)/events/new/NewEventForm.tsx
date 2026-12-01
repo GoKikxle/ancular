@@ -29,9 +29,9 @@ export function NewEventForm() {
           {state.atLiveLimit && (
             <p className="t-meta">
               <Link href="/settings" className="font-semibold text-ink underline underline-offset-4">
-                Go Pro in Settings
-              </Link>{" "}
-              for unlimited events.
+                See plans in Settings
+              </Link>
+              .
             </p>
           )}
         </div>

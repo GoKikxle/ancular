@@ -8,15 +8,7 @@ import { HOME_FAQS } from "@/components/marketing/faqs";
 import { HeroOrbit } from "@/components/landing/HeroOrbit";
 import { HeroProduct } from "@/components/marketing/HeroProduct";
 import { QrArt } from "@/components/marketing/QrArt";
-import {
-  FREE_LIVE_EVENTS_PER_MONTH,
-  FREE_PHOTOS_PER_EVENT,
-  PASS_PHOTOS_PER_EVENT,
-  PRICES,
-  formatMoney,
-} from "@/lib/plans";
-
-const n = (x: number) => x.toLocaleString("en-GB");
+import { LIMITS, PASS_UPLOADS, PRICES, TRIAL_DAYS, TRIAL_PHOTOS, formatMoney, n } from "@/lib/plans";
 
 const FEATURES = [
   {
@@ -215,24 +207,29 @@ export default function Home() {
             </div>
             <div>
               <p className="v3-body">
-                Start on Free, unlock a single event when it needs more photos,
-                or go Pro if you host often.
+                Try your first event free. Pay once for a single event, or
+                choose a plan if you host often.
               </p>
               <ul className="v3-price-points">
                 <li>
-                  <strong>Free</strong> · {FREE_LIVE_EVENTS_PER_MONTH} live
-                  events a month, {n(FREE_PHOTOS_PER_EVENT)} photos each
+                  <strong>Free trial</strong> · {TRIAL_DAYS} days, one event, up
+                  to {n(TRIAL_PHOTOS)} photos
                 </li>
                 <li>
                   <strong>Event pass</strong> · {formatMoney(gbp.pass, "GBP")}{" "}
-                  once, up to {n(PASS_PHOTOS_PER_EVENT)} photos
+                  once, up to {n(PASS_UPLOADS)} photos
                 </li>
                 <li>
-                  <strong>Pro</strong> · {formatMoney(gbp.pro, "GBP")} a month,
-                  unlimited live events
+                  <strong>Pro</strong> · {formatMoney(gbp.pro.month, "GBP")} a
+                  month, {LIMITS.pro.eventsPerMonth} events a month
                 </li>
                 <li>
-                  <strong>Large events</strong> · set up with our team
+                  <strong>Premium</strong> ·{" "}
+                  {formatMoney(gbp.premium.month, "GBP")} a month, for studios
+                </li>
+                <li>
+                  <strong>Enterprise</strong> · custom pricing for large
+                  organisations
                 </li>
               </ul>
             </div>

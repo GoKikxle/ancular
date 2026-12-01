@@ -1,7 +1,13 @@
 "use client";
 
+export type CheckoutRequest =
+  | { kind: "sub"; plan: "pro" | "premium"; interval: "month" | "year" }
+  | { kind: "pass"; eventId: string }
+  | { kind: "extend"; eventId: string }
+  | { kind: "scans" };
+
 /** Ask the server for a Stripe Checkout (or billing portal) page and go there. */
-export async function goToCheckout(body: { kind: "pass"; eventId: string } | { kind: "pro" }) {
+export async function goToCheckout(body: CheckoutRequest) {
   const res = await fetch("/api/billing/checkout", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

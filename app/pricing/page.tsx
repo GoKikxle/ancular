@@ -12,7 +12,7 @@ import { getUser } from "@/lib/supabase/server";
 export const metadata: Metadata = {
   title: "Pricing",
   description:
-    "Hosts pay for the event, never the guests. Start free, unlock one event, or go Pro.",
+    "Hosts pay for the event, never the guests. Try your first event free, pay once for one event, or choose a plan.",
 };
 
 export default async function PricingPage() {
@@ -27,8 +27,8 @@ export default async function PricingPage() {
     <div className="lp">
       <MarketingHeader base="/" />
       <main>
-        <section className="lp-wrap pb-20 pt-12 md:pb-28 md:pt-20">
-          <div className="mx-auto max-w-[1040px]">
+        <section className="lp-align pb-20 pt-12 md:pb-28 md:pt-20">
+          <div>
             <div className="text-center">
               <h1
                 className="lp-display reveal-up mx-auto max-w-[14ch]"
@@ -40,7 +40,7 @@ export default async function PricingPage() {
                 className="lp-lead reveal-up mx-auto mt-6 max-w-md"
                 style={{ animationDelay: "120ms" }}
               >
-                Start free. Unlock one event, or go Pro if you host often.
+                Try your first event free. Pay once for one event, or choose a plan if you host often.
               </p>
             </div>
             <div
@@ -55,7 +55,7 @@ export default async function PricingPage() {
             </div>
             {!signedIn && (
               <p className="t-meta mt-8 text-center">
-                No card needed for Free.{" "}
+                Your first event is free for 7 days. No card needed.{" "}
                 <Link
                   href="/signup"
                   className="font-semibold text-ink underline underline-offset-4"

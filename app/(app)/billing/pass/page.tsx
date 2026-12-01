@@ -3,7 +3,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PassUnlockList } from "@/components/billing/PassUnlockList";
 import { KIND_LABELS, formatEventDate, type EventRow } from "@/lib/events";
-import { billingEnabled, formatPrice, PASS_PRICE_PENCE, PASS_PHOTOS_PER_EVENT } from "@/lib/billing";
+import { billingEnabled, formatPrice } from "@/lib/billing";
+import { PASS_GUEST_MONTHS, PASS_UPLOADS, PRICES, n } from "@/lib/plans";
+import { readHostPlanState } from "@/lib/plan-state";
 import { getUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Event pass" };
@@ -30,12 +32,13 @@ export default async function EventPassPage() {
     );
   }
 
-  const { data: billing } = await supabase.from("host_billing").select("plan").eq("user_id", user.id).maybeSingle();
-  if (billing?.plan === "pro") {
+  const host = await readHostPlanState(supabase);
+  if (host.plan !== "free" && (host.eventsLimit === null || host.eventsCreated < host.eventsLimit)) {
     return (
       <Shell>
         <p className="t-lead t-muted mt-5">
-          You&apos;re on Pro, so every event already has the higher photo limit. You don&apos;t need an Event pass.
+          Your plan covers your next event, so you don&apos;t need an Event pass. Create the event from your
+          dashboard.
         </p>
         <Link href="/dashboard" className="btn btn-quiet btn-lg mt-8">
           Back to events
@@ -59,8 +62,8 @@ export default async function EventPassPage() {
     return (
       <Shell>
         <p className="t-lead t-muted mt-5">
-          An Event pass unlocks one event for up to {PASS_PHOTOS_PER_EVENT.toLocaleString("en-GB")} photos. Create the
-          event first, then unlock it from the Photos tab.
+          An Event pass covers one event: up to {n(PASS_UPLOADS)} photos, and guests can find theirs for{" "}
+          {PASS_GUEST_MONTHS} month from when photos go live. Create the event first, then unlock it from the Photos tab.
         </p>
         <Link href="/events/new" className="btn btn-primary btn-lg mt-8">
           Create an event
@@ -69,7 +72,7 @@ export default async function EventPassPage() {
     );
   }
 
-  const unlockable = hosted.filter((e) => e.plan !== "pass");
+  const unlockable = hosted.filter((e) => e.plan === "trial" || e.plan === "free");
   if (unlockable.length === 0) {
     return (
       <Shell>
@@ -101,9 +104,9 @@ export default async function EventPassPage() {
   return (
     <Shell>
       <p className="t-lead t-muted mt-5">
-        Choose which event to unlock for {formatPrice(PASS_PRICE_PENCE)}. Guests never pay.
+        Choose which event to unlock for {formatPrice(PRICES.GBP.pass)}. Guests never pay.
       </p>
-      <PassUnlockList events={options} passPrice={formatPrice(PASS_PRICE_PENCE)} />
+      <PassUnlockList events={options} passPrice={formatPrice(PRICES.GBP.pass)} />
     </Shell>
   );
 }

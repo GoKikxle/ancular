@@ -4,14 +4,8 @@ import { getUser } from "@/lib/supabase/server";
 import { ClearSearchForm, DeleteAccountForm, ProfileForm } from "./SettingsForms";
 import { PlanSection } from "@/components/billing/PlanSection";
 import Link from "next/link";
-import {
-  FREE_PHOTOS_PER_EVENT,
-  PRO_PHOTOS_PER_EVENT,
-  PRO_PRICE_PENCE,
-  billingEnabled,
-  formatPrice,
-} from "@/lib/billing";
-import { readLiveEventAllowance } from "@/lib/live-events";
+import { billingEnabled } from "@/lib/billing";
+import { readHostPlanState, shortDate } from "@/lib/plan-state";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -31,15 +25,10 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
   const name = (user.user_metadata?.full_name as string | undefined)?.trim() ?? "";
   const billingOn = billingEnabled();
-  const { data: billing } = await supabase
-    .from("host_billing")
-    .select("plan, current_period_end")
-    .eq("user_id", user.id)
-    .maybeSingle();
-  const live = await readLiveEventAllowance(supabase, user.id);
-  const renews = billing?.current_period_end
-    ? new Date(billing.current_period_end as string).toLocaleDateString("en-GB", { day: "numeric", month: "long" })
-    : null;
+  const [{ data: billing }, host] = await Promise.all([
+    supabase.from("host_billing").select("stripe_subscription_id").eq("user_id", user.id).maybeSingle(),
+    readHostPlanState(supabase),
+  ]);
 
   return (
     <div>
@@ -50,12 +39,17 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         </Section>
         <Section title="Plan and billing">
           <PlanSection
-            plan={live.plan}
-            renews={renews}
-            proPrice={formatPrice(PRO_PRICE_PENCE)}
-            proLimit={PRO_PHOTOS_PER_EVENT}
-            freeLimit={FREE_PHOTOS_PER_EVENT}
-            liveUsed={Number.isFinite(live.used) ? live.used : 0}
+            host={{
+              plan: host.plan,
+              interval: host.interval,
+              renews: host.plan !== "free" && billing?.stripe_subscription_id ? shortDate(host.periodEnd) : null,
+              trialStarted: !!host.trialStarted,
+              eventsCreated: host.eventsCreated,
+              eventsLimit: host.eventsLimit,
+              scansUsed: host.scansUsed,
+              scansLimit: host.scansLimit,
+              hasSubscription: !!billing?.stripe_subscription_id,
+            }}
             justPaid={paid === "1"}
             billingOn={billingOn}
           />

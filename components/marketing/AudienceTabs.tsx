@@ -36,7 +36,7 @@ const TABS: Tab[] = [
     points: [
       "Upload over several days to the same event",
       "Guests save or share straight to WhatsApp",
-      "Pro covers unlimited live events each month",
+      "Pro covers 10 events a month; Premium covers 30",
     ],
     img: "/landing/v3/39190690.webp",
     alt: "A photographer at his desk with a camera and laptop",

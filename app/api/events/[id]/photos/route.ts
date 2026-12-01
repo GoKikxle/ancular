@@ -5,9 +5,9 @@ import { getPreviewEvent, previewEnabled } from "@/lib/preview-events";
 import { createPreviewPhoto } from "@/lib/preview-photos";
 import { VARIANTS, photoKey, signUpload } from "@/lib/storage";
 import { plainError } from "@/lib/errors";
-import { capBlock, formatAllowance, photoFileError, type StorageUsage } from "@/lib/limits";
-import { billingEnabled } from "@/lib/billing";
-import { planLabel, readEventAllowance } from "@/lib/allowance";
+import { photoFileError } from "@/lib/limits";
+import { readEventPlanState, type EventPlanState } from "@/lib/plan-state";
+import { PLAN_NAMES, n } from "@/lib/plans";
 
 /**
  * Start uploading one photo: creates the photo record (hosts only, enforced by RLS)
@@ -59,27 +59,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ photoId: photo.id, uploads, local: true });
   }
 
-  if (billingEnabled()) {
-    // Paid plans: each event has its own photo limit.
-    const allowance = await readEventAllowance(supabase, eventId);
-    if (allowance && allowance.used >= allowance.limit) {
-      return NextResponse.json(
-        {
-          error:
-            allowance.hostPlan === "pro"
-              ? `This event has reached ${allowance.limit.toLocaleString("en-GB")} photos, the most for one event.`
-              : `This event has reached its ${allowance.limit.toLocaleString("en-GB")} photo limit. Unlock it to add more.`,
-          code: "event_limit",
-        },
-        { status: 403 }
-      );
-    }
-  } else {
-    // Beta: one cap across all of a host's events.
-    const usage = await readHostUsage(supabase);
-    const blocked = usage ? capBlock(usage, body.bytes ?? 0) : null;
-    if (blocked) return NextResponse.json({ error: blocked.error }, { status: 403 });
-  }
+  // The database enforces these limits too; checking first gives a clearer message.
+  const state = await readEventPlanState(supabase, eventId);
+  const blocked = state ? uploadBlock(state) : null;
+  if (blocked) return NextResponse.json({ error: blocked.error, code: blocked.code }, { status: 403 });
 
   const { data: photo, error } = await supabase
     .from("photos")
@@ -130,24 +113,42 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const { id: eventId } = await params;
   const { supabase, user } = await getUser();
   if (!user) return NextResponse.json({ allowance: null });
-  if (billingEnabled()) {
-    const a = await readEventAllowance(supabase, eventId);
-    if (!a) return NextResponse.json({ allowance: null });
-    const left = Math.max(0, a.limit - a.used);
-    return NextResponse.json({
-      allowance: `${planLabel(a)} · ${left.toLocaleString("en-GB")} of ${a.limit.toLocaleString("en-GB")} photos left`,
-      plan: { ...a, canUpgrade: a.hostPlan !== "pro" },
-    });
-  }
-  const usage = await readHostUsage(supabase);
-  if (!usage) return NextResponse.json({ allowance: null });
-  return NextResponse.json({ allowance: formatAllowance(usage) });
+  const state = await readEventPlanState(supabase, eventId);
+  if (!state) return NextResponse.json({ allowance: null });
+  const left = Math.max(0, state.uploadsLimit - state.uploadsUsed);
+  return NextResponse.json({
+    allowance: `${planLabel(state)} · ${n(left)} of ${n(state.uploadsLimit)} uploads left`,
+    plan: state,
+  });
 }
 
-async function readHostUsage(supabase: Awaited<ReturnType<typeof getUser>>["supabase"]): Promise<StorageUsage | null> {
-  const { data, error } = await supabase.rpc("host_storage_usage");
-  if (error || !data) return null;
-  const row = (Array.isArray(data) ? data[0] : data) as { photos?: number; bytes?: number } | undefined;
-  if (!row) return null;
-  return { photos: Number(row.photos ?? 0), bytes: Number(row.bytes ?? 0) };
+function planLabel(s: EventPlanState) {
+  if (s.eventPlan === "trial") return "Free trial";
+  if (s.eventPlan === "pass") return "Event pass";
+  if (s.eventPlan === "sub") return PLAN_NAMES[s.hostPlan];
+  if (s.eventPlan === "legacy") return "Beta event";
+  return "Not unlocked";
+}
+
+/** Why a host can't add another photo to this event right now, if they can't. */
+function uploadBlock(s: EventPlanState): { error: string; code: string } | null {
+  if (s.eventPlan === "free") {
+    return { error: "Unlock this event with an Event pass or a plan to add photos.", code: "event_locked" };
+  }
+  if (s.uploadsLimit === 0) {
+    if (s.eventPlan === "trial") {
+      return { error: "Your free trial has ended. Unlock this event to add more photos.", code: "trial_over" };
+    }
+    return { error: "Your plan has ended. Choose a plan in Settings to add photos.", code: "plan_ended" };
+  }
+  if (s.uploadsUsed >= s.uploadsLimit) {
+    return { error: `This event has used its ${n(s.uploadsLimit)} uploads.`, code: "event_limit" };
+  }
+  if (s.eventPlan === "sub" && s.scansLimit !== null && s.scansUsed >= Math.floor(s.scansLimit * 1.1)) {
+    return {
+      error: "This month's face scans are used up. Add 5,000 more in Settings, or upgrade your plan.",
+      code: "scan_limit",
+    };
+  }
+  return null;
 }
