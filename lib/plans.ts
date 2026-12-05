@@ -41,8 +41,8 @@ export const LEGACY_UPLOADS = 5000;
 export type Currency = "GBP" | "NGN";
 
 /**
- * NGN figures are a display conversion (about ₦1,300 to £1, rounded), not a separate
- * Paystack price list yet. Checkout still charges the GBP price.
+ * Every price is charged in pounds. Visitors in Nigeria also see a rough naira figure
+ * (see approxNaira); their bank sets the exact amount when it converts the payment.
  */
 export const PRICES = {
   GBP: {
@@ -53,15 +53,20 @@ export const PRICES = {
     premium: { month: 7500, year: 79000 },
     enterpriseFrom: 20000,
   },
-  NGN: {
-    pass: 3250000,
-    extend: 1300000,
-    scans: 1950000,
-    pro: { month: 4550000, year: 42900000 },
-    premium: { month: 9750000, year: 102700000 },
-    enterpriseFrom: 26000000,
-  },
 } as const;
+
+/**
+ * Naira per pound for the "about ₦…" hint. Official rate was ₦1,760–1,880 in late 2026;
+ * cards usually convert a little above it. Update when the rate moves a lot.
+ */
+export const NGN_PER_GBP = 1850;
+
+/** "about ₦64,000" for a price in pence, rounded so it never looks exact. */
+export function approxNaira(pence: number) {
+  const naira = (pence / 100) * NGN_PER_GBP;
+  const step = naira >= 100000 ? 5000 : 1000;
+  return `about ₦${(Math.round(naira / step) * step).toLocaleString("en-NG")}`;
+}
 
 export const PLAN_NAMES: Record<HostPlan, string> = {
   free: "No plan",
@@ -70,7 +75,7 @@ export const PLAN_NAMES: Record<HostPlan, string> = {
   enterprise: "Enterprise",
 };
 
-/** Show ₦ only for visitors in Nigeria. Everyone else sees £. Checkout stays GBP. */
+/** Visitors in Nigeria get a naira hint next to the £ price. Checkout is always GBP. */
 export function displayCurrencyForCountry(country: string | null | undefined): Currency {
   return country?.trim().toUpperCase() === "NG" ? "NGN" : "GBP";
 }
@@ -87,7 +92,7 @@ export function formatMoney(minor: number, currency: Currency) {
 export const n = (x: number) => x.toLocaleString("en-GB");
 
 /** Yearly saving against twelve monthly payments, in minor units. */
-export function yearlySaving(plan: SubPlan, currency: Currency = "GBP") {
-  const p = PRICES[currency][plan];
+export function yearlySaving(plan: SubPlan) {
+  const p = PRICES.GBP[plan];
   return p.month * 12 - p.year;
 }

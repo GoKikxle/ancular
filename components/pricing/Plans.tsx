@@ -9,6 +9,7 @@ import {
   PASS_UPLOADS,
   PRICES,
   TRIAL_DAYS,
+  approxNaira,
   TRIAL_PHOTOS,
   formatMoney,
   n,
@@ -63,7 +64,8 @@ function Check() {
 
 /**
  * Four plans: Event pass, Pro, Premium, Enterprise, with a monthly/yearly switch.
- * Currency follows location (₦ in Nigeria, £ elsewhere); checkout charges pounds.
+ * Prices are in pounds everywhere, and checkout charges pounds. Visitors in Nigeria
+ * also see a rough naira figure under each price.
  * Features that aren't built yet are marked "coming soon", never sold as ready.
  */
 export function Plans({
@@ -79,8 +81,9 @@ export function Plans({
   const [selected, setSelected] = useState<PlanId>("pro");
   const [busy, setBusy] = useState<PlanId | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const price = PRICES[currency];
-  const money = (x: number) => formatMoney(x, currency);
+  const price = PRICES.GBP;
+  const money = (x: number) => formatMoney(x, "GBP");
+  const naira = currency === "NGN";
   const per = interval === "year" ? "/ year" : "/ month";
 
   const plans: {
@@ -90,6 +93,7 @@ export function Plans({
     badge?: string;
     for: string;
     price: string;
+    pence?: number;
     unit: string;
     note?: string;
     points: Point[];
@@ -101,6 +105,7 @@ export function Plans({
       Icon: IconPass,
       for: "One wedding, party or graduation.",
       price: money(price.pass),
+      pence: price.pass,
       unit: "/ event, once",
       note: "No subscription needed",
       points: [
@@ -118,10 +123,11 @@ export function Plans({
       badge: "Photographers",
       for: "Solo photographers and regular hosts.",
       price: money(price.pro[interval]),
+      pence: price.pro[interval],
       unit: per,
       note:
         interval === "year"
-          ? `Save ${money(yearlySaving("pro", currency))} a year`
+          ? `Save ${money(yearlySaving("pro"))} a year`
           : `Or ${money(price.pro.year)} a year`,
       points: [
         { t: `${LIMITS.pro.eventsPerMonth} new events a month` },
@@ -138,10 +144,11 @@ export function Plans({
       Icon: IconPremium,
       for: "Studios and busy photographers.",
       price: money(price.premium[interval]),
+      pence: price.premium[interval],
       unit: per,
       note:
         interval === "year"
-          ? `Save ${money(yearlySaving("premium", currency))} a year`
+          ? `Save ${money(yearlySaving("premium"))} a year`
           : `Or ${money(price.premium.year)} a year`,
       points: [
         { t: `${LIMITS.premium.eventsPerMonth} new events a month` },
@@ -208,13 +215,14 @@ export function Plans({
           ))}
         </div>
         <p className="text-center text-[13px] font-medium text-ink-3">
-          Prices in {currency === "NGN" ? "naira" : "pounds"}
-          {currency === "NGN" ? " · checkout charges in pounds for now" : ""}
+          {naira
+            ? "Prices in pounds. Pay with your naira card; your bank sets the exact naira amount."
+            : "Prices in pounds"}
         </p>
       </div>
 
       <ul className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4" role="listbox" aria-label="Plans">
-        {plans.map(({ id, name, Icon, badge, for: who, price: p, unit, note, points, cta }) => {
+        {plans.map(({ id, name, Icon, badge, for: who, price: p, pence, unit, note, points, cta }) => {
           const active = selected === id;
           const checkout = (id === "pro" || id === "premium") && signedIn && billingOn;
           return (
@@ -249,6 +257,7 @@ export function Plans({
                     </span>
                     <span className="pc-unit">{unit}</span>
                   </p>
+                  {naira && <p className="t-meta mt-1 min-h-[1.25rem]">{pence !== undefined ? approxNaira(pence) : ""}</p>}
                   <p className="t-meta mt-3 min-h-[1.25rem]">{note}</p>
                   <ul className="pc-points">
                     {points.map((pt) => (
