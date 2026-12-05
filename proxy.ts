@@ -11,6 +11,7 @@ const PUBLIC_PREFIXES = [
   "/confirm-email",
   "/auth",
   "/privacy",
+  "/ng",
   "/pricing",
   "/waitlist",
   "/e/",
@@ -40,7 +41,12 @@ function redirectWithCookies(url: URL, response: NextResponse) {
 }
 
 export async function proxy(request: NextRequest) {
-  const response = NextResponse.next({ request });
+  // Visitors in Nigeria get the homepage in naira, still at "/". Both versions are pre-built.
+  const nigeria = request.headers.get("x-vercel-ip-country")?.toUpperCase() === "NG";
+  const response =
+    nigeria && request.nextUrl.pathname === "/"
+      ? NextResponse.rewrite(new URL("/ng", request.url), { request })
+      : NextResponse.next({ request });
 
   if (
     process.env.NODE_ENV === "development" ||

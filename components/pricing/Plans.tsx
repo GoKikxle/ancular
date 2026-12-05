@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { CardsNote } from "@/components/billing/CardsNote";
 import { goToCheckout } from "@/components/billing/checkout";
 import {
   LIMITS,
@@ -63,7 +64,7 @@ function Check() {
 
 /**
  * Four plans: Event pass, Pro, Premium, Enterprise, with a monthly/yearly switch.
- * Currency follows location (₦ in Nigeria, £ elsewhere); checkout charges pounds.
+ * Currency follows location (₦ in Nigeria, £ elsewhere), and checkout charges the same.
  * Features that aren't built yet are marked "coming soon", never sold as ready.
  */
 export function Plans({
@@ -207,10 +208,6 @@ export function Plans({
             </button>
           ))}
         </div>
-        <p className="text-center text-[13px] font-medium text-ink-3">
-          Prices in {currency === "NGN" ? "naira" : "pounds"}
-          {currency === "NGN" ? " · checkout charges in pounds for now" : ""}
-        </p>
       </div>
 
       <ul className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4" role="listbox" aria-label="Plans">
@@ -294,6 +291,7 @@ export function Plans({
           );
         })}
       </ul>
+      <CardsNote currency={currency} className="mt-5 justify-center" />
       {error && (
         <p role="alert" className="t-ui mt-4 text-center !text-danger">
           {error}

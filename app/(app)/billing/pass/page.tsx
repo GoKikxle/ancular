@@ -3,8 +3,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PassUnlockList } from "@/components/billing/PassUnlockList";
 import { KIND_LABELS, formatEventDate, type EventRow } from "@/lib/events";
-import { billingEnabled, formatPrice } from "@/lib/billing";
-import { PASS_GUEST_MONTHS, PASS_UPLOADS, PRICES, n } from "@/lib/plans";
+import { billingEnabled } from "@/lib/billing";
+import { visitorCurrency } from "@/lib/currency";
+import { PASS_GUEST_MONTHS, PASS_UPLOADS, PRICES, formatMoney, n } from "@/lib/plans";
 import { readHostPlanState } from "@/lib/plan-state";
 import { getUser } from "@/lib/supabase/server";
 
@@ -95,6 +96,8 @@ export default async function EventPassPage() {
     redirect(`/events/${unlockable[0].id}?tab=photos`);
   }
 
+  const currency = await visitorCurrency();
+  const pass = formatMoney(PRICES[currency].pass, currency);
   const options = unlockable.map((e) => ({
     id: e.id,
     name: e.name,
@@ -104,9 +107,9 @@ export default async function EventPassPage() {
   return (
     <Shell>
       <p className="t-lead t-muted mt-5">
-        Choose which event to unlock for {formatPrice(PRICES.GBP.pass)}. Guests never pay.
+        Choose which event to unlock for {pass}. Guests never pay.
       </p>
-      <PassUnlockList events={options} passPrice={formatPrice(PRICES.GBP.pass)} />
+      <PassUnlockList events={options} passPrice={pass} currency={currency} />
     </Shell>
   );
 }

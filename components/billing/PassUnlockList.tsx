@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import type { Currency } from "@/lib/plans";
+import { CardsNote } from "./CardsNote";
 import { goToCheckout } from "./checkout";
 
 type EventOption = {
@@ -11,7 +13,15 @@ type EventOption = {
 };
 
 /** Pick which free event to unlock with an Event pass, then open Stripe. */
-export function PassUnlockList({ events, passPrice }: { events: EventOption[]; passPrice: string }) {
+export function PassUnlockList({
+  events,
+  passPrice,
+  currency,
+}: {
+  events: EventOption[];
+  passPrice: string;
+  currency: Currency;
+}) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -51,6 +61,7 @@ export function PassUnlockList({ events, passPrice }: { events: EventOption[]; p
           </li>
         ))}
       </ul>
+      <CardsNote currency={currency} />
       {error && (
         <p role="alert" className="t-ui rounded-[4px] bg-danger-soft px-3 py-2.5 !text-danger">
           {error}

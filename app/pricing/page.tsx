@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import Link from "next/link";
 import { MarketingFooter } from "@/components/landing/MarketingFooter";
 import { MarketingHeader } from "@/components/landing/MarketingHeader";
 import { Plans } from "@/components/pricing/Plans";
 import { FaqList } from "@/components/marketing/FaqList";
-import { PRICING_FAQS } from "@/components/marketing/faqs";
-import { displayCurrencyForCountry } from "@/lib/plans";
+import { pricingFaqs } from "@/components/marketing/faqs";
+import { visitorCurrency } from "@/lib/currency";
 import { getUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -16,9 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function PricingPage() {
-  const headerList = await headers();
-  const country = headerList.get("x-vercel-ip-country");
-  const currency = displayCurrencyForCountry(country);
+  const currency = await visitorCurrency();
   const { user } = await getUser();
   const signedIn = !!user;
   const billingOn = !!process.env.STRIPE_SECRET_KEY;
@@ -73,7 +70,7 @@ export default async function PricingPage() {
               <div className="text-center">
                 <h2 className="lp-h2">Questions, answered.</h2>
               </div>
-              <FaqList items={PRICING_FAQS} className="mt-12" />
+              <FaqList items={pricingFaqs(currency)} className="mt-12" />
             </div>
           </div>
         </section>

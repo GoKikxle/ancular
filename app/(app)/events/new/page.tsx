@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UpgradeNudge } from "@/components/billing/UpgradeNudge";
+import { visitorCurrency } from "@/lib/currency";
 import { readHostPlanState } from "@/lib/plan-state";
 import { getUser } from "@/lib/supabase/server";
 import { NewEventForm } from "./NewEventForm";
@@ -18,7 +19,7 @@ export default async function NewEventPage() {
       </p>
       {host && (
         <div className="mt-8 empty:hidden">
-          <UpgradeNudge host={host} />
+          <UpgradeNudge host={host} currency={await visitorCurrency()} />
         </div>
       )}
       <NewEventForm />

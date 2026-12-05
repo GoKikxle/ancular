@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { nextEventCoverage, type HostPlanState } from "@/lib/plan-state";
-import { PLAN_NAMES, PRICES, TRIAL_DAYS, TRIAL_PHOTOS, formatMoney, n } from "@/lib/plans";
+import { PLAN_NAMES, PRICES, TRIAL_DAYS, TRIAL_PHOTOS, formatMoney, n, type Currency } from "@/lib/plans";
 
 const link = "font-semibold text-ink underline underline-offset-4";
 
 /** What covers the host's next event. Dashboard and Create an event. */
-export function UpgradeNudge({ host }: { host: HostPlanState }) {
+export function UpgradeNudge({ host, currency }: { host: HostPlanState; currency: Currency }) {
   const coverage = nextEventCoverage(host);
-  const pass = formatMoney(PRICES.GBP.pass, "GBP");
+  const pass = formatMoney(PRICES[currency].pass, currency);
 
   if (coverage === "trial") {
     return (

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { UpgradeNudge } from "@/components/billing/UpgradeNudge";
+import { visitorCurrency } from "@/lib/currency";
 import { getUser } from "@/lib/supabase/server";
 import { EventsBoard } from "@/components/dashboard/EventsBoard";
 import { loadBoard, type BoardRow } from "@/lib/dashboard";
@@ -65,7 +66,7 @@ export default async function DashboardPage() {
       )}
       {host && (
         <div className="mt-8 empty:hidden">
-          <UpgradeNudge host={host} />
+          <UpgradeNudge host={host} currency={await visitorCurrency()} />
         </div>
       )}
 
