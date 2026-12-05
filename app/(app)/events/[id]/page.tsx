@@ -15,8 +15,8 @@ import { emailEnabled } from "@/lib/email";
 import { NavArrowLeft } from "@/components/layout/BackLink";
 import { EventPlanBar } from "@/components/billing/EventPlanBar";
 import { readEventPlanState, type EventPlanState } from "@/lib/plan-state";
-import { formatPrice } from "@/lib/billing";
-import { PASS_UPLOADS, PLAN_NAMES, PRICES } from "@/lib/plans";
+import { visitorCurrency } from "@/lib/currency";
+import { PASS_UPLOADS, PLAN_NAMES, PRICES, formatMoney } from "@/lib/plans";
 
 type Tab = "photos" | "guests" | "share" | "settings";
 const TABS: { id: Tab; label: string }[] = [
@@ -48,7 +48,7 @@ export default async function EventPage({
   const { tab: rawTab, paid } = await searchParams;
   const tab: Tab = TABS.some((t) => t.id === rawTab) ? (rawTab as Tab) : "photos";
 
-  const { supabase, user } = await getUser();
+  const [{ supabase, user }, currency] = await Promise.all([getUser(), visitorCurrency()]);
   const preview = user ? null : await getPreviewEvent(id);
 
   let event: EventRow | null = preview;
@@ -173,9 +173,10 @@ export default async function EventPage({
                 guestUntil={plan.guestUntil}
                 trialEnds={plan.trialEnds}
                 justPaid={paid === "1"}
-                passPrice={formatPrice(PRICES.GBP.pass)}
-                extendPrice={formatPrice(PRICES.GBP.extend)}
+                passPrice={formatMoney(PRICES[currency].pass, currency)}
+                extendPrice={formatMoney(PRICES[currency].extend, currency)}
                 passUploads={PASS_UPLOADS}
+                currency={currency}
               />
             )}
             <PhotoUploader eventId={id} faceModel={event.face_model ?? "v1"} />

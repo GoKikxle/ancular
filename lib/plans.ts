@@ -41,8 +41,10 @@ export const LEGACY_UPLOADS = 5000;
 export type Currency = "GBP" | "NGN";
 
 /**
- * NGN figures are a display conversion (about ₦1,300 to £1, rounded), not a separate
- * Paystack price list yet. Checkout still charges the GBP price.
+ * Visitors in Nigeria see and pay naira; everyone else pounds. Stripe charges the naira
+ * amount and pays us out in pounds. Naira prices are set at about ₦1,850 to £1 (official
+ * rate was ₦1,760–1,880 in late 2026) and rounded. Review when the naira moves a lot.
+ * Amounts are minor units: pence, and kobo for naira.
  */
 export const PRICES = {
   GBP: {
@@ -54,12 +56,12 @@ export const PRICES = {
     enterpriseFrom: 20000,
   },
   NGN: {
-    pass: 3250000,
-    extend: 1300000,
-    scans: 1950000,
-    pro: { month: 4550000, year: 42900000 },
-    premium: { month: 9750000, year: 102700000 },
-    enterpriseFrom: 26000000,
+    pass: 4600000,
+    extend: 1850000,
+    scans: 2800000,
+    pro: { month: 6500000, year: 61000000 },
+    premium: { month: 14000000, year: 146000000 },
+    enterpriseFrom: 37000000,
   },
 } as const;
 
@@ -70,7 +72,7 @@ export const PLAN_NAMES: Record<HostPlan, string> = {
   enterprise: "Enterprise",
 };
 
-/** Show ₦ only for visitors in Nigeria. Everyone else sees £. Checkout stays GBP. */
+/** Naira for visitors in Nigeria, pounds for everyone else. Checkout charges the same currency. */
 export function displayCurrencyForCountry(country: string | null | undefined): Currency {
   return country?.trim().toUpperCase() === "NG" ? "NGN" : "GBP";
 }
@@ -87,7 +89,7 @@ export function formatMoney(minor: number, currency: Currency) {
 export const n = (x: number) => x.toLocaleString("en-GB");
 
 /** Yearly saving against twelve monthly payments, in minor units. */
-export function yearlySaving(plan: SubPlan, currency: Currency = "GBP") {
+export function yearlySaving(plan: SubPlan, currency: Currency) {
   const p = PRICES[currency][plan];
   return p.month * 12 - p.year;
 }

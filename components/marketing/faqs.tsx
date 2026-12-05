@@ -8,13 +8,16 @@ import {
   TRIAL_PHOTOS,
   formatMoney,
   n,
+  type Currency,
 } from "@/lib/plans";
 
 export type Faq = { q: string; a: React.ReactNode };
 
-const gbp = (x: number) => formatMoney(x, "GBP");
-
-export const PRICING_FAQS: Faq[] = [
+/** Pricing questions, with prices in the visitor's currency. */
+export const pricingFaqs = (currency: Currency): Faq[] => {
+  const money = (x: number) => formatMoney(x, currency);
+  const price = PRICES[currency];
+  return [
   {
     q: "Do guests pay anything?",
     a: "Never. Hosts pay for the event. Guests join with the invite link, take a selfie and get their photos for free.",
@@ -29,15 +32,15 @@ export const PRICING_FAQS: Faq[] = [
   },
   {
     q: "How long can guests find their photos?",
-    a: `With an Event pass, for one month from when you put the photos live (untick “Hold photos”), and ${gbp(PRICES.GBP.extend)} for each extra month. On Pro and Premium, for as long as your plan is active, and ${SUB_GRACE_DAYS} days after it ends.`,
+    a: `With an Event pass, for one month from when you put the photos live (untick “Hold photos”), and ${money(price.extend)} for each extra month. On Pro and Premium, for as long as your plan is active, and ${SUB_GRACE_DAYS} days after it ends.`,
   },
   {
     q: "Is the Event pass a subscription?",
-    a: `No. It's one payment of ${gbp(PRICES.GBP.pass)} for one event, up to ${n(PASS_UPLOADS)} photos. Hosting two or more events a month? Pro will usually work out cheaper.`,
+    a: `No. It's one payment of ${money(price.pass)} for one event, up to ${n(PASS_UPLOADS)} photos. Hosting two or more events a month? Pro will usually work out cheaper.`,
   },
   {
     q: "What happens if I reach a limit?",
-    a: `Nothing already uploaded is lost. At an event's photo limit, uploads pause. If your plan's events for the month are used, a new event can still go ahead with an Event pass. If you run out of face scans, add ${n(5000)} more for ${gbp(PRICES.GBP.scans)}.`,
+    a: `Nothing already uploaded is lost. At an event's photo limit, uploads pause. If your plan's events for the month are used, a new event can still go ahead with an Event pass. If you run out of face scans, add ${n(5000)} more for ${money(price.scans)}.`,
   },
   {
     q: "Do deleted photos free up space?",
@@ -85,7 +88,8 @@ export const PRICING_FAQS: Faq[] = [
       </>
     ),
   },
-];
+  ];
+};
 
 /** The homepage FAQ: what organisers and their clients ask before an event. */
 export const HOME_FAQS: Faq[] = [
@@ -122,8 +126,8 @@ export const HOME_FAQS: Faq[] = [
     q: "Who is Ancular for?",
     a: "Event organisers and agencies, photographers and studios, conferences and brands, and faith and community groups. Anyone delivering photos to more guests than a group chat can handle.",
   },
-  PRICING_FAQS[0],
-  PRICING_FAQS[1],
+  pricingFaqs("GBP")[0], // no prices in these two
+  pricingFaqs("GBP")[1],
   {
     q: `We're running a large event. Can you help?`,
     a: (

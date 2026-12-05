@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CardsNote } from "./CardsNote";
 import { goToBillingPortal, goToCheckout } from "./checkout";
 import {
   LIMITS,
@@ -13,6 +14,7 @@ import {
   n,
   yearlySaving,
   type HostPlan,
+  type Currency,
   type Interval,
   type SubPlan,
 } from "@/lib/plans";
@@ -29,10 +31,20 @@ type Host = {
   hasSubscription: boolean;
 };
 
-const gbp = (x: number) => formatMoney(x, "GBP");
 
 /** Settings: current plan and usage, choose Pro or Premium (monthly or yearly), scan packs. */
-export function PlanSection({ host, justPaid, billingOn }: { host: Host; justPaid: boolean; billingOn: boolean }) {
+export function PlanSection({
+  host,
+  justPaid,
+  billingOn,
+  currency,
+}: {
+  host: Host;
+  justPaid: boolean;
+  billingOn: boolean;
+  currency: Currency;
+}) {
+  const money = (x: number) => formatMoney(x, currency);
   const [interval, setInterval] = useState<Interval>(host.interval ?? "month");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -75,7 +87,7 @@ export function PlanSection({ host, justPaid, billingOn }: { host: Host; justPai
         ) : (
           <p className="t-item-sub">
             {host.trialStarted
-              ? `Your free trial has been used. Unlock single events with an Event pass (${gbp(PRICES.GBP.pass)}), or choose a plan below.`
+              ? `Your free trial has been used. Unlock single events with an Event pass (${money(PRICES[currency].pass)}), or choose a plan below.`
               : `Your first event comes with a free ${TRIAL_DAYS}-day trial, up to ${n(TRIAL_PHOTOS)} photos.`}
           </p>
         )}
@@ -95,7 +107,7 @@ export function PlanSection({ host, justPaid, billingOn }: { host: Host; justPai
               disabled={busy !== null}
               onClick={() => run("scans", () => goToCheckout({ kind: "scans" }))}
             >
-              {busy === "scans" ? "Opening checkout…" : `+${n(SCAN_PACK_SIZE)} face scans · ${gbp(PRICES.GBP.scans)}`}
+              {busy === "scans" ? "Opening checkout…" : `+${n(SCAN_PACK_SIZE)} face scans · ${money(PRICES[currency].scans)}`}
             </button>
           )}
         </div>
@@ -120,17 +132,17 @@ export function PlanSection({ host, justPaid, billingOn }: { host: Host; justPai
           <div className="grid gap-3 sm:grid-cols-2">
             {choices.map((plan) => {
               const current = host.plan === plan && host.interval === interval;
-              const price = PRICES.GBP[plan][interval];
+              const price = PRICES[currency][plan][interval];
               const l = LIMITS[plan];
               return (
                 <div key={plan} className="rounded-[4px] border border-hairline bg-white p-4">
                   <p className="t-item">
-                    {PLAN_NAMES[plan]} · {gbp(price)}/{interval === "year" ? "year" : "month"}
+                    {PLAN_NAMES[plan]} · {money(price)}/{interval === "year" ? "year" : "month"}
                   </p>
                   <p className="t-meta mt-1">
                     {l.eventsPerMonth} events a month · {n(l.uploadsPerEvent)} photos each · {n(l.scansPerMonth)} face
                     scans
-                    {interval === "year" ? ` · save ${gbp(yearlySaving(plan))}` : ""}
+                    {interval === "year" ? ` · save ${money(yearlySaving(plan, currency))}` : ""}
                   </p>
                   {billingOn ? (
                     <button
@@ -154,6 +166,7 @@ export function PlanSection({ host, justPaid, billingOn }: { host: Host; justPai
               );
             })}
           </div>
+          {billingOn && <CardsNote currency={currency} />}
           {subscribed && (
             <p className="t-meta">Switching plan starts the new one now and credits unused time on the old one.</p>
           )}

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getUser } from "@/lib/supabase/server";
-import { CURRENCY, billingEnabled, siteUrl, stripe, subPrice } from "@/lib/billing";
+import { billingEnabled, siteUrl, stripe, stripeCurrency, subPrice } from "@/lib/billing";
+import { visitorCurrency } from "@/lib/currency";
 import { readEventPlanState, readHostPlanState } from "@/lib/plan-state";
 import {
   LIMITS,
@@ -10,6 +11,7 @@ import {
   PRICES,
   SCAN_PACK_SIZE,
   n,
+  type Currency,
   type Interval,
   type SubPlan,
 } from "@/lib/plans";
@@ -45,6 +47,16 @@ export async function POST(request: Request) {
   const base = siteUrl();
   const meta = (extra: Record<string, string>) => ({ app: "ancular", user_id: user.id, ...extra });
 
+  // Charge in the currency the visitor was shown. A Stripe customer that already has a
+  // subscription is tied to that subscription's currency, so stay on it for subscriptions.
+  let currency: Currency = await visitorCurrency();
+  if (customerId && body.kind === "sub") {
+    const c = await stripe().customers.retrieve(customerId).catch(() => null);
+    const locked = c && !c.deleted ? c.currency : null;
+    if (locked === "gbp" || locked === "ngn") currency = locked.toUpperCase() as Currency;
+  }
+  const price = PRICES[currency];
+
   const oneOff = async (opts: {
     kind: string;
     amount: number;
@@ -61,13 +73,13 @@ export async function POST(request: Request) {
         {
           quantity: 1,
           price_data: {
-            currency: CURRENCY,
+            currency: stripeCurrency(currency),
             unit_amount: opts.amount,
             product_data: { name: opts.name.slice(0, 120), description: opts.description },
           },
         },
       ],
-      metadata: meta({ kind: opts.kind, ...opts.metadata }),
+      metadata: meta({ kind: opts.kind, currency, ...opts.metadata }),
       payment_intent_data: { metadata: meta({ kind: opts.kind, ...opts.metadata }) },
       success_url: `${base}${opts.back}${opts.back.includes("?") ? "&" : "?"}paid=1`,
       cancel_url: `${base}${opts.back}`,
@@ -91,7 +103,7 @@ export async function POST(request: Request) {
       }
       return oneOff({
         kind: "pass",
-        amount: PRICES.GBP.pass,
+        amount: price.pass,
         name: `Event pass: ${event.name}`,
         description: `Up to ${n(PASS_UPLOADS)} photos. Guests can find their photos for ${PASS_GUEST_MONTHS} month from when photos go live.`,
         metadata: { event_id: event.id },
@@ -104,7 +116,7 @@ export async function POST(request: Request) {
     }
     return oneOff({
       kind: "extend",
-      amount: PRICES.GBP.extend,
+      amount: price.extend,
       name: `One more month: ${event.name}`,
       description: "Guests can keep finding their photos for one more month.",
       metadata: { event_id: event.id },
@@ -117,7 +129,7 @@ export async function POST(request: Request) {
     if (host.plan === "free") return NextResponse.json({ error: "Scan packs are for Pro and Premium." }, { status: 409 });
     return oneOff({
       kind: "scans",
-      amount: PRICES.GBP.scans,
+      amount: price.scans,
       name: `${n(SCAN_PACK_SIZE)} more face scans`,
       description: "Added to this month's face scans.",
       metadata: {},
@@ -145,8 +157,8 @@ export async function POST(request: Request) {
         {
           quantity: 1,
           price_data: {
-            currency: CURRENCY,
-            unit_amount: subPrice(plan, interval),
+            currency: stripeCurrency(currency),
+            unit_amount: subPrice(plan, interval, currency),
             recurring: { interval },
             product_data: {
               name: `Ancular ${PLAN_NAMES[plan]}`,

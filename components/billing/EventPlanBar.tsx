@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { goToCheckout } from "./checkout";
-import type { EventPlan, HostPlan } from "@/lib/plans";
+import type { Currency, EventPlan, HostPlan } from "@/lib/plans";
+import { CardsNote } from "./CardsNote";
 
 type Props = {
   eventId: string;
@@ -20,6 +21,7 @@ type Props = {
   passPrice: string;
   extendPrice: string;
   passUploads: number;
+  currency: Currency;
 };
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
@@ -114,6 +116,7 @@ export function EventPlanBar(p: Props) {
           <Link href="/settings" className="btn btn-quiet">
             Choose a plan
           </Link>
+          <CardsNote currency={p.currency} className="basis-full" />
         </div>
       )}
       {!waiting && p.eventPlan === "pass" && (
@@ -121,6 +124,7 @@ export function EventPlanBar(p: Props) {
           <button type="button" className="btn btn-quiet" onClick={() => buy("extend")} disabled={busy !== null}>
             {busy === "extend" ? "Opening checkout…" : `Add a month · ${p.extendPrice}`}
           </button>
+          <CardsNote currency={p.currency} className="basis-full" />
         </div>
       )}
     </div>

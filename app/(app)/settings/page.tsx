@@ -5,6 +5,7 @@ import { ClearSearchForm, DeleteAccountForm, ProfileForm } from "./SettingsForms
 import { PlanSection } from "@/components/billing/PlanSection";
 import Link from "next/link";
 import { billingEnabled } from "@/lib/billing";
+import { visitorCurrency } from "@/lib/currency";
 import { readHostPlanState, shortDate } from "@/lib/plan-state";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -25,9 +26,10 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
   const name = (user.user_metadata?.full_name as string | undefined)?.trim() ?? "";
   const billingOn = billingEnabled();
-  const [{ data: billing }, host] = await Promise.all([
+  const [{ data: billing }, host, currency] = await Promise.all([
     supabase.from("host_billing").select("stripe_subscription_id").eq("user_id", user.id).maybeSingle(),
     readHostPlanState(supabase),
+    visitorCurrency(),
   ]);
 
   return (
@@ -52,6 +54,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             }}
             justPaid={paid === "1"}
             billingOn={billingOn}
+            currency={currency}
           />
         </Section>
         <Section title="Organisation">
