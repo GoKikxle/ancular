@@ -1,4 +1,4 @@
-import { KIND_LABELS, type EventRow } from "@/lib/events";
+import { EXPECTED_GUESTS, KIND_LABELS, type EventRow } from "@/lib/events";
 
 /** Shared fields for creating and editing an event. */
 export function EventFields({ event }: { event?: Partial<EventRow> }) {
@@ -45,6 +45,26 @@ export function EventFields({ event }: { event?: Partial<EventRow> }) {
           />
         </div>
       </div>
+
+      <fieldset>
+        <legend className="label">How many guests are you expecting?</legend>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {EXPECTED_GUESTS.map((g) => (
+            <label key={g.value} className="choice-card flex cursor-pointer items-center gap-2 px-3 py-3 whitespace-nowrap">
+              <input
+                type="radio"
+                name="expected_guests"
+                value={g.value}
+                required
+                defaultChecked={event?.expected_guests === g.value}
+                className="h-[18px] w-[18px] shrink-0"
+              />
+              <span className="t-ui">{g.label}</span>
+            </label>
+          ))}
+        </div>
+        <p className="hint mt-1">A rough guess is fine. For big events we&apos;ll help you get more guests into photos.</p>
+      </fieldset>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>

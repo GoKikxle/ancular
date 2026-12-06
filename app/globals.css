@@ -2734,3 +2734,67 @@ body {
   min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
   background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; line-height: 20px; text-align: center;
 }
+
+/* ---------- Show on screen (/screen/[id]): one 16:9 slide, readable from the back ---------- */
+.screen-slide {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: 6vw;
+  padding: 6vh 7vw;
+  background: #fff;
+  color: #000;
+}
+.screen-kicker { font-size: clamp(16px, 1.8vw, 30px); font-weight: 600; color: var(--ink-3); }
+.screen-logo { max-height: 8vh; max-width: 30vw; object-fit: contain; }
+.screen-title { margin-top: 3vh; font-size: clamp(40px, 5.6vw, 110px); line-height: 1; letter-spacing: -0.035em; font-weight: 600; }
+.screen-steps { margin-top: 6vh; display: grid; gap: 2.6vh; font-size: clamp(18px, 2.2vw, 42px); font-weight: 500; letter-spacing: -0.01em; }
+.screen-steps li { display: flex; align-items: center; gap: 1.2vw; }
+.screen-steps span {
+  display: inline-grid; place-items: center; flex: none;
+  width: 1.8em; height: 1.8em; border-radius: 999px; background: #000; color: #fff; font-size: 0.75em; font-weight: 600;
+}
+.screen-note { margin-top: 6vh; font-size: clamp(14px, 1.5vw, 28px); color: var(--ink-3); }
+.screen-qr-wrap { display: flex; flex-direction: column; align-items: center; }
+.screen-qr { width: min(38vw, 72vh); aspect-ratio: 1; padding: 2.2vw; background: #fff; border-radius: 1.4vw; box-shadow: 0 0 0 2px #000; }
+.screen-qr svg { width: 100%; height: 100%; }
+.screen-link { margin-top: 3vh; font-size: clamp(18px, 2.2vw, 42px); font-weight: 600; letter-spacing: -0.01em; }
+.screen-brand { position: absolute; right: 3vw; bottom: 3vh; font-weight: 700; font-size: clamp(12px, 1.2vw, 22px); color: var(--ink-3); }
+.screen-fs { position: absolute; top: 16px; right: 16px; }
+@media (max-aspect-ratio: 1/1) {
+  .screen-slide { grid-template-columns: 1fr; text-align: center; }
+  .screen-steps li { justify-content: center; }
+  .screen-qr { width: 70vw; }
+}
+
+/* ---------- Print cards and posters (/print/[id]) ---------- */
+.print-root { background: var(--fill); min-height: 100vh; padding: 24px 0 48px; }
+.print-bar { max-width: 210mm; margin: 0 auto 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 4px; }
+.print-page { width: 210mm; height: 297mm; margin: 0 auto 24px; background: #fff; color: #000; box-shadow: 0 1px 3px rgba(0,0,0,.12); overflow: hidden; }
+.print-poster { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 22mm 20mm 16mm; }
+.poster-kicker { font-size: 15pt; font-weight: 600; color: #555; }
+.poster-logo { max-height: 22mm; max-width: 80mm; object-fit: contain; }
+.poster-title { margin-top: 8mm; font-size: 40pt; line-height: 1; letter-spacing: -0.03em; font-weight: 600; }
+.poster-qr { margin-top: 14mm; width: 105mm; height: 105mm; }
+.poster-qr svg, .card-qr svg { width: 100%; height: 100%; }
+.poster-steps { margin-top: 14mm; display: grid; gap: 4mm; font-size: 17pt; font-weight: 500; text-align: left; }
+.poster-steps li { display: flex; align-items: center; gap: 4mm; }
+.poster-steps span { display: inline-grid; place-items: center; width: 9mm; height: 9mm; border-radius: 99px; background: #000; color: #fff; font-size: 12pt; font-weight: 600; }
+.poster-link { margin-top: 12mm; font-size: 16pt; font-weight: 600; }
+.poster-foot { margin-top: auto; font-size: 10.5pt; color: #555; max-width: 140mm; }
+.print-cards { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, 1fr); }
+.print-card { display: flex; align-items: center; gap: 6mm; padding: 8mm 9mm; border: 0.25mm dashed #bbb; }
+.card-qr { width: 40mm; height: 40mm; flex: none; }
+.card-title { font-size: 15pt; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+.card-event { margin-top: 1.5mm; font-size: 9pt; font-weight: 600; color: #555; }
+.card-body { margin-top: 2.5mm; font-size: 9.5pt; line-height: 1.35; }
+.card-link { margin-top: 2.5mm; font-size: 8pt; font-weight: 600; word-break: break-all; }
+@media print {
+  @page { size: A4; margin: 0; }
+  .print-root { background: #fff; padding: 0; }
+  .print-bar { display: none; }
+  .print-page { margin: 0; box-shadow: none; break-after: page; }
+  .print-page:last-child { break-after: auto; }
+}

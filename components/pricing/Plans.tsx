@@ -159,7 +159,7 @@ export function Plans({
       id: "enterprise",
       name: "Enterprise",
       Icon: IconEnterprise,
-      for: "Churches, agencies and venues.",
+      for: "Festivals, agencies and venues.",
       price: "Custom",
       unit: "",
       note: "Priced for your organisation",

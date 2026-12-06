@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { isEmailVerified } from "@/lib/auth";
 import { getUser } from "@/lib/supabase/server";
 import { deletePrefix, eventPrefix } from "@/lib/storage";
-import type { EventKind, JoinMode } from "@/lib/events";
+import { EXPECTED_GUESTS, type EventKind, type ExpectedGuests, type JoinMode } from "@/lib/events";
 import {
   createPreviewEvent,
   deletePreviewEvent,
@@ -20,7 +20,7 @@ import { plainError } from "@/lib/errors";
 
 export type FormState = { error?: string; saved?: boolean; atLiveLimit?: boolean } | undefined;
 
-const KINDS: EventKind[] = ["wedding", "church", "party", "birthday", "corporate", "other"];
+const KINDS: EventKind[] = ["wedding", "church", "party", "birthday", "corporate", "festival", "other"];
 
 function readEventFields(form: FormData) {
   const name = String(form.get("name") ?? "").trim();
@@ -31,12 +31,15 @@ function readEventFields(form: FormData) {
   const venue = String(form.get("venue") ?? "").trim() || null;
   const joinMode: JoinMode = form.get("join_mode") === "open" ? "open" : "approval";
   const retention = Math.min(365, Math.max(1, Number(form.get("face_retention_days") ?? 30) || 30));
-  return { name, hostName, kind, eventDate, venue, joinMode, retention };
+  const guestsRaw = String(form.get("expected_guests") ?? "");
+  const expectedGuests = EXPECTED_GUESTS.some((g) => g.value === guestsRaw) ? (guestsRaw as ExpectedGuests) : null;
+  return { name, hostName, kind, eventDate, venue, joinMode, retention, expectedGuests };
 }
 
 export async function createEvent(_: FormState, form: FormData): Promise<FormState> {
   const f = readEventFields(form);
   if (f.name.length < 2) return { error: "Give the event a name, for example “Tolu & Femi’s wedding”." };
+  if (!f.expectedGuests) return { error: "Choose roughly how many guests you're expecting." };
   if (form.get("guests_told") !== "on") {
     return { error: "Confirm that guests will be told photos are shared with face matching." };
   }
@@ -64,6 +67,7 @@ export async function createEvent(_: FormState, form: FormData): Promise<FormSta
       venue: f.venue,
       join_mode: f.joinMode,
       face_retention_days: f.retention,
+      expected_guests: f.expectedGuests,
       // New events match faces with Amazon Rekognition when it's set up.
       ...(rekognitionEnabled() ? { face_model: "v3" } : {}),
     })
@@ -97,6 +101,7 @@ export async function updateEvent(eventId: string, _: FormState, form: FormData)
       venue: f.venue,
       join_mode: f.joinMode,
       face_retention_days: f.retention,
+      ...(f.expectedGuests ? { expected_guests: f.expectedGuests } : {}),
     })
     .eq("id", eventId);
 

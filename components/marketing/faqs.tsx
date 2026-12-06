@@ -28,7 +28,7 @@ export const pricingFaqs = (currency: Currency): Faq[] => {
   },
   {
     q: "What counts as an event?",
-    a: "One album with its own invite link: a wedding, a conference, a Sunday service, a weekend trip. You can upload to it over several days.",
+    a: "One album with its own invite link: a wedding, a conference, a block party, a weekend trip. You can upload to it over several days.",
   },
   {
     q: "How long can guests find their photos?",
@@ -124,17 +124,21 @@ export const HOME_FAQS: Faq[] = [
   },
   {
     q: "Who is Ancular for?",
-    a: "Event organisers and agencies, photographers and studios, conferences and brands, and faith and community groups. Anyone delivering photos to more guests than a group chat can handle.",
+    a: "Event organisers and agencies, photographers and studios, conferences and brands, and festivals and big community events. Anyone delivering photos to more guests than a group chat can handle.",
   },
   pricingFaqs("GBP")[0], // no prices in these two
   pricingFaqs("GBP")[1],
   {
-    q: `We're running a large event. Can you help?`,
+    q: "Does it work for big events, like festivals and block parties?",
     a: (
       <>
-        Yes. Festivals, conventions and conferences can go well past{" "}
-        {n(LIMITS.premium.uploadsPerEvent)} photos. Our Enterprise plan is
-        built for them. Email{" "}
+        Yes. At a big event, photographers capture many guests but never all
+        of them, so two things matter: guests joining while they&apos;re
+        there (we give you a QR code for the big screen, printable cards and
+        an MC script), and photos that get close to the crowd. Every guest who
+        was photographed finds their photos. Festivals, concerts and
+        conferences can go well past {n(LIMITS.premium.uploadsPerEvent)}{" "}
+        photos, and our Enterprise plan is built for them. Email{" "}
         <a
           href="mailto:hello@ancular.com"
           className="font-semibold text-ink underline underline-offset-4"
