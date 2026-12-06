@@ -2772,3 +2772,39 @@ body {
   .guide-head { padding: 16px 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .guide-panel, .guide-scrim { animation: none; } }
+
+/* ---------- Attention button: purple light flows left to right; still black on hover ---------- */
+.btn-glow { position: relative; isolation: isolate; overflow: hidden; }
+.btn-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    var(--ink) 0%,
+    var(--ink) 36%,
+    #5b21b6 43%,
+    #8b5cf6 48%,
+    #a78bfa 50%,
+    #8b5cf6 52%,
+    #5b21b6 57%,
+    var(--ink) 64%,
+    var(--ink) 100%
+  );
+  background-size: 320% 100%;
+  animation: glow-flow 3.2s cubic-bezier(0.45, 0, 0.35, 1) infinite;
+  transition: opacity 0.2s ease;
+}
+.btn-glow:hover::before,
+.btn-glow:focus-visible::before {
+  animation: none;
+  opacity: 0;
+}
+@keyframes glow-flow {
+  0% { background-position: 100% 0; }
+  70%, 100% { background-position: 0% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-glow::before { animation: none; opacity: 0; }
+}

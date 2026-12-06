@@ -57,7 +57,7 @@ export function EventGuide({ eventId, eventName, inviteUrl, bigEvent, variant = 
     <>
       <button
         type="button"
-        className={`btn ${variant === "primary" ? "btn-primary" : "btn-quiet"}`}
+        className={`btn ${variant === "primary" ? "btn-primary btn-glow" : "btn-quiet"}`}
         onClick={() => setOpen(true)}
       >
         {label ?? "See how to get the best out of this event"}
