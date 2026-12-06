@@ -40,3 +40,21 @@ export async function loadOverview(): Promise<{ o: Overview | null; error: strin
   const { data, error } = await createAdminClient().rpc("admin_overview", { p_days: 30 });
   return { o: (data as Overview) ?? null, error: error?.message ?? (data ? null : "No data") };
 }
+
+export type FunnelRow = {
+  id: string;
+  name: string;
+  created_at: string;
+  searched: number;
+  found: number;
+  saved: number;
+  photos_saved: number;
+  tracking_since: string | null;
+};
+
+/** Per event: guests who searched, found photos, and saved or shared any. */
+export async function loadFunnel(): Promise<FunnelRow[] | null> {
+  const { data, error } = await createAdminClient().rpc("admin_event_funnel", { p_limit: 12 });
+  if (error) return null; // older database without the saves log
+  return (data as FunnelRow[]) ?? [];
+}

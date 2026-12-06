@@ -4,11 +4,14 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Match } from "./GuestFinder";
 import { SaveAll } from "./SaveAll";
+import { trackSave } from "@/lib/track-save";
 import { PhotoViewer } from "@/components/photos/PhotoViewer";
 import { PhotoImg } from "@/components/photos/PhotoImg";
 import { usePhotoUrls } from "@/components/photos/usePhotoUrls";
 
 type Props = {
+  /** For logging saves and shares; null on demo events. */
+  eventId: string | null;
   eventName: string;
   matches: Match[];
   onChange: (m: Match[]) => void;
@@ -22,7 +25,7 @@ type Props = {
  * The page every guest judges Ancular by. One job: get them their photos.
  * Order: how many photos, Save all, the photos, unsure ones, then "missing some?".
  */
-export function PhotoResults({ eventName, matches, onChange, onSearchAgain, onWithdraw, onConfirmed }: Props) {
+export function PhotoResults({ eventId, eventName, matches, onChange, onSearchAgain, onWithdraw, onConfirmed }: Props) {
   const [open, setOpen] = useState<string | null>(null);
 
   const yours = matches.filter((m) => m.confidence === "sure" || m.confirmed);
@@ -55,7 +58,7 @@ export function PhotoResults({ eventName, matches, onChange, onSearchAgain, onWi
               </h1>
               <p className="t-lead t-muted mt-4">Only you can see these.</p>
             </div>
-            <SaveAll photoIds={ids} eventName={eventName} />
+            <SaveAll photoIds={ids} eventName={eventName} eventId={eventId} />
           </header>
 
           <ul aria-label="Your photos" className="mt-8 columns-2 gap-2 md:mt-12 md:columns-3 md:gap-8 lg:columns-4">
@@ -122,7 +125,7 @@ export function PhotoResults({ eventName, matches, onChange, onSearchAgain, onWi
           onNavigate={setOpen}
           onClose={() => setOpen(null)}
           src={(id) => links.url(id, "preview")}
-          footer={(id) => <SendPhoto key={id} photoId={id} eventName={eventName} />}
+          footer={(id) => <SendPhoto key={id} photoId={id} eventName={eventName} eventId={eventId} />}
         />
       )}
     </div>
@@ -318,7 +321,7 @@ async function prepareSend(photoId: string, eventName: string): Promise<SendMode
 }
 
 /** Send on WhatsApp + Save. Keyed by photo, so it starts fresh for each one. */
-function SendPhoto({ photoId, eventName }: { photoId: string; eventName: string }) {
+function SendPhoto({ photoId, eventName, eventId }: { photoId: string; eventName: string; eventId: string | null }) {
   const [mode, setMode] = useState<SendMode>({ kind: "loading" });
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -336,6 +339,7 @@ function SendPhoto({ photoId, eventName }: { photoId: string; eventName: string 
     setProblem(null);
     try {
       await navigator.share({ files: [file] });
+      if (eventId) trackSave(eventId, "share", { photoId });
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") return;
       setProblem("Sharing didn't open. Save the photo, then send it from WhatsApp.");
@@ -362,7 +366,13 @@ function SendPhoto({ photoId, eventName }: { photoId: string; eventName: string 
             </button>
           )}
           {mode.kind === "link" && (
-            <a href={mode.href} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-lg flex-1">
+            <a
+              href={mode.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-primary btn-lg flex-1"
+              onClick={() => eventId && trackSave(eventId, "link", { photoId })}
+            >
               Send on WhatsApp
             </a>
           )}

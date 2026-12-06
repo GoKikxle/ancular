@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { logSave } from "@/lib/photo-saves";
 import { getUser } from "@/lib/supabase/server";
 import { getPreviewEvent, previewEnabled } from "@/lib/preview-events";
 import { getPreviewPhoto, readPreviewFile } from "@/lib/preview-photos";
@@ -46,7 +47,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   const { data: photo } = await supabase
     .from("photos")
-    .select("id, event_id, original_name, events(name)")
+    .select("id, event_id, original_name, events(name, owner_id)")
     .eq("id", id)
     .maybeSingle();
 
@@ -70,6 +71,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     return NextResponse.json(
       { url, expiresInDays: SHARE_LINK_SECONDS / 86400 },
       { headers: { "Cache-Control": "private, no-store" } }
+    );
+  }
+  if (download && variant === "original") {
+    const ownerId = (photo.events as unknown as { owner_id: string } | null)?.owner_id ?? null;
+    after(() =>
+      logSave({ userId: user.id, eventId: photo.event_id as string, ownerId, action: "save", photoId: photo.id as string })
     );
   }
   const res = NextResponse.redirect(url, 302);
