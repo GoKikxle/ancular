@@ -1,9 +1,10 @@
 import { Fact, KpiTile, LoadError, PageHead } from "@/components/admin/AdminParts";
 import { MoveToRekognition } from "@/components/admin/MoveToRekognition";
-import { loadOverview, n, pct, when } from "@/lib/admin-overview";
+import { GuestFunnel } from "@/components/admin/GuestFunnel";
+import { loadFunnel, loadOverview, n, pct, when } from "@/lib/admin-overview";
 
 export default async function AdminEvents() {
-  const { o, error } = await loadOverview();
+  const [{ o, error }, funnel] = await Promise.all([loadOverview(), loadFunnel()]);
   if (!o) return <LoadError error={error} />;
   const t = o.totals;
   return (
@@ -70,8 +71,9 @@ export default async function AdminEvents() {
           </table>
         </div>
       </section>
+      <GuestFunnel rows={funnel} />
       <MoveToRekognition />
-      <p className="t-meta max-w-2xl">Selfie searches record only how many photos were found, never a face.</p>
+      <p className="t-meta max-w-2xl">Selfie searches record only how many photos were found, never a face. Saves record only which photo and how many.</p>
     </div>
   );
 }

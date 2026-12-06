@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { zipSync } from "fflate";
+import { trackSave } from "@/lib/track-save";
 
 /**
  * Save every photo in one go.
@@ -51,7 +52,7 @@ async function fetchAll(ids: string[], size: "preview" | "original", onProgress:
   return out;
 }
 
-export function SaveAll({ photoIds, eventName }: { photoIds: string[]; eventName: string }) {
+export function SaveAll({ photoIds, eventName, eventId }: { photoIds: string[]; eventName: string; eventId: string | null }) {
   const mode = useSyncExternalStore(noSubscribe, detectMode, () => "zip" as Mode);
   const [state, setState] = useState<State>({ step: "idle" });
   const total = photoIds.length;
@@ -87,6 +88,7 @@ export function SaveAll({ photoIds, eventName }: { photoIds: string[]; eventName
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
       setState({ step: "saved" });
+      if (eventId) trackSave(eventId, "save_all", { photos: total });
     } catch {
       setState({ step: "error", message: "Some photos didn't come through. Check your connection and try again." });
     }
@@ -96,6 +98,7 @@ export function SaveAll({ photoIds, eventName }: { photoIds: string[]; eventName
     try {
       await navigator.share({ files });
       setState({ step: "saved" });
+      if (eventId) trackSave(eventId, "save_all", { photos: files.length });
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") return;
       setState({ step: "error", message: "Sharing didn't open. Open each photo to save it." });

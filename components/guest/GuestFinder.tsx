@@ -253,6 +253,7 @@ export function GuestFinder({ eventId, eventName, hasConsent, initialMatches: ra
 
       {stage === "results" && (
         <PhotoResults
+          eventId={preview ? null : eventId}
           eventName={eventName}
           matches={matches}
           onChange={setMatches}
