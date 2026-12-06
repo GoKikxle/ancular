@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import QRCode from "qrcode";
+import { EventGuide } from "./EventGuide";
 
 type Props = {
   url: string;
@@ -33,14 +34,7 @@ export function SharePanel({ url, inviteCode, eventName, joinMode, eventId, bigE
   const link = useInviteLink(url, inviteCode);
   const [svg, setSvg] = useState<string>("");
   const [copied, setCopied] = useState(false);
-  const [scriptCopied, setScriptCopied] = useState(false);
-  const script = `Quick one before you go: everyone in today's photos can get their own pictures, privately. Scan the QR code on the screen, take one selfie, and you'll only see the photos you're in. Do it now while you're here. It takes 30 seconds, and you'll get a message as soon as your photos are ready.`;
 
-  async function copyScript() {
-    await navigator.clipboard.writeText(script);
-    setScriptCopied(true);
-    setTimeout(() => setScriptCopied(false), 2000);
-  }
 
   useEffect(() => {
     let cancelled = false;
@@ -89,41 +83,22 @@ export function SharePanel({ url, inviteCode, eventName, joinMode, eventId, bigE
           Share on WhatsApp
         </a>
 
-        <section id="join-live" className="mt-10 max-w-xl scroll-mt-24 border-t border-hairline pt-8">
+        <section id="join-live" className="mt-10 max-w-xl scroll-mt-24 rounded-[6px] border border-hairline p-5">
           <h3 className="t-item">Get guests to join during the event</h3>
           <p className="t-item-sub mt-1">
             {bigEvent
-              ? "At a big event this matters most. A link sent on WhatsApp afterwards misses most of the people in your photos. Guests who join while they're here get their photos as soon as they're ready."
-              : "Guests who join while they're at the event get their photos as soon as they're ready, without waiting for a link."}
+              ? "At a big event this matters most. A link sent on WhatsApp afterwards misses most of the people in your photos."
+              : "Guests who join while they're at the event get their photos as soon as they're ready."}{" "}
+            A step-by-step guide covers what to tell guests, what to put on the screens and what the MC should say, with
+            wording ready to copy.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <a href={`/screen/${eventId}`} target="_blank" rel="noopener" className="btn btn-primary btn-sm">
+            <EventGuide eventId={eventId} eventName={eventName} inviteUrl={url} bigEvent={bigEvent} />
+            <a href={`/screen/${eventId}`} target="_blank" rel="noopener" className="btn btn-quiet">
               Show QR on screen
             </a>
-            <a href={`/print/${eventId}`} target="_blank" rel="noopener" className="btn btn-quiet btn-sm">
-              Print cards and posters
-            </a>
-          </div>
-          <h4 className="t-ui mt-6 font-semibold">For the host or MC to read out</h4>
-          <p className="mt-2 rounded-[4px] bg-fill p-4 text-[0.875rem] leading-[1.45]">&ldquo;{script}&rdquo;</p>
-          <div className="mt-2 flex flex-wrap items-center gap-3">
-            <button type="button" onClick={copyScript} className="btn btn-quiet btn-sm">
-              {scriptCopied ? "Copied" : "Copy script"}
-            </button>
-            <p className="t-meta">Read it twice: early on, and again near the end, with the QR code on screen.</p>
           </div>
         </section>
-
-        <div className="mt-10 max-w-xl border-t border-hairline pt-8">
-          <h3 className="t-item">Tell guests about face matching</h3>
-          <p className="t-item-sub mt-1">
-            Add a line like this to the programme, invitation or screen so everyone knows how photos are shared:
-          </p>
-          <p className="mt-4 rounded-[4px] bg-fill p-4 text-[0.875rem] leading-[1.45]">
-            &ldquo;Photos from today will be shared privately on Ancular. Scan the QR code and take a selfie to find the
-            ones you&apos;re in. Face matching only runs if you agree to it.&rdquo;
-          </p>
-        </div>
       </div>
 
       <div className="flex flex-col items-start md:items-center">

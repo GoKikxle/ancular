@@ -134,8 +134,8 @@ export const HOME_FAQS: Faq[] = [
       <>
         Yes. At a big event, photographers capture many guests but never all
         of them, so two things matter: guests joining while they&apos;re
-        there (we give you a QR code for the big screen, printable cards and
-        an MC script), and photos that get close to the crowd. Every guest who
+        there (we give you a QR code for the big screens, print ideas and an
+        MC script), and photos that get close to the crowd. Every guest who
         was photographed finds their photos. Festivals, concerts and
         conferences can go well past {n(LIMITS.premium.uploadsPerEvent)}{" "}
         photos, and our Enterprise plan is built for them. Email{" "}

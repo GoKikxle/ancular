@@ -1,8 +1,10 @@
-import Link from "next/link";
+import { EventGuide } from "./EventGuide";
 import { expectedGuestsOf, isBigEvent, type ExpectedGuests } from "@/lib/events";
 
 type Props = {
   eventId: string;
+  eventName: string;
+  inviteUrl: string;
   expected: ExpectedGuests | null | undefined;
   photos: number;
   faces: number;
@@ -20,7 +22,7 @@ const n = (x: number) => Math.round(x).toLocaleString("en-GB");
  * At big events photographers can't capture everyone, so this coaches the host
  * while there's still time: more close shots, and guests joining on the spot.
  */
-export function CoveragePanel({ eventId, expected, photos, faces, guests }: Props) {
+export function CoveragePanel({ eventId, eventName, inviteUrl, expected, photos, faces, guests }: Props) {
   const size = expectedGuestsOf(expected);
   if (!size) return null;
   const big = isBigEvent(expected);
@@ -86,59 +88,21 @@ export function CoveragePanel({ eventId, expected, photos, faces, guests }: Prop
       </dl>
 
       {big && (
-        <>
-          <div className="mt-6 border-t border-hairline pt-5">
-            <h3 className="t-item">Get guests to join while they&apos;re here</h3>
-            <p className="t-item-sub mt-1 max-w-xl">
-              At a big event, a link shared on WhatsApp afterwards misses most of the people in your photos. Put the QR code
-              on screen and have it announced during the event. Guests join in 30 seconds and get their photos when
-              they&apos;re ready.
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <a href={`/screen/${eventId}`} target="_blank" rel="noopener" className="btn btn-primary btn-sm">
-                Show QR on screen
-              </a>
-              <a href={`/print/${eventId}`} target="_blank" rel="noopener" className="btn btn-quiet btn-sm">
-                Print cards and posters
-              </a>
-              <Link href={`/events/${eventId}?tab=share#join-live`} className="btn btn-quiet btn-sm">
-                Announcement script
-              </Link>
-            </div>
+        <div className="mt-6 border-t border-hairline pt-5">
+          <h3 className="t-item">Get guests to join while they&apos;re here</h3>
+          <p className="t-item-sub mt-1 max-w-xl">
+            At a big event, a link shared on WhatsApp afterwards misses most of the people in your photos. The guide covers
+            what to tell guests, what to put on the screens, what the MC should say and how to brief your photographers.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <EventGuide eventId={eventId} eventName={eventName} inviteUrl={inviteUrl} bigEvent />
+            <a href={`/screen/${eventId}`} target="_blank" rel="noopener" className="btn btn-quiet">
+              Show QR on screen
+            </a>
           </div>
-
-          <div className="mt-6 border-t border-hairline pt-5">
-            <h3 className="t-item">Get more guests into photos</h3>
-            <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-              {TIPS.map((t) => (
-                <li key={t.title}>
-                  <p className="t-ui font-semibold">{t.title}</p>
-                  <p className="t-meta mt-0.5">{t.body}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </>
+        </div>
       )}
     </section>
   );
 }
 
-const TIPS = [
-  {
-    title: "Set up a photo spot",
-    body: "At the entrance or exit, with your logo behind it. Faces there are close and well lit, so they match best.",
-  },
-  {
-    title: "Shoot the crowd, not just the stage",
-    body: "Roaming shots from among the guests reach people a stage camera never will.",
-  },
-  {
-    title: "Get close",
-    body: "Groups of 2 to 6 people match well. In wide crowd shots, faces are too small to find.",
-  },
-  {
-    title: "Upload during the event",
-    body: "Guests who've joined get their photos while they're still at the event or on the way home.",
-  },
-];

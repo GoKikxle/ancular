@@ -62,7 +62,7 @@ const TABS: Tab[] = [
     title: "10,000 guests. One QR code on the big screen.",
     body: "At a block party, concert or festival, guests scan the code while they're there and get every photo they're in, the same day.",
     points: [
-      "QR code for the big screen, cards and an MC script, ready to use",
+      "QR code for the big screens, print ideas and an MC script, ready to use",
       "Live coverage tips, so more of the crowd ends up in photos",
       "Large events set up with our team",
     ],

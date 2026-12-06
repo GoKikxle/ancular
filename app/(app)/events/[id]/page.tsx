@@ -173,7 +173,13 @@ export default async function EventPage({
       <div className="mt-6 border-t border-hairline pt-8 md:pt-10">
         {tab === "photos" && (
           <div className="space-y-10">
-            <CoveragePanel eventId={id} expected={event.expected_guests} {...coverage} />
+            <CoveragePanel
+              eventId={id}
+              eventName={event.name}
+              inviteUrl={inviteUrl(event.invite_code)}
+              expected={event.expected_guests}
+              {...coverage}
+            />
             {plan && plan.eventPlan !== "legacy" && (
               <EventPlanBar
                 eventId={id}
