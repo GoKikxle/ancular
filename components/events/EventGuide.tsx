@@ -23,7 +23,7 @@ type Step = {
   when?: string;
   snippets?: Snippet[];
   tips?: { title: string; body: string }[];
-  actions?: ("screen" | "qr")[];
+  actions?: "qr"[];
 };
 
 const noSubscribe = () => () => undefined;
@@ -240,7 +240,7 @@ function Actions({
   eventName,
   inviteUrl,
 }: {
-  actions: ("screen" | "qr")[];
+  actions: "qr"[];
   eventId: string;
   eventName: string;
   inviteUrl: string;
@@ -262,11 +262,6 @@ function Actions({
   }
   return (
     <div className="mt-6 flex flex-wrap gap-2">
-      {actions.includes("screen") && (
-        <a href={`/screen/${eventId}`} target="_blank" rel="noopener" className="btn btn-primary">
-          Show QR on screen
-        </a>
-      )}
       {actions.includes("qr") && (
         <>
           <button type="button" className="btn btn-quiet" onClick={downloadPng}>
@@ -325,12 +320,16 @@ function buildSteps(eventName: string, link: string, bigEvent: boolean): Step[] 
     {
       id: "screen",
       title: "Projection",
-      lead: "The QR code on the big screens is how most guests join. Open the slide on the laptop that drives the screens and press Full screen.",
+      lead: "The QR code on the big screens is how most guests join. Send it to whoever runs the screens and stage graphics, so it goes into the event's own slides and LED loops, in the event's branding.",
       when: bigEvent
         ? "As guests arrive, during every break or changeover, and for at least 2 minutes before the end."
         : "As guests arrive, and again before the end.",
-      actions: ["screen", "qr"],
+      actions: ["qr"],
       snippets: [
+        {
+          where: "Message to the screens or design team",
+          text: `Hi! For ${eventName}, guests will get their photos by scanning a QR code (attached). Could you add it to the screen loop, as large as possible with a clear white square around it, with the line “Get your photos from today: scan, take one selfie”? Please keep it up during breaks and changeovers, and on screen whenever the MC mentions it.`,
+        },
         {
           where: "Lower third or LED ticker",
           text: `Get your photos from today → scan the QR code · ${link}`,
@@ -346,8 +345,12 @@ function buildSteps(eventName: string, link: string, bigEvent: boolean): Step[] 
           body: "Keep the QR code on screen for the whole announcement and a minute after. People need time to get their phones out.",
         },
         {
-          title: "For designers and screen operators",
-          body: "Download the QR code (SVG) to drop into your own slides, LED loops or stage graphics. It stays sharp at any size.",
+          title: "Big and high contrast",
+          body: "Dark code on white, at least a quarter of the screen's height. Test it from the back of the room with your own phone before doors open.",
+        },
+        {
+          title: "PNG or SVG",
+          body: "PNG works in PowerPoint, Keynote and Canva. Designers will prefer the SVG, which stays sharp at any size.",
         },
       ],
     },

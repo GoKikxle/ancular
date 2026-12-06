@@ -94,9 +94,6 @@ export function SharePanel({ url, inviteCode, eventName, joinMode, eventId, bigE
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <EventGuide eventId={eventId} eventName={eventName} inviteUrl={url} bigEvent={bigEvent} />
-            <a href={`/screen/${eventId}`} target="_blank" rel="noopener" className="btn btn-quiet">
-              Show QR on screen
-            </a>
           </div>
         </section>
       </div>
@@ -111,7 +108,7 @@ export function SharePanel({ url, inviteCode, eventName, joinMode, eventId, bigE
         <button type="button" onClick={downloadQr} className="btn btn-quiet btn-sm mt-3" disabled={!svg}>
           Download QR code
         </button>
-        <p className="t-meta mt-2 max-w-56 md:text-center">Print it on the programme or show it on the screen.</p>
+        <p className="t-meta mt-2 max-w-56 md:text-center">For your screens and prints. The guide has ideas.</p>
       </div>
     </div>
   );

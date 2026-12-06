@@ -96,9 +96,6 @@ export function CoveragePanel({ eventId, eventName, inviteUrl, expected, photos,
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <EventGuide eventId={eventId} eventName={eventName} inviteUrl={inviteUrl} bigEvent />
-            <a href={`/screen/${eventId}`} target="_blank" rel="noopener" className="btn btn-quiet">
-              Show QR on screen
-            </a>
           </div>
         </div>
       )}
