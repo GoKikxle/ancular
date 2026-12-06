@@ -99,8 +99,15 @@ export function PhotoResults({ eventId, eventName, matches, onChange, onSearchAg
       {yours.length === 0 && maybe.length === 0 && (
         <>
           <h1 className="display">No photos of you yet</h1>
-          <p className="t-lead t-muted mt-4">That usually means one of two things.</p>
+          <p className="t-lead t-muted mt-4">That usually means one of three things.</p>
           <dl className="mt-8 max-w-md border-t border-hairline">
+            <div className="border-b border-hairline py-4">
+              <dt className="t-item">You weren&apos;t in the photos</dt>
+              <dd className="t-item-sub mt-1">
+                At big events, photographers can only capture some of the guests. If you weren&apos;t photographed,
+                nothing will show here.
+              </dd>
+            </div>
             <div className="border-b border-hairline py-4">
               <dt className="t-item">The photos are still going up</dt>
               <dd className="t-item-sub mt-1">Hosts often upload over a few days. Open this link again later.</dd>

@@ -43,9 +43,19 @@ type Props = {
   preview?: boolean;
   /** The event's face model; selfie codes must come from the same one. */
   faceModel?: FaceModel;
+  /** 500+ guests expected: say up front that not everyone is photographed. */
+  bigEvent?: boolean;
 };
 
-export function GuestFinder({ eventId, eventName, hasConsent, initialMatches: rawInitial, preview = false, faceModel = "v1" }: Props) {
+export function GuestFinder({
+  eventId,
+  eventName,
+  hasConsent,
+  initialMatches: rawInitial,
+  preview = false,
+  faceModel = "v1",
+  bigEvent = false,
+}: Props) {
   const safe = (list: Match[]) => (faceModel === "v2" ? strictV2(list) : list);
   const initialMatches = safe(rawInitial);
   const [stage, setStage] = useState<Stage>(
@@ -196,6 +206,12 @@ export function GuestFinder({ eventId, eventName, hasConsent, initialMatches: ra
             Face the camera in good light, just you in the picture.{" "}
             {faceModel === "v3" ? "It's only used to find your photos and isn't kept." : "The photo stays on your phone."}
           </p>
+          {bigEvent && (
+            <p className="t-meta mt-3">
+              Big event: the photographers capture lots of guests, but not everyone. If you weren&apos;t photographed,
+              nothing will show.
+            </p>
+          )}
           <div className="mt-8">
             <SelfieCamera onFace={gotFront} onImage={gotFrontImage} model={faceModel} />
           </div>

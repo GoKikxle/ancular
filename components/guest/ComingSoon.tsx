@@ -63,7 +63,7 @@ export function ComingSoon({
           <h1 className="display mt-3">Photos are on their way</h1>
           <p className="t-lead mt-5">
             {message?.trim() ||
-              `The photos from ${eventName} aren't up yet. Check back on this link after the event.`}
+              `The photos from ${eventName} aren't up yet. Join now, while you're here, and we'll email you when they're ready.`}
           </p>
           <p className="t-lead t-muted mt-3">
             When they&apos;re ready, take one selfie and you&apos;ll see only the photos you&apos;re in.
@@ -80,7 +80,7 @@ export function ComingSoon({
           {state === "signed-out" ? (
             <div className="mt-10 flex flex-col gap-2 sm:flex-row">
               <Link href={`/signup?next=${encodeURIComponent(next)}`} className="btn btn-primary btn-lg">
-                Get set up now
+                Join now
               </Link>
               <Link href={`/login?next=${encodeURIComponent(next)}`} className="btn btn-quiet btn-lg">
                 I have an account
@@ -88,7 +88,7 @@ export function ComingSoon({
             </div>
           ) : (
             <div className="mt-10">
-              <p className="t-ui">You&apos;re in. Come back to this link once the photos are up.</p>
+              <p className="t-ui">You&apos;re in. We&apos;ll email you when the photos are up, or come back to this link.</p>
               <Link href={next} className="btn btn-quiet btn-lg mt-4">
                 Check again
               </Link>

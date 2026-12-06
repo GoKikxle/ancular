@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
-import { KIND_LABELS, formatEventDate, inviteUrl, type EventRow, type MemberRow, type PhotoRow } from "@/lib/events";
+import { KIND_LABELS, formatEventDate, inviteUrl, isBigEvent, type EventRow, type MemberRow, type PhotoRow } from "@/lib/events";
 import { getPreviewEvent } from "@/lib/preview-events";
 import { listPreviewPhotos } from "@/lib/preview-photos";
 import { PhotoUploader } from "@/components/events/PhotoUploader";
 import { SharePanel } from "@/components/events/SharePanel";
+import { CoveragePanel } from "@/components/events/CoveragePanel";
 import { GuestList } from "@/components/events/GuestList";
 import { PhotoGrid } from "@/components/events/PhotoGrid";
 import { SettingsPanel } from "@/components/events/SettingsPanel";
@@ -95,6 +96,17 @@ export default async function EventPage({
   }
 
   if (!event) notFound();
+  // Photos, faces found and guests joined, for the coverage gauge.
+  let coverage = {
+    photos: readyPhotos.length,
+    faces: readyPhotos.reduce((a, p) => a + (p.face_count ?? 0), 0),
+    guests: guests.filter((g) => g.status === "approved").length,
+  };
+  if (user && event.expected_guests) {
+    const { data } = await supabase.rpc("event_coverage", { p_event: id });
+    const row = (data as { photos: number; faces: number; guests: number }[] | null)?.[0];
+    if (row) coverage = { photos: Number(row.photos), faces: Number(row.faces), guests: Number(row.guests) };
+  }
   const plan: EventPlanState | null = user ? await readEventPlanState(supabase, id) : null;
   const planLabel = !plan
     ? ""
@@ -161,6 +173,13 @@ export default async function EventPage({
       <div className="mt-6 border-t border-hairline pt-8 md:pt-10">
         {tab === "photos" && (
           <div className="space-y-10">
+            <CoveragePanel
+              eventId={id}
+              eventName={event.name}
+              inviteUrl={inviteUrl(event.invite_code)}
+              expected={event.expected_guests}
+              {...coverage}
+            />
             {plan && plan.eventPlan !== "legacy" && (
               <EventPlanBar
                 eventId={id}
@@ -190,6 +209,8 @@ export default async function EventPage({
             inviteCode={event.invite_code}
             eventName={event.name}
             joinMode={event.join_mode}
+            eventId={id}
+            bigEvent={isBigEvent(event.expected_guests)}
           />
         )}
         {tab === "settings" && <SettingsPanel event={event} isOwner={!user || event.owner_id === user.id} />}

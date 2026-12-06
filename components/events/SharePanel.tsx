@@ -2,8 +2,17 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import QRCode from "qrcode";
+import { EventGuide } from "./EventGuide";
 
-type Props = { url: string; inviteCode: string; eventName: string; joinMode: "open" | "approval" };
+type Props = {
+  url: string;
+  inviteCode: string;
+  eventName: string;
+  joinMode: "open" | "approval";
+  eventId: string;
+  /** 500+ guests expected: lead with joining on the spot. */
+  bigEvent?: boolean;
+};
 
 const noSubscribe = () => () => undefined;
 
@@ -21,10 +30,11 @@ function useInviteLink(serverUrl: string, inviteCode: string) {
   return `${origin}/e/${inviteCode}`;
 }
 
-export function SharePanel({ url, inviteCode, eventName, joinMode }: Props) {
+export function SharePanel({ url, inviteCode, eventName, joinMode, eventId, bigEvent = false }: Props) {
   const link = useInviteLink(url, inviteCode);
   const [svg, setSvg] = useState<string>("");
   const [copied, setCopied] = useState(false);
+
 
   useEffect(() => {
     let cancelled = false;
@@ -73,16 +83,19 @@ export function SharePanel({ url, inviteCode, eventName, joinMode }: Props) {
           Share on WhatsApp
         </a>
 
-        <div className="mt-10 max-w-xl border-t border-hairline pt-8">
-          <h3 className="t-item">Tell guests about face matching</h3>
+        <section id="join-live" className="mt-10 max-w-xl scroll-mt-24 rounded-[6px] border border-hairline p-5">
+          <h3 className="t-item">Get guests to join during the event</h3>
           <p className="t-item-sub mt-1">
-            Add a line like this to the programme, invitation or screen so everyone knows how photos are shared:
+            {bigEvent
+              ? "At a big event this matters most. A link sent on WhatsApp afterwards misses most of the people in your photos."
+              : "Guests who join while they're at the event get their photos as soon as they're ready."}{" "}
+            A step-by-step guide covers what to tell guests, what to put on the screens and what the MC should say, with
+            wording ready to copy.
           </p>
-          <p className="mt-4 rounded-[4px] bg-fill p-4 text-[0.875rem] leading-[1.45]">
-            &ldquo;Photos from today will be shared privately on Ancular. Scan the QR code and take a selfie to find the
-            ones you&apos;re in. Face matching only runs if you agree to it.&rdquo;
-          </p>
-        </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <EventGuide eventId={eventId} eventName={eventName} inviteUrl={url} bigEvent={bigEvent} />
+          </div>
+        </section>
       </div>
 
       <div className="flex flex-col items-start md:items-center">
@@ -95,7 +108,7 @@ export function SharePanel({ url, inviteCode, eventName, joinMode }: Props) {
         <button type="button" onClick={downloadQr} className="btn btn-quiet btn-sm mt-3" disabled={!svg}>
           Download QR code
         </button>
-        <p className="t-meta mt-2 max-w-56 md:text-center">Print it on the programme or show it on the screen.</p>
+        <p className="t-meta mt-2 max-w-56 md:text-center">For your screens and prints. The guide has ideas.</p>
       </div>
     </div>
   );

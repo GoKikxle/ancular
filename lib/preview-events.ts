@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from "crypto";
 import { promises as fs } from "fs";
 import path from "path";
-import type { EventKind, EventRow, JoinMode } from "@/lib/events";
+import type { EventKind, EventRow, ExpectedGuests, JoinMode } from "@/lib/events";
 
 /** Stable owner for events created in local preview, when Supabase sign-in isn't available. */
 export const PREVIEW_OWNER_ID = "00000000-0000-4000-8000-000000000001";
@@ -16,6 +16,7 @@ export type PreviewEventInput = {
   venue: string | null;
   joinMode: JoinMode;
   retention: number;
+  expectedGuests: ExpectedGuests | null;
 };
 
 export function previewEnabled() {
@@ -70,6 +71,7 @@ export async function createPreviewEvent(input: PreviewEventInput): Promise<Even
     invite_code: inviteCode(),
     join_mode: input.joinMode,
     face_retention_days: input.retention,
+    expected_guests: input.expectedGuests,
     status: "active",
     face_model: "v2",
     created_at: new Date().toISOString(),
@@ -92,6 +94,7 @@ export async function updatePreviewEvent(id: string, input: PreviewEventInput) {
     venue: input.venue,
     join_mode: input.joinMode,
     face_retention_days: input.retention,
+    expected_guests: input.expectedGuests ?? events[index].expected_guests ?? null,
   };
   await writeEvents(events);
   return events[index];

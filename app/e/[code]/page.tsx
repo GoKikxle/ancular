@@ -7,7 +7,7 @@ import { JoinForm } from "@/components/guest/JoinForm";
 import { ConfirmEmailPanel } from "@/components/auth/ConfirmEmailPanel";
 import { isEmailVerified } from "@/lib/auth";
 import { getUser } from "@/lib/supabase/server";
-import { KIND_LABELS, brandUrl, formatEventDate, type EventKind } from "@/lib/events";
+import { KIND_LABELS, brandUrl, formatEventDate, type EventKind, isBigEvent } from "@/lib/events";
 import { ComingSoon } from "@/components/guest/ComingSoon";
 import { VerifiedBadge, type Verification } from "@/components/guest/VerifiedBadge";
 import {
@@ -40,6 +40,8 @@ type Invite = {
   verified_at?: string | null;
   /** 'open', 'not_open' (host hasn't unlocked it) or 'closed' (its time is up). */
   guest_state?: "open" | "not_open" | "closed" | null;
+  /** Host's guest estimate; missing before migration 0019. */
+  expected_guests?: string | null;
 };
 
 function verificationOf(invite: Invite): Verification | null {
@@ -95,6 +97,7 @@ export default async function InvitePage({
         event_date: preview.event_date,
         join_mode: preview.join_mode,
         status: preview.status,
+        expected_guests: preview.expected_guests ?? null,
       };
       previewFaceModel = preview.face_model ?? "v1";
     }
@@ -212,6 +215,7 @@ export default async function InvitePage({
           hasConsent={membership.consent}
           initialMatches={[]}
           faceModel={previewFaceModel}
+          bigEvent={isBigEvent(invite.expected_guests)}
           preview
         />
       </Shell>
@@ -372,6 +376,7 @@ export default async function InvitePage({
         hasConsent={!!consent?.adult_confirmed}
         initialMatches={(matches ?? []) as Match[]}
         faceModel={(eventModel?.face_model as "v1" | "v2" | "v3" | undefined) ?? "v1"}
+        bigEvent={isBigEvent(invite.expected_guests)}
       />
     </Shell>
   );
