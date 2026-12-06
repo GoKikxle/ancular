@@ -198,6 +198,12 @@ export default async function EventPage({
                 currency={currency}
               />
             )}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] bg-fill px-4 py-3">
+              <p className="t-ui">Already have these photos in your library?</p>
+              <Link href={`/library?${new URLSearchParams({ for: id, name: event.name })}`} className="btn btn-quiet btn-sm">
+                Add from library
+              </Link>
+            </div>
             <PhotoUploader eventId={id} faceModel={event.face_model ?? "v1"} />
             <PhotoGrid eventId={id} photos={readyPhotos} />
           </div>

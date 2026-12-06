@@ -26,6 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         logoHref="/dashboard"
         nav={[
           { href: "/dashboard", label: "Events" },
+          { href: "/library", label: "Library" },
           { href: "/profile", label: "Organisation" },
           { href: "/settings", label: "Settings" },
         ]}

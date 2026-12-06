@@ -2808,3 +2808,68 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .btn-glow::before { animation: none; opacity: 0; }
 }
+
+/* ---------- Library ---------- */
+.lib-shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 40px; align-items: start; }
+.lib-rail { position: sticky; top: 88px; max-height: calc(100dvh - 104px); overflow-y: auto; padding-bottom: 16px; }
+.lib-nav {
+  display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px;
+  font-size: 0.875rem; font-weight: 500; color: var(--ink-2);
+}
+.lib-nav:hover { background: var(--fill); color: var(--ink); }
+.lib-nav[aria-current="page"] { background: var(--fill-active); color: var(--ink); font-weight: 600; }
+.lib-nav-sub { padding: 5px 10px; font-size: 0.8125rem; }
+.lib-preview-note { margin-bottom: 16px; font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.lib-picking {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px;
+  padding: 12px 16px; border-radius: 8px; background: #efeafe; color: #2d1a6e; font-size: 0.9375rem;
+}
+.lib-title { font-size: clamp(2rem, 3.4vw, 2.75rem); font-weight: 600; line-height: 1; letter-spacing: -0.04em; }
+.lib-search {
+  display: flex; align-items: center; gap: 10px; max-width: 560px; padding: 0 14px; height: 44px;
+  border-radius: 8px; background: var(--fill); color: var(--ink-3);
+}
+.lib-search input { flex: 1; background: transparent; outline: none; color: var(--ink); font-size: 0.9375rem; }
+.lib-folders { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+.lib-folder { display: block; border-radius: 10px; }
+.lib-folder:hover .lib-cover { box-shadow: 0 0 0 2px var(--ink); }
+.lib-cover {
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; aspect-ratio: 4 / 3;
+  overflow: hidden; border-radius: 10px; background: var(--media); transition: box-shadow 0.15s;
+}
+.lib-cover img { width: 100%; height: 100%; object-fit: cover; }
+.lib-grid { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; padding-bottom: 96px; }
+.lib-tile { position: relative; display: block; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 6px; background: var(--media); }
+.lib-tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.15s, opacity 0.15s; }
+.lib-tile[aria-pressed="true"] img { transform: scale(0.9); border-radius: 4px; }
+.lib-tile[aria-pressed="true"] { background: #e7e1fb; }
+.lib-check {
+  position: absolute; top: 8px; left: 8px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 99px;
+  border: 1.5px solid #fff; background: rgba(0, 0, 0, 0.18); color: transparent; opacity: 0; transition: opacity 0.12s;
+}
+.lib-check svg { width: 13px; height: 13px; }
+.lib-tile:hover .lib-check, .lib-tile:focus-visible .lib-check, .lib-tile[aria-pressed="true"] .lib-check { opacity: 1; }
+.lib-tile[aria-pressed="true"] .lib-check { background: #7b55ea; border-color: #7b55ea; color: #fff; }
+.lib-badge {
+  position: absolute; left: 8px; bottom: 8px; padding: 2px 7px; border-radius: 99px;
+  background: rgba(255, 255, 255, 0.92); font-size: 11px; font-weight: 600; color: var(--success);
+}
+.lib-star { position: absolute; top: 6px; right: 8px; color: #f6d06b; font-size: 15px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+.lib-empty { margin-top: 24px; padding: 48px 24px; text-align: center; border-radius: 10px; background: var(--fill); }
+.lib-actionbar {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 40;
+  display: flex; align-items: center; gap: 24px; padding: 10px 10px 10px 18px; border-radius: 12px;
+  background: #fff; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.16), 0 0 0 1px var(--hairline); max-width: calc(100vw - 32px);
+}
+.lib-toast {
+  position: fixed; left: 50%; bottom: 88px; transform: translateX(-50%); z-index: 50; padding: 10px 16px;
+  border-radius: 8px; background: #000; color: #fff; font-size: 0.875rem; font-weight: 500; max-width: calc(100vw - 32px);
+}
+.lib-modal-root { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; }
+.lib-modal-scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.32); }
+.lib-modal { position: relative; width: min(520px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; padding: 28px; border-radius: 14px; background: #fff; }
+@media (max-width: 900px) {
+  .lib-shell { grid-template-columns: 1fr; gap: 20px; }
+  .lib-rail { position: static; max-height: none; }
+  .lib-actionbar { flex-direction: column; align-items: stretch; gap: 10px; }
+}
