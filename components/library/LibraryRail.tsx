@@ -25,9 +25,6 @@ export function LibraryRail({ used, quota, clients }: Props) {
     <nav className="lib-rail" aria-label="Library">
       <div className="grid gap-0.5">
         {place("/library", "Library home", <IconHome />)}
-        {place("/library/all", "All photos", <IconGrid />)}
-        {place("/library/unsorted", "Unsorted uploads", <IconInbox />)}
-        {place("/library/published", "Published to events", <IconSend />)}
         {place("/library/trash", "Trash", <IconTrash />)}
       </div>
 
@@ -77,7 +74,4 @@ const svg = (d: React.ReactNode) => (
   </svg>
 );
 const IconHome = () => svg(<path d="M3.5 9 10 3.5 16.5 9v7a1 1 0 0 1-1 1h-3.5v-5h-4v5H4.5a1 1 0 0 1-1-1V9Z" />);
-const IconGrid = () => svg(<><rect x="3.5" y="3.5" width="5" height="5" rx="1" /><rect x="11.5" y="3.5" width="5" height="5" rx="1" /><rect x="3.5" y="11.5" width="5" height="5" rx="1" /><rect x="11.5" y="11.5" width="5" height="5" rx="1" /></>);
-const IconInbox = () => svg(<><path d="M3.5 11.5 5.5 4h9l2 7.5V16a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-4.5Z" /><path d="M3.5 11.5h4l1 2h3l1-2h4" /></>);
-const IconSend = () => svg(<path d="M17 3 9 11M17 3l-5 14-3-6-6-3 14-5Z" />);
 const IconTrash = () => svg(<><path d="M4 6h12M8 6V4h4v2M5.5 6l.8 10a1 1 0 0 0 1 1h5.4a1 1 0 0 0 1-1l.8-10" /></>);

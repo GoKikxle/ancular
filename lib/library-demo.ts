@@ -14,7 +14,8 @@ export type LibraryFolder = {
 
 export type LibraryPhoto = {
   id: string;
-  folderId: string | null;
+  /** Every photo lives in a collection or a folder; there is no "unsorted". */
+  folderId: string;
   name: string;
   src: string;
   bytes: number;
@@ -95,17 +96,6 @@ function build(): LibraryPhoto[] {
       });
     }
   }
-  for (let i = 0; i < 9; i++, n++) {
-    out.push({
-      id: `unsorted-${i + 1}`,
-      folderId: null,
-      name: `IMG_${String(8800 + i)}.jpg`,
-      src: IMAGES[(n * 8 + 3) % IMAGES.length],
-      bytes: 4_800_000 + ((n * 3571) % 3_000_000),
-      events: [],
-      starred: false,
-    });
-  }
   return out;
 }
 
@@ -118,7 +108,7 @@ export const DEMO_USED_BYTES = 182.4 * 1e9;
 
 export const childrenOf = (id: string | null) => DEMO_FOLDERS.filter((f) => f.parentId === id);
 export const folderById = (id: string) => DEMO_FOLDERS.find((f) => f.id === id) ?? null;
-export const photosIn = (id: string | null) => DEMO_PHOTOS.filter((p) => p.folderId === id);
+export const photosIn = (id: string) => DEMO_PHOTOS.filter((p) => p.folderId === id);
 
 /** Photos in a folder and everything under it. */
 export function photosUnder(id: string): LibraryPhoto[] {
@@ -127,7 +117,7 @@ export function photosUnder(id: string): LibraryPhoto[] {
     grew = false;
     for (const f of DEMO_FOLDERS) if (f.parentId && ids.has(f.parentId) && !ids.has(f.id)) ids.add(f.id), (grew = true);
   }
-  return DEMO_PHOTOS.filter((p) => p.folderId && ids.has(p.folderId));
+  return DEMO_PHOTOS.filter((p) => ids.has(p.folderId));
 }
 
 export function trail(id: string): LibraryFolder[] {

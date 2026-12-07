@@ -9,14 +9,13 @@ Hosts want to keep their photos in Ancular instead of Google Drive, then choose 
 ## Pages
 | Route | What it is |
 |---|---|
-| `/library` | Home: search, recent folders, collections table, "uploads not in a folder" nudge |
+| `/library` | Home: search, collections (cards with generated covers), recently updated folders |
 | `/library/f/[id]` | A collection (shows its folders, then all their photos) or a folder (its photos) |
-| `/library/all` | Every photo |
-| `/library/unsorted` | Uploads without a folder, to move into a collection or folder |
-| `/library/published` | Photos already in events, grouped by event |
 | `/library/trash` | Deleted photos, kept 30 days |
 
-Sidebar on every library page: the places above, the collections tree (folders open under the current collection), and storage used.
+Sidebar on every library page: Library home, Trash, the collections tree (folders open under the current collection), and storage used.
+
+**Every upload lands somewhere:** in a collection, one of its folders, or an event. There is no "unsorted". Uploading from the library home first asks where.
 
 ## Collections and folders
 Collection › Folder, a plain folder and subfolder setup (e.g. "Tolu & Femi › Ceremony"). Deeper nesting is allowed, but the UI leads with two levels. Folders can carry a date.
