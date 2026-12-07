@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { SEED, type FolderCover, type LibraryEvent, type LibraryFolder, type LibraryState } from "@/lib/library-demo";
+import { EMPTY, SEED, isSampleMode, type FolderCover, type LibraryEvent, type LibraryFolder, type LibraryState } from "@/lib/library-demo";
 
 /**
  * Library state for the scaffold. Kept in this browser (localStorage) so creating,
@@ -33,7 +33,7 @@ type Actions = {
 const Ctx = createContext<{ state: LibraryState; actions: Actions; ready: boolean } | null>(null);
 
 export function LibraryProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState<LibraryState>(SEED);
+  const [state, setState] = useState<LibraryState>(EMPTY);
   const [ready, setReady] = useState(false);
 
   // Load what this browser saved, and follow changes made in other tabs.
@@ -42,8 +42,9 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
       try {
         const raw = localStorage.getItem(KEY);
         if (raw) setState(JSON.parse(raw) as LibraryState);
+        else setState(isSampleMode() ? SEED : EMPTY);
       } catch {
-        /* storage blocked: keep the sample data */
+        setState(isSampleMode() ? SEED : EMPTY);
       }
     };
     // Run after the first paint so the page renders the same on server and client.
@@ -172,7 +173,7 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
         } catch {
           /* ignore */
         }
-        setState(SEED);
+        setState(isSampleMode() ? SEED : EMPTY);
       },
     };
   }, [commit, state.photos]);

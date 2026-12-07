@@ -1,4 +1,5 @@
 import { LibraryRail } from "@/components/library/LibraryRail";
+import { LibraryNote } from "@/components/library/LibraryNote";
 import { LibraryProvider } from "@/components/library/store";
 
 export const metadata = { title: "Library" };
@@ -13,7 +14,7 @@ export default function LibraryLayout({ children }: { children: React.ReactNode 
       <div className="lib-shell">
         <LibraryRail />
         <div className="min-w-0">
-          <p className="lib-preview-note">Preview: sample photos, saved in this browser. Uploading isn&apos;t connected yet.</p>
+          <LibraryNote />
           {children}
         </div>
       </div>

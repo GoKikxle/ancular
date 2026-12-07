@@ -20,7 +20,7 @@ export function AddFromLibrary({ eventId, eventName }: { eventId: string; eventN
 }
 
 function Picker({ eventId, eventName }: { eventId: string; eventName: string }) {
-  const { state, actions } = useLibrary();
+  const { state, actions, ready } = useLibrary();
   const [open, setOpen] = useState(false);
   const [album, setAlbum] = useState<string | null>(null);
   const [sel, setSel] = useState<Set<string>>(new Set());
@@ -34,6 +34,9 @@ function Picker({ eventId, eventName }: { eventId: string; eventName: string }) 
     return hideAdded ? ps.filter((p) => !p.events.includes(eventId)) : ps;
   }, [state, current, hideAdded, eventId]);
   const alreadyHere = state.photos.filter((p) => !p.deletedAt && p.events.includes(eventId)).length;
+
+  // Nothing in the library yet: just the uploader, no empty picker.
+  if (!ready || !state.photos.some((p) => !p.deletedAt)) return null;
 
   return (
     <>
@@ -67,20 +70,32 @@ function Picker({ eventId, eventName }: { eventId: string; eventName: string }) 
               </header>
               <div className="guide-cols">
                 <nav className="guide-nav" aria-label="Albums">
-                  {collections.map((c) => (
-                    <div key={c.id} className="mb-3">
-                      <button type="button" className="guide-step" aria-current={current === c.id ? "step" : undefined} onClick={() => setAlbum(c.id)}>
-                        <span className="lib-swatch" style={{ background: folderCover(c.id).background }} aria-hidden="true" />
-                        <span className="truncate">{c.name}</span>
-                      </button>
-                      {childrenOf(state, c.id).map((a) => (
-                        <button key={a.id} type="button" className="guide-step pl-8" aria-current={current === a.id ? "step" : undefined} onClick={() => setAlbum(a.id)}>
-                          <span className="lib-swatch lib-swatch-sm" style={{ background: coverStyle(a).look.background }} aria-hidden="true" />
-                          <span className="truncate font-normal">{a.name}</span>
+                  <p className="t-meta px-2.5">Collections</p>
+                  <ul className="mt-1.5 grid gap-0.5">
+                    {collections.map((c) => (
+                      <li key={c.id}>
+                        <button type="button" className="lib-nav w-full" aria-current={current === c.id ? "page" : undefined} onClick={() => setAlbum(c.id)}>
+                          <span className="lib-swatch" style={{ background: folderCover(c.id).background }} aria-hidden="true" />
+                          <span className="truncate">{c.name}</span>
+                          <span className="t-meta ml-auto pl-2 font-normal">{photosUnder(state, c.id).length}</span>
                         </button>
-                      ))}
-                    </div>
-                  ))}
+                        <ul className="ml-5 mt-0.5 mb-2 grid gap-0.5 border-l border-hairline pl-2">
+                          {childrenOf(state, c.id).map((a) => {
+                            const { look, image } = coverStyle(a);
+                            return (
+                              <li key={a.id}>
+                                <button type="button" className="lib-nav lib-nav-sub w-full" aria-current={current === a.id ? "page" : undefined} onClick={() => setAlbum(a.id)}>
+                                  <span className="lib-swatch lib-swatch-sm" style={{ background: image ? `center/cover url(${image})` : look.background }} aria-hidden="true" />
+                                  <span className="truncate">{a.name}</span>
+                                  <span className="t-meta ml-auto pl-2 font-normal">{photosIn(state, a.id).length}</span>
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </li>
+                    ))}
+                  </ul>
                 </nav>
                 <div className="guide-body !pb-28">
                   <div className="flex flex-wrap items-center justify-between gap-3">

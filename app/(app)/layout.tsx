@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { AccountButton, SiteHeader } from "@/components/layout/SiteHeader";
+import { NewDot } from "@/components/layout/NewDot";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { confirmEmailHref } from "@/lib/auth";
 import { isAdmin } from "@/lib/admin";
@@ -26,7 +27,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         logoHref="/dashboard"
         nav={[
           { href: "/dashboard", label: "Events" },
-          { href: "/library", label: "Library" },
+          { href: "/library", label: "Library", badge: <NewDot id="library" label="New" /> },
           { href: "/profile", label: "Organisation" },
           { href: "/settings", label: "Settings" },
         ]}

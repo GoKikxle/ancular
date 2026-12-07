@@ -124,6 +124,10 @@ export const DEMO_USED_BYTES = 182.4 * 1e9;
 export type LibraryState = { folders: LibraryFolder[]; photos: LibraryPhoto[]; events: LibraryEvent[] };
 
 export const SEED: LibraryState = { folders: DEMO_FOLDERS, photos: DEMO_PHOTOS, events: DEMO_EVENTS };
+export const EMPTY: LibraryState = { folders: [], photos: [], events: [] };
+
+/** Sample photos only on previews and local dev. On ancular.com the library starts empty. */
+export const isSampleMode = () => typeof window !== "undefined" && !/(^|\.)ancular\.com$/.test(window.location.hostname);
 
 export const isCollection = (f: LibraryFolder) => f.parentId === null;
 export const childrenOf = (s: LibraryState, id: string | null) => s.folders.filter((f) => f.parentId === id);

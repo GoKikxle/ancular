@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { coverStyle } from "@/lib/folder-cover";
-import { childrenOf, formatBytes, photosUnder } from "@/lib/library-demo";
+import { childrenOf, formatBytes, isSampleMode, photosUnder } from "@/lib/library-demo";
 import { FolderCard } from "./FolderCard";
 import { useLibrary } from "./store";
 import { NameDialog } from "./ui";
@@ -12,7 +12,7 @@ import { UploadTo } from "./UploadTo";
 
 /** Library home: collections first, then recently updated albums. */
 export function LibraryHome() {
-  const { state, actions } = useLibrary();
+  const { state, actions, ready } = useLibrary();
   const router = useRouter();
   const [creating, setCreating] = useState(false);
   const collections = childrenOf(state, null);
@@ -101,12 +101,14 @@ export function LibraryHome() {
         </section>
       )}
 
-      <p className="t-meta mt-12">
-        Preview data lives in this browser.{" "}
-        <button type="button" className="underline" onClick={actions.reset}>
-          Reset sample data
-        </button>
-      </p>
+      {ready && isSampleMode() && (
+        <p className="t-meta mt-12">
+          Preview data lives in this browser.{" "}
+          <button type="button" className="underline" onClick={actions.reset}>
+            Reset sample data
+          </button>
+        </p>
+      )}
 
       {creating && (
         <NameDialog

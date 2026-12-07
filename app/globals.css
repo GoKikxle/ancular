@@ -2946,3 +2946,10 @@ body {
 }
 .lib-menu-item[aria-pressed="true"] { background: var(--fill-active); font-weight: 600; }
 .lib-menu-item:disabled { opacity: 0.45; }
+
+/* New-feature dot on a nav item: pulses purple until the page is opened once. */
+.new-dot { position: relative; display: inline-block; width: 7px; height: 7px; margin-left: 5px; vertical-align: 2px; }
+.new-dot span, .new-dot::before { position: absolute; inset: 0; border-radius: 50%; background: #7c3aed; }
+.new-dot::before { content: ""; animation: new-dot-pulse 1.6s ease-out infinite; }
+@keyframes new-dot-pulse { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .new-dot::before { animation: none; } }

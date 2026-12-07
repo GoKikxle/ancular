@@ -13,7 +13,7 @@ export async function SiteHeader({
   action,
 }: {
   logoHref?: string;
-  nav?: { href: string; label: string; current?: boolean }[];
+  nav?: { href: string; label: string; current?: boolean; badge?: React.ReactNode }[];
   action?: React.ReactNode;
 }) {
   // Signed in, the logo takes you to your own home (dashboard or your photos); signed out, to the homepage.
@@ -30,6 +30,7 @@ export async function SiteHeader({
             {nav.map((item) => (
               <Link key={item.href} href={item.href} className="nav-link" aria-current={item.current ? "page" : undefined}>
                 {item.label}
+                {item.badge}
               </Link>
             ))}
           </nav>
