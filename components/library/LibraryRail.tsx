@@ -1,57 +1,59 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
-import { folderCover } from "@/lib/folder-cover";
-import { childrenOf, formatBytes, type LibraryFolder } from "@/lib/library-demo";
+import { usePathname } from "next/navigation";
+import { coverStyle, folderCover } from "@/lib/folder-cover";
+import { DEMO_USED_BYTES, LIBRARY_QUOTA_BYTES, childrenOf, formatBytes } from "@/lib/library-demo";
+import { useLibrary } from "./store";
 
-type Props = { used: number; quota: number; clients: LibraryFolder[] };
-
-/** Library sidebar: places, collections and their folders, and storage used. Keeps "picking for an event" mode in links. */
-export function LibraryRail({ used, quota, clients }: Props) {
+/** Library sidebar: home, trash, collections with their albums, and storage used. */
+export function LibraryRail() {
+  const { state } = useLibrary();
   const path = usePathname();
-  const params = useSearchParams();
-  const keep = params.get("for") ? `?${new URLSearchParams({ for: params.get("for")!, name: params.get("name") ?? "" })}` : "";
-  const share = Math.min(1, used / quota);
-
-  const place = (href: string, label: string, icon: React.ReactNode) => (
-    <Link href={href + keep} className="lib-nav" aria-current={path === href ? "page" : undefined}>
-      {icon}
-      {label}
-    </Link>
-  );
+  const share = Math.min(1, DEMO_USED_BYTES / LIBRARY_QUOTA_BYTES);
+  const trashed = state.photos.filter((p) => p.deletedAt).length;
+  const current = state.folders.find((f) => path === `/library/f/${f.id}`);
+  const openCollection = current ? (current.parentId ?? current.id) : null;
 
   return (
     <nav className="lib-rail" aria-label="Library">
       <div className="grid gap-0.5">
-        {place("/library", "Library home", <IconHome />)}
-        {place("/library/trash", "Trash", <IconTrash />)}
+        <Link href="/library" className="lib-nav" aria-current={path === "/library" ? "page" : undefined}>
+          <IconHome />
+          Library home
+        </Link>
+        <Link href="/library/trash" className="lib-nav" aria-current={path === "/library/trash" ? "page" : undefined}>
+          <IconTrash />
+          Trash
+          {trashed > 0 && <span className="t-meta ml-auto">{trashed}</span>}
+        </Link>
       </div>
 
       <p className="t-meta mt-6 px-2.5">Collections</p>
       <ul className="mt-1.5 grid gap-0.5">
-        {clients.map((c) => {
-          const open = path.startsWith(`/library/f/${c.id}`) || childrenOf(c.id).some((s) => path === `/library/f/${s.id}`);
-          return (
-            <li key={c.id}>
-              <Link href={`/library/f/${c.id}${keep}`} className="lib-nav" aria-current={path === `/library/f/${c.id}` ? "page" : undefined}>
-                <span className="lib-swatch" style={{ background: folderCover(c.id).background }} aria-hidden="true" />
-                <span className="truncate">{c.name}</span>
-              </Link>
-              {open && (
-                <ul className="ml-5 mt-0.5 grid gap-0.5 border-l border-hairline pl-2">
-                  {childrenOf(c.id).map((s) => (
-                    <li key={s.id}>
-                      <Link href={`/library/f/${s.id}${keep}`} className="lib-nav lib-nav-sub" aria-current={path === `/library/f/${s.id}` ? "page" : undefined}>
-                        <span className="truncate">{s.name}</span>
+        {childrenOf(state, null).map((c) => (
+          <li key={c.id}>
+            <Link href={`/library/f/${c.id}`} className="lib-nav" aria-current={path === `/library/f/${c.id}` ? "page" : undefined}>
+              <span className="lib-swatch" style={{ background: folderCover(c.id).background }} aria-hidden="true" />
+              <span className="truncate">{c.name}</span>
+            </Link>
+            {openCollection === c.id && (
+              <ul className="ml-5 mt-0.5 grid gap-0.5 border-l border-hairline pl-2">
+                {childrenOf(state, c.id).map((a) => {
+                  const { look, image } = coverStyle(a);
+                  return (
+                    <li key={a.id}>
+                      <Link href={`/library/f/${a.id}`} className="lib-nav lib-nav-sub" aria-current={path === `/library/f/${a.id}` ? "page" : undefined}>
+                        <span className="lib-swatch lib-swatch-sm" style={{ background: image ? `center/cover url(${image})` : look.background }} aria-hidden="true" />
+                        <span className="truncate">{a.name}</span>
                       </Link>
                     </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          );
-        })}
+                  );
+                })}
+              </ul>
+            )}
+          </li>
+        ))}
       </ul>
 
       <div className="mt-8 rounded-[8px] bg-fill p-3">
@@ -60,9 +62,9 @@ export function LibraryRail({ used, quota, clients }: Props) {
           <div className="h-full rounded-full bg-ink" style={{ width: `${Math.max(2, share * 100)}%` }} />
         </div>
         <p className="t-meta mt-2">
-          {formatBytes(used)} of {formatBytes(quota)} · Pro
+          {formatBytes(DEMO_USED_BYTES)} of {formatBytes(LIBRARY_QUOTA_BYTES)} · Pro
         </p>
-        <p className="t-meta mt-1">Photos you publish to events don&apos;t use extra space.</p>
+        <p className="t-meta mt-1">Photos you add to events don&apos;t use extra space.</p>
       </div>
     </nav>
   );
@@ -74,4 +76,4 @@ const svg = (d: React.ReactNode) => (
   </svg>
 );
 const IconHome = () => svg(<path d="M3.5 9 10 3.5 16.5 9v7a1 1 0 0 1-1 1h-3.5v-5h-4v5H4.5a1 1 0 0 1-1-1V9Z" />);
-const IconTrash = () => svg(<><path d="M4 6h12M8 6V4h4v2M5.5 6l.8 10a1 1 0 0 0 1 1h5.4a1 1 0 0 0 1-1l.8-10" /></>);
+const IconTrash = () => svg(<path d="M4 6h12M8 6V4h4v2M5.5 6l.8 10a1 1 0 0 0 1 1h5.4a1 1 0 0 0 1-1l.8-10" />);

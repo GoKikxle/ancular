@@ -1,0 +1,163 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { coverStyle, folderCover } from "@/lib/folder-cover";
+import { childrenOf, formatBytes, formatShootDate, photosIn, photosUnder, trail } from "@/lib/library-demo";
+import { CoverDialog } from "./CoverDialog";
+import { FolderCard } from "./FolderCard";
+import { PhotoBrowser } from "./PhotoBrowser";
+import { useLibrary } from "./store";
+import { ConfirmDialog, EditableTitle, NameDialog, ToastBar, type Toast } from "./ui";
+
+/** A collection (its albums, then all their photos) or an album (its photos). */
+export function FolderView({ id }: { id: string }) {
+  const { state, actions, ready } = useLibrary();
+  const router = useRouter();
+  const [dialog, setDialog] = useState<"album" | "cover" | "delete" | null>(null);
+  const [toast, setToast] = useState<Toast>(null);
+  const folder = state.folders.find((f) => f.id === id);
+
+  if (!folder) {
+    if (!ready) return null;
+    return (
+      <div className="lib-empty">
+        <p className="t-item">This collection or album isn&apos;t here any more</p>
+        <Link href="/library" className="btn btn-quiet btn-sm mt-4">
+          Back to the library
+        </Link>
+      </div>
+    );
+  }
+
+  const collection = folder.parentId === null;
+  const albums = collection ? childrenOf(state, id) : [];
+  const photos = collection ? photosUnder(state, id) : photosIn(state, id);
+  const inEvents = photos.filter((p) => p.events.length).length;
+  const crumbs = trail(state, id).slice(0, -1);
+  const look = collection ? folderCover(id) : coverStyle(folder).look;
+  const kind = collection ? "collection" : "album";
+
+  return (
+    <div>
+      <nav className="t-meta flex flex-wrap items-center gap-1.5" aria-label="Breadcrumb">
+        <Link href="/library" className="hover:text-ink">
+          Library
+        </Link>
+        {crumbs.map((c) => (
+          <span key={c.id} className="flex items-center gap-1.5">
+            <span aria-hidden="true">›</span>
+            <Link href={`/library/f/${c.id}`} className="hover:text-ink">
+              {c.name}
+            </Link>
+          </span>
+        ))}
+      </nav>
+
+      <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <span className="lib-head-swatch" style={{ background: coverStyle(folder).image && !collection ? `center/cover url(${coverStyle(folder).image})` : look.background }} aria-hidden="true" />
+          <div>
+            <EditableTitle value={folder.name} onSave={(v) => actions.rename(id, v)} />
+            <p className="t-meta mt-1.5">
+              {[
+                collection ? `${albums.length} ${albums.length === 1 ? "album" : "albums"}` : formatShootDate(folder.date),
+                `${photos.length} photos`,
+                inEvents ? `${inEvents} in events` : null,
+                formatBytes(photos.reduce((a, p) => a + p.bytes, 0)),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="btn btn-quiet" onClick={() => setDialog("delete")}>
+            Delete {kind}
+          </button>
+          {collection ? (
+            <button type="button" className="btn btn-quiet" onClick={() => setDialog("album")}>
+              New album
+            </button>
+          ) : (
+            <button type="button" className="btn btn-quiet" onClick={() => setDialog("cover")}>
+              Change cover
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => setToast({ text: collection ? "Uploading comes next. Open an album to upload into it." : "Uploading comes in the next build step." })}
+          >
+            Upload photos
+          </button>
+        </div>
+      </div>
+
+      {collection && (
+        <section className="mt-8" aria-label="Albums">
+          <div className="lib-folders">
+            {albums.map((a) => (
+              <FolderCard key={a.id} folder={a} />
+            ))}
+            <button type="button" className="lib-new" onClick={() => setDialog("album")}>
+              <span aria-hidden="true" className="text-[28px] leading-none">
+                +
+              </span>
+              New album
+            </button>
+          </div>
+          {photos.length > 0 && <h2 className="t-title mt-10">All photos in {folder.name}</h2>}
+        </section>
+      )}
+
+      {(!collection || photos.length > 0) && <PhotoBrowser key={id} photos={photos} albumId={collection ? null : id} />}
+
+      {dialog === "album" && (
+        <NameDialog
+          title={`New album in ${folder.name}`}
+          label="Album name"
+          withDate
+          confirm="Create album"
+          onClose={() => setDialog(null)}
+          onSave={(name, date) => {
+            const newId = actions.createAlbum(id, name, date);
+            setDialog(null);
+            router.push(`/library/f/${newId}`);
+          }}
+        />
+      )}
+      {dialog === "cover" && <CoverDialog album={folder} onClose={() => setDialog(null)} />}
+      {dialog === "delete" && (
+        <ConfirmDialog
+          title={`Delete ${folder.name}?`}
+          body={
+            <>
+              {collection && albums.length > 0 && (
+                <p>
+                  Its {albums.length} {albums.length === 1 ? "album" : "albums"} will be deleted too.
+                </p>
+              )}
+              <p>
+                {photos.length
+                  ? `The ${photos.length} ${photos.length === 1 ? "photo goes" : "photos go"} to Trash for 30 days, then they're deleted for good.`
+                  : `This ${kind} is empty.`}
+              </p>
+              {inEvents > 0 && <p>{inEvents} already in events stay in those events.</p>}
+            </>
+          }
+          confirm={`Delete ${kind}`}
+          danger
+          onClose={() => setDialog(null)}
+          onConfirm={() => {
+            const back = folder.parentId ? `/library/f/${folder.parentId}` : "/library";
+            actions.deleteFolder(id);
+            router.push(back);
+          }}
+        />
+      )}
+      <ToastBar toast={toast} onDone={() => setToast(null)} />
+    </div>
+  );
+}

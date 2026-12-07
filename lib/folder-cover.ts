@@ -4,9 +4,9 @@
  * Calmer than a collage of photos; a chosen cover photo can replace it later.
  */
 
-export type FolderCover = { background: string; ink: string };
+export type CoverLook = { background: string; ink: string };
 
-const COVERS: FolderCover[] = [
+export const COVERS: CoverLook[] = [
   // gradients
   { background: "linear-gradient(135deg, #cdc5fb 0%, #f4b8d6 100%)", ink: "#2d1a6e" }, // lavender → pink
   { background: "linear-gradient(135deg, #f6d06b 0%, #f4a77e 100%)", ink: "#5a2a07" }, // yellow → apricot
@@ -29,8 +29,19 @@ function hash(s: string) {
   return h >>> 0;
 }
 
-export function folderCover(id: string): FolderCover {
+/** The generated look for a collection or album, stable for its id. */
+export function folderCover(id: string): CoverLook {
   return COVERS[hash(id) % COVERS.length];
+}
+
+/** What an album card shows: a picked preset, a photo, or the generated look. */
+export function coverStyle(f: { id: string; cover?: import("./library-demo").FolderCover }): {
+  look: CoverLook;
+  image: string | null;
+} {
+  if (f.cover?.kind === "preset") return { look: COVERS[f.cover.index % COVERS.length], image: null };
+  if (f.cover?.kind === "photo") return { look: folderCover(f.id), image: f.cover.src };
+  return { look: folderCover(f.id), image: null };
 }
 
 /** Up to two letters for the cover: "Tolu & Femi" → "TF", "Main stage" → "MS". */

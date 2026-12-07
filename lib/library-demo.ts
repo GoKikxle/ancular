@@ -1,15 +1,27 @@
 /**
  * Sample data for the Library scaffold. Shapes match the planned tables
  * (supabase/drafts/0020_library.sql) so pages can switch to real queries later.
+ *
+ * Library › Collections › Albums. A collection is a top-level folder (parentId null);
+ * an album sits inside a collection and holds the photos.
  */
+
+/** Album covers: a generated look (auto), one the host picked, a photo from the album, or an upload. */
+export type FolderCover =
+  | { kind: "auto" }
+  | { kind: "preset"; index: number }
+  | { kind: "photo"; src: string };
 
 export type LibraryFolder = {
   id: string;
+  /** null for a collection; the collection's id for an album. */
   parentId: string | null;
   name: string;
-  /** Folders can carry a date (when the photos were taken); collections usually don't. */
+  /** Albums can carry the date the photos were taken. */
   date: string | null;
   updatedAt: string;
+  /** Albums only; collections always use their generated colour. */
+  cover?: FolderCover;
 };
 
 export type LibraryPhoto = {
@@ -22,6 +34,8 @@ export type LibraryPhoto = {
   /** Events this photo has been published to. */
   events: string[];
   starred: boolean;
+  /** Set when moved to Trash; kept 30 days. */
+  deletedAt?: string | null;
 };
 
 export type LibraryEvent = { id: string; name: string; date: string };
@@ -106,23 +120,32 @@ export const LIBRARY_QUOTA_BYTES = 500 * 1e9; // Pro
 /** Sample usage: what a busy season looks like, not just the demo files. */
 export const DEMO_USED_BYTES = 182.4 * 1e9;
 
-export const childrenOf = (id: string | null) => DEMO_FOLDERS.filter((f) => f.parentId === id);
-export const folderById = (id: string) => DEMO_FOLDERS.find((f) => f.id === id) ?? null;
-export const photosIn = (id: string) => DEMO_PHOTOS.filter((p) => p.folderId === id);
+/** The whole library at a moment in time: what the store holds and pages read. */
+export type LibraryState = { folders: LibraryFolder[]; photos: LibraryPhoto[]; events: LibraryEvent[] };
 
-/** Photos in a folder and everything under it. */
-export function photosUnder(id: string): LibraryPhoto[] {
+export const SEED: LibraryState = { folders: DEMO_FOLDERS, photos: DEMO_PHOTOS, events: DEMO_EVENTS };
+
+export const isCollection = (f: LibraryFolder) => f.parentId === null;
+export const childrenOf = (s: LibraryState, id: string | null) => s.folders.filter((f) => f.parentId === id);
+export const folderById = (s: LibraryState, id: string) => s.folders.find((f) => f.id === id) ?? null;
+const live = (p: LibraryPhoto) => !p.deletedAt;
+
+/** Photos directly in a folder (not in Trash). */
+export const photosIn = (s: LibraryState, id: string) => s.photos.filter((p) => p.folderId === id && live(p));
+
+/** Photos in a folder and everything under it (not in Trash). */
+export function photosUnder(s: LibraryState, id: string): LibraryPhoto[] {
   const ids = new Set<string>([id]);
   for (let grew = true; grew; ) {
     grew = false;
-    for (const f of DEMO_FOLDERS) if (f.parentId && ids.has(f.parentId) && !ids.has(f.id)) ids.add(f.id), (grew = true);
+    for (const f of s.folders) if (f.parentId && ids.has(f.parentId) && !ids.has(f.id)) ids.add(f.id), (grew = true);
   }
-  return DEMO_PHOTOS.filter((p) => ids.has(p.folderId));
+  return s.photos.filter((p) => ids.has(p.folderId) && live(p));
 }
 
-export function trail(id: string): LibraryFolder[] {
+export function trail(s: LibraryState, id: string): LibraryFolder[] {
   const out: LibraryFolder[] = [];
-  for (let f = folderById(id); f; f = f.parentId ? folderById(f.parentId) : null) out.unshift(f);
+  for (let f = folderById(s, id); f; f = f.parentId ? folderById(s, f.parentId) : null) out.unshift(f);
   return out;
 }
 

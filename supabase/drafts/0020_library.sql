@@ -6,6 +6,7 @@ create table public.library_folders (
   owner_id uuid not null references auth.users (id) on delete cascade,
   parent_id uuid references public.library_folders (id) on delete cascade,
   name text not null check (char_length(name) between 1 and 120),
+  cover jsonb not null default '{"kind":"auto"}', -- albums: auto | preset index | photo/upload path
   shoot_date date,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()

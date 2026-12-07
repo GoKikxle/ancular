@@ -2,14 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { childrenOf, type LibraryFolder } from "@/lib/library-demo";
-import { folderCover } from "@/lib/folder-cover";
+import { coverStyle, folderCover } from "@/lib/folder-cover";
+import { childrenOf } from "@/lib/library-demo";
+import { useLibrary } from "./store";
 
 /**
- * Uploads always land somewhere: a collection, one of its folders, or an event.
+ * Uploads always land somewhere: an album in a collection, or an event.
  * From the library home, "Upload photos" asks where first.
  */
-export function UploadTo({ collections }: { collections: LibraryFolder[] }) {
+export function UploadTo() {
+  const { state } = useLibrary();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -39,23 +41,27 @@ export function UploadTo({ collections }: { collections: LibraryFolder[] }) {
       </button>
       {open && (
         <div className="lib-menu" role="menu">
-          <p className="t-meta px-3 pb-1 pt-2">Upload to</p>
-          {collections.map((c) => (
-            <div key={c.id}>
-              <button type="button" role="menuitem" className="lib-menu-item" onClick={() => go(`/library/f/${c.id}`)}>
+          <p className="t-meta px-3 pb-1 pt-2">Upload to an album</p>
+          {childrenOf(state, null).map((c) => (
+            <div key={c.id} className="mt-1">
+              <p className="t-meta flex items-center gap-2 px-3 py-1">
                 <span className="lib-swatch" style={{ background: folderCover(c.id).background }} aria-hidden="true" />
-                <span className="truncate font-semibold">{c.name}</span>
-              </button>
-              {childrenOf(c.id).map((f) => (
-                <button key={f.id} type="button" role="menuitem" className="lib-menu-item pl-9" onClick={() => go(`/library/f/${f.id}`)}>
-                  <span className="truncate">{f.name}</span>
+                {c.name}
+              </p>
+              {childrenOf(state, c.id).map((a) => (
+                <button key={a.id} type="button" role="menuitem" className="lib-menu-item pl-9" onClick={() => go(`/library/f/${a.id}`)}>
+                  <span className="lib-swatch" style={{ background: coverStyle(a).look.background }} aria-hidden="true" />
+                  <span className="truncate">{a.name}</span>
                 </button>
               ))}
+              <button type="button" role="menuitem" className="lib-menu-item pl-9 t-meta" onClick={() => go(`/library/f/${c.id}`)}>
+                + New album in {c.name}
+              </button>
             </div>
           ))}
           <div className="mt-1 border-t border-hairline pt-1">
             <button type="button" role="menuitem" className="lib-menu-item" onClick={() => go("/dashboard")}>
-              <span className="truncate">An event instead…</span>
+              To an event instead…
             </button>
           </div>
         </div>
