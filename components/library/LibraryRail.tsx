@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { folderCover } from "@/lib/folder-cover";
 import { childrenOf, formatBytes, type LibraryFolder } from "@/lib/library-demo";
 
 type Props = { used: number; quota: number; clients: LibraryFolder[] };
@@ -37,7 +38,7 @@ export function LibraryRail({ used, quota, clients }: Props) {
           return (
             <li key={c.id}>
               <Link href={`/library/f/${c.id}${keep}`} className="lib-nav" aria-current={path === `/library/f/${c.id}` ? "page" : undefined}>
-                <IconFolder />
+                <span className="lib-swatch" style={{ background: folderCover(c.id).background }} aria-hidden="true" />
                 <span className="truncate">{c.name}</span>
               </Link>
               {open && (
@@ -80,4 +81,3 @@ const IconGrid = () => svg(<><rect x="3.5" y="3.5" width="5" height="5" rx="1" /
 const IconInbox = () => svg(<><path d="M3.5 11.5 5.5 4h9l2 7.5V16a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-4.5Z" /><path d="M3.5 11.5h4l1 2h3l1-2h4" /></>);
 const IconSend = () => svg(<path d="M17 3 9 11M17 3l-5 14-3-6-6-3 14-5Z" />);
 const IconTrash = () => svg(<><path d="M4 6h12M8 6V4h4v2M5.5 6l.8 10a1 1 0 0 0 1 1h5.4a1 1 0 0 0 1-1l.8-10" /></>);
-const IconFolder = () => svg(<path d="M3 6a1 1 0 0 1 1-1h4l2 2h6a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6Z" />);

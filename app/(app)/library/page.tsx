@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FolderCard } from "@/components/library/FolderCard";
+import { folderCover } from "@/lib/folder-cover";
 import {
   DEMO_FOLDERS,
   DEMO_PHOTOS,
@@ -67,7 +68,8 @@ export default async function LibraryHome({ searchParams }: { searchParams: Prom
               return (
                 <tr key={c.id} className="border-b border-hairline">
                   <td className="py-3 pr-4">
-                    <Link href={`/library/f/${c.id}${query}`} className="font-semibold hover:underline">
+                    <Link href={`/library/f/${c.id}${query}`} className="inline-flex items-center gap-2.5 font-semibold hover:underline">
+                      <span className="lib-swatch" style={{ background: folderCover(c.id).background }} aria-hidden="true" />
                       {c.name}
                     </Link>
                   </td>

@@ -2834,10 +2834,23 @@ body {
 .lib-folder { display: block; border-radius: 10px; }
 .lib-folder:hover .lib-cover { box-shadow: 0 0 0 2px var(--ink); }
 .lib-cover {
-  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; aspect-ratio: 4 / 3;
-  overflow: hidden; border-radius: 10px; background: var(--media); transition: box-shadow 0.15s;
+  position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 10px;
+  background: var(--media); transition: box-shadow 0.15s, transform 0.15s;
 }
-.lib-cover img { width: 100%; height: 100%; object-fit: cover; }
+.lib-folder:hover .lib-cover { transform: translateY(-2px); }
+/* Fine film grain so gradients feel printed, not flat. */
+.lib-cover-grain {
+  position: absolute; inset: 0; opacity: 0.22; mix-blend-mode: overlay; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.lib-cover-mono {
+  position: absolute; left: 14px; bottom: 6px; font-size: clamp(2.75rem, 5vw, 3.75rem); font-weight: 600;
+  letter-spacing: -0.05em; line-height: 1; opacity: 0.9;
+}
+.lib-cover-count {
+  position: absolute; top: 10px; right: 10px; padding: 2px 8px; border-radius: 99px;
+  background: rgba(255, 255, 255, 0.55); color: #111; font-size: 11.5px; font-weight: 600; backdrop-filter: blur(6px);
+}
 .lib-grid { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; padding-bottom: 96px; }
 .lib-tile { position: relative; display: block; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 6px; background: var(--media); }
 .lib-tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.15s, opacity 0.15s; }
@@ -2873,3 +2886,4 @@ body {
   .lib-rail { position: static; max-height: none; }
   .lib-actionbar { flex-direction: column; align-items: stretch; gap: 10px; }
 }
+.lib-swatch { display: inline-block; flex: none; width: 16px; height: 16px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06); }
