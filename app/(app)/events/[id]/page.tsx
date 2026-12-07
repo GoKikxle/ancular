@@ -8,6 +8,7 @@ import { listPreviewPhotos } from "@/lib/preview-photos";
 import { PhotoUploader } from "@/components/events/PhotoUploader";
 import { SharePanel } from "@/components/events/SharePanel";
 import { CoveragePanel } from "@/components/events/CoveragePanel";
+import { AddFromLibrary } from "@/components/library/AddFromLibrary";
 import { GuestList } from "@/components/events/GuestList";
 import { PhotoGrid } from "@/components/events/PhotoGrid";
 import { SettingsPanel } from "@/components/events/SettingsPanel";
@@ -168,6 +169,14 @@ export default async function EventPage({
             {t.id === "guests" && pending > 0 && <span className="count">{pending}</span>}
           </Link>
         ))}
+        {tab === "photos" && (
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 pl-3">
+            <AddFromLibrary eventId={id} eventName={event.name} />
+            <label htmlFor="event-photo-input" className="btn btn-primary btn-sm cursor-pointer">
+              Upload photos
+            </label>
+          </div>
+        )}
       </nav>
 
       <div className="mt-6 border-t border-hairline pt-8 md:pt-10">
