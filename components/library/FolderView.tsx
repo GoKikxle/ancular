@@ -72,18 +72,21 @@ export function FolderView({ id }: { id: string }) {
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" className="btn btn-quiet" onClick={() => setDialog("delete")}>
-            Delete {kind}
-          </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <IconButton label={`Delete ${kind}`} onClick={() => setDialog("delete")}>
+            <path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+          </IconButton>
           {collection ? (
-            <button type="button" className="btn btn-quiet" onClick={() => setDialog("album")}>
-              New album
-            </button>
+            <IconButton label="New album" onClick={() => setDialog("album")}>
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <path d="M12 10v6M9 13h6" />
+            </IconButton>
           ) : (
-            <button type="button" className="btn btn-quiet" onClick={() => setDialog("cover")}>
-              Change cover
-            </button>
+            <IconButton label="Change cover" onClick={() => setDialog("cover")}>
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <circle cx="9" cy="10" r="2" />
+              <path d="m21 16-5-5-9 9" />
+            </IconButton>
           )}
           <button
             type="button"
@@ -159,5 +162,15 @@ export function FolderView({ id }: { id: string }) {
       )}
       <ToastBar toast={toast} onDone={() => setToast(null)} />
     </div>
+  );
+}
+
+function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button type="button" className="lib-icon-btn" onClick={onClick} aria-label={label} data-tip={label}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {children}
+      </svg>
+    </button>
   );
 }

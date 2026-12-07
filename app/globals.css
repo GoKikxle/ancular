@@ -2900,6 +2900,18 @@ body {
 .lib-new:hover { border-color: var(--ink); color: var(--ink); }
 .lib-cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .lib-swatch-sm { width: 12px; height: 12px; border-radius: 3px; }
+.lib-icon-btn {
+  position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px;
+  background: var(--fill); color: var(--ink-2); transition: background 0.12s, color 0.12s;
+}
+.lib-icon-btn svg { width: 19px; height: 19px; }
+.lib-icon-btn:hover, .lib-icon-btn:focus-visible { color: var(--ink); background: color-mix(in srgb, var(--fill) 80%, var(--ink) 8%); }
+.lib-icon-btn::after {
+  content: attr(data-tip); position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  white-space: nowrap; padding: 4px 8px; border-radius: 6px; background: var(--ink); color: #fff;
+  font-size: 12px; font-weight: 500; pointer-events: none; opacity: 0; transition: opacity 0.12s; z-index: 5;
+}
+.lib-icon-btn:hover::after, .lib-icon-btn:focus-visible::after { opacity: 1; }
 .lib-head-swatch { flex: none; width: 52px; height: 52px; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06); }
 .lib-edit {
   display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: var(--ink-3);
