@@ -6,7 +6,7 @@ import { childrenOf, formatBytes, type LibraryFolder } from "@/lib/library-demo"
 
 type Props = { used: number; quota: number; clients: LibraryFolder[] };
 
-/** Library sidebar: places, client folders, and storage used. Keeps "picking for an event" mode in links. */
+/** Library sidebar: places, collections and their folders, and storage used. Keeps "picking for an event" mode in links. */
 export function LibraryRail({ used, quota, clients }: Props) {
   const path = usePathname();
   const params = useSearchParams();
@@ -30,7 +30,7 @@ export function LibraryRail({ used, quota, clients }: Props) {
         {place("/library/trash", "Trash", <IconTrash />)}
       </div>
 
-      <p className="t-meta mt-6 px-2.5">Clients</p>
+      <p className="t-meta mt-6 px-2.5">Collections</p>
       <ul className="mt-1.5 grid gap-0.5">
         {clients.map((c) => {
           const open = path.startsWith(`/library/f/${c.id}`) || childrenOf(c.id).some((s) => path === `/library/f/${s.id}`);

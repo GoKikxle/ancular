@@ -1,6 +1,6 @@
 # Photo library: information architecture (draft)
 
-Clients want to keep shoots in Ancular instead of Google Drive, then choose which photos go into events.
+Hosts want to keep their photos in Ancular instead of Google Drive, then choose which photos go into events.
 
 ## Where it lives
 - Top navigation: **Events · Library · Organisation · Settings**.
@@ -9,17 +9,17 @@ Clients want to keep shoots in Ancular instead of Google Drive, then choose whic
 ## Pages
 | Route | What it is |
 |---|---|
-| `/library` | Home: search, recent shoots, clients table, "uploads not in a folder" nudge |
-| `/library/f/[id]` | A client (shows its shoots, then all their photos) or a shoot (its photos) |
+| `/library` | Home: search, recent folders, collections table, "uploads not in a folder" nudge |
+| `/library/f/[id]` | A collection (shows its folders, then all their photos) or a folder (its photos) |
 | `/library/all` | Every photo |
-| `/library/unsorted` | Uploads without a folder, to move into a client or shoot |
+| `/library/unsorted` | Uploads without a folder, to move into a collection or folder |
 | `/library/published` | Photos already in events, grouped by event |
 | `/library/trash` | Deleted photos, kept 30 days |
 
-Sidebar on every library page: the places above, the client tree (shoots open under the current client), and storage used.
+Sidebar on every library page: the places above, the collections tree (folders open under the current collection), and storage used.
 
-## Folders
-Client › Shoot, by default (e.g. "Tolu & Femi › Ceremony"). Nesting is allowed but the UI leads with two levels. Shoots carry a date.
+## Collections and folders
+Collection › Folder, a plain folder and subfolder setup (e.g. "Tolu & Femi › Ceremony"). Deeper nesting is allowed, but the UI leads with two levels. Folders can carry a date.
 
 ## Working with photos
 - Grid of square thumbnails. Filters: All · Not in an event · In an event · Starred.

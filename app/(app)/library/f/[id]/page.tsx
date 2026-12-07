@@ -3,7 +3,7 @@ import { FolderCard } from "@/components/library/FolderCard";
 import { PhotoBrowser } from "@/components/library/PhotoBrowser";
 import { DEMO_EVENTS, childrenOf, folderById, formatBytes, formatShootDate, photosIn, photosUnder, trail } from "@/lib/library-demo";
 
-/** A client or a shoot: its subfolders, then its photos to select and publish. */
+/** A collection or folder: its subfolders, then its photos to select and publish. */
 export default async function FolderPage({
   params,
   searchParams,
@@ -35,7 +35,7 @@ export default async function FolderPage({
       canUpload
     >
       {subs.length > 0 && (
-        <section className="mt-8" aria-label="Shoots">
+        <section className="mt-8" aria-label="Folders">
           <div className="lib-folders">
             {subs.map((f) => (
               <FolderCard key={f.id} folder={f} query={query} />

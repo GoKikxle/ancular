@@ -7,7 +7,7 @@ export type LibraryFolder = {
   id: string;
   parentId: string | null;
   name: string;
-  /** Shoots carry a date; client folders don't. */
+  /** Folders can carry a date (when the photos were taken); collections usually don't. */
   date: string | null;
   updatedAt: string;
 };

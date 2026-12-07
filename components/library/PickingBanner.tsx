@@ -12,7 +12,7 @@ export function PickingBanner() {
   return (
     <div className="lib-picking" role="status">
       <p>
-        <span className="font-semibold">Choosing photos for {name}.</span> Open a shoot, select photos, then add them.
+        <span className="font-semibold">Choosing photos for {name}.</span> Open a folder, select photos, then add them.
       </p>
       <Link href={eventId.startsWith("ev-") ? "/library" : `/events/${eventId}?tab=photos`} className="btn btn-quiet btn-sm">
         Cancel

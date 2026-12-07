@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { formatBytes, formatShootDate, photosUnder, type LibraryFolder } from "@/lib/library-demo";
 
-/** A folder (client or shoot) with a 4-photo cover, counts and how much is in events. */
+/** A collection or folder with a 4-photo cover, counts and how much is in events. */
 export function FolderCard({ folder, query = "" }: { folder: LibraryFolder; query?: string }) {
   const photos = photosUnder(folder.id);
   const cover = photos.slice(0, 4);

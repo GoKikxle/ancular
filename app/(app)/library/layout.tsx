@@ -6,7 +6,7 @@ import { DEMO_USED_BYTES, LIBRARY_QUOTA_BYTES, childrenOf } from "@/lib/library-
 export const metadata = { title: "Library" };
 
 /**
- * The photo library: shoots stored in Ancular, organised by client, and published to
+ * The photo library: photos stored in Ancular, organised in collections and folders, and published to
  * events when ready. Scaffold: sample data until storage and the tables are built.
  */
 export default function LibraryLayout({ children }: { children: React.ReactNode }) {

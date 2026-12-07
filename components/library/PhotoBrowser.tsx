@@ -145,7 +145,7 @@ export function PhotoBrowser({ title, crumbs, meta, photos: initial, events, can
       {shown.length === 0 ? (
         <div className="lib-empty">
           <p className="t-item">No photos here</p>
-          <p className="t-item-sub mt-1">{filter === "all" ? "Upload a shoot to get started." : "Try another filter."}</p>
+          <p className="t-item-sub mt-1">{filter === "all" ? "Upload photos to get started." : "Try another filter."}</p>
         </div>
       ) : (
         <ul className="lib-grid" aria-label="Photos">
