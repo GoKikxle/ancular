@@ -12,7 +12,11 @@ export type VerifiedRow = {
   requested_at: string;
   decided_at: string | null;
   note: string | null;
+  /** Host's current plan: free, pro, premium or enterprise. Only paid plans can be verified. */
+  plan?: string;
 };
+
+const PLAN_LABEL: Record<string, string> = { free: "Free", pro: "Pro", premium: "Premium", enterprise: "Enterprise" };
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
@@ -33,6 +37,7 @@ function Request({ r }: { r: VerifiedRow }) {
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const unpaid = (r.plan ?? "free") === "free";
   const decide = (d: "approved" | "declined") =>
     start(async () => {
       const res = await decideVerification(r.user_id, d, note);
@@ -53,6 +58,11 @@ function Request({ r }: { r: VerifiedRow }) {
         </dd>
         <dt className="t-meta">Email</dt>
         <dd>{r.contact_email}</dd>
+        <dt className="t-meta">Plan</dt>
+        <dd className={unpaid ? "font-semibold !text-danger" : ""}>
+          {PLAN_LABEL[r.plan ?? "free"] ?? r.plan}
+          {unpaid && " · can't be approved until they choose a paid plan"}
+        </dd>
       </dl>
       <ol className="t-item-sub mt-3 list-decimal space-y-1 pl-5">
         <li>Open the website and check it&apos;s really this organisation.</li>
@@ -70,7 +80,7 @@ function Request({ r }: { r: VerifiedRow }) {
           onChange={(e) => setNote(e.target.value)}
           aria-label="Note"
         />
-        <button type="button" className="btn btn-primary btn-sm" disabled={pending} onClick={() => decide("approved")}>
+        <button type="button" className="btn btn-primary btn-sm" disabled={pending || unpaid} onClick={() => decide("approved")}>
           Approve
         </button>
         <button type="button" className="btn btn-quiet btn-sm" disabled={pending} onClick={() => decide("declined")}>

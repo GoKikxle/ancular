@@ -16,6 +16,10 @@ export async function decideVerification(
   note: string
 ): Promise<{ error?: string }> {
   if (!(await requireAdmin())) return { error: "Only Ancular admins can do this." };
+  if (decision === "approved") {
+    const { data: plan } = await createAdminClient().rpc("host_active_plan", { p_user: userId });
+    if (!plan || plan === "free") return { error: "They're not on a paid plan. Verification needs Pro, Premium or Enterprise." };
+  }
   const { error } = await createAdminClient()
     .from("organiser_verifications")
     .update({ status: decision, decided_at: new Date().toISOString(), note: note.trim() || null })
