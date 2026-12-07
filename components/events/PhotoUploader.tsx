@@ -308,6 +308,7 @@ export function PhotoUploader({ eventId, faceModel = "v1" }: { eventId: string; 
         }`}
       >
         <input
+          id="event-photo-input"
           type="file"
           accept="image/jpeg,image/png,image/webp"
           multiple

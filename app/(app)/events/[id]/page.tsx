@@ -169,6 +169,14 @@ export default async function EventPage({
             {t.id === "guests" && pending > 0 && <span className="count">{pending}</span>}
           </Link>
         ))}
+        {tab === "photos" && (
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 pl-3">
+            <AddFromLibrary eventId={id} eventName={event.name} />
+            <label htmlFor="event-photo-input" className="btn btn-primary btn-sm cursor-pointer">
+              Upload photos
+            </label>
+          </div>
+        )}
       </nav>
 
       <div className="mt-6 border-t border-hairline pt-8 md:pt-10">
@@ -199,7 +207,6 @@ export default async function EventPage({
                 currency={currency}
               />
             )}
-            <AddFromLibrary eventId={id} eventName={event.name} />
             <PhotoUploader eventId={id} faceModel={event.face_model ?? "v1"} />
             <PhotoGrid eventId={id} photos={readyPhotos} />
           </div>

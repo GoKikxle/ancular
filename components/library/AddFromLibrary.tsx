@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { coverStyle, folderCover } from "@/lib/folder-cover";
 import { childrenOf, photosIn, photosUnder } from "@/lib/library-demo";
 import { LibraryProvider, useLibrary } from "./store";
-import { InEventMark } from "./ui";
+import { InEventMark, ToastBar, type Toast } from "./ui";
 
 /**
  * On an event's Photos tab: add photos you already have in your library, without
@@ -25,7 +25,7 @@ function Picker({ eventId, eventName }: { eventId: string; eventName: string }) 
   const [album, setAlbum] = useState<string | null>(null);
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [hideAdded, setHideAdded] = useState(true);
-  const [note, setNote] = useState<string | null>(null);
+  const [note, setNote] = useState<Toast>(null);
   const collections = childrenOf(state, null);
   const firstAlbum = state.folders.find((f) => f.parentId)?.id ?? null;
   const current = album ?? firstAlbum;
@@ -40,19 +40,10 @@ function Picker({ eventId, eventName }: { eventId: string; eventName: string }) 
 
   return (
     <>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="lib-source">
-          <p className="t-item">Upload new photos</p>
-          <p className="t-item-sub mt-0.5">From your computer or phone, using the box below.</p>
-        </div>
-        <button type="button" className="lib-source lib-source-btn" onClick={() => setOpen(true)}>
-          <p className="t-item">Add from your library</p>
-          <p className="t-item-sub mt-0.5">
-            Pick photos you&apos;ve already stored. No re-uploading{alreadyHere ? ` · ${alreadyHere} added so far` : ""}.
-          </p>
-        </button>
-      </div>
-      {note && <p className="t-ui mt-3 !text-success">{note}</p>}
+      <button type="button" className="btn btn-quiet btn-sm" onClick={() => setOpen(true)} title={alreadyHere ? `${alreadyHere} added from your library so far` : undefined}>
+        Add from library
+      </button>
+      {createPortal(<ToastBar toast={note} onDone={() => setNote(null)} />, document.body)}
 
       {open &&
         createPortal(
@@ -159,7 +150,7 @@ function Picker({ eventId, eventName }: { eventId: string; eventName: string }) 
                       className="btn btn-primary btn-sm"
                       onClick={() => {
                         const r = actions.addToEvent([...sel], { id: eventId, name: eventName, date: "" });
-                        setNote(`${r.added} photos added from your library.${r.already ? ` ${r.already} were already here.` : ""}`);
+                        setNote({ text: `${r.added} ${r.added === 1 ? "photo" : "photos"} added from your library.${r.already ? ` ${r.already} were already here.` : ""}` });
                         setSel(new Set());
                         setOpen(false);
                       }}
