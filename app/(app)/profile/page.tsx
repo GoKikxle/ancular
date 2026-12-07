@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import { loadOrgProfile } from "@/lib/org-profile";
+import { readHostPlanState } from "@/lib/plan-state";
 import { ProfileForm } from "@/components/profile/ProfileForm";
 import { VerificationSection } from "@/components/profile/VerificationSection";
 
@@ -25,7 +26,10 @@ function Section({ n, title, sub, done, children }: { n: number; title: string; 
 export default async function ProfilePage() {
   const { supabase, user } = await getUser();
   if (!user) redirect("/login?next=/profile");
-  const { profile, verification, steps } = await loadOrgProfile(supabase, user.id);
+  const [{ profile, verification, steps }, host] = await Promise.all([
+    loadOrgProfile(supabase, user.id),
+    readHostPlanState(supabase),
+  ]);
 
   return (
     <div>
@@ -51,7 +55,11 @@ export default async function ProfilePage() {
           sub="For organisations with their own website. Guests see a Verified badge with your name and website."
           done={steps.verification}
         >
-          <VerificationSection current={verification} defaults={{ name: profile?.org_name, website: profile?.website }} />
+          <VerificationSection
+            current={verification}
+            defaults={{ name: profile?.org_name, website: profile?.website }}
+            paid={host.plan !== "free"}
+          />
         </Section>
       </div>
     </div>
