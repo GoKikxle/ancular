@@ -47,6 +47,10 @@ export const pricingFaqs = (currency: Currency): Faq[] => {
     a: "Only a little. Every upload counts towards the event's limit, even if you delete it later, with a small allowance for mistakes. That keeps prices low for everyone.",
   },
   {
+    q: "What's the photo library?",
+    a: "Somewhere to keep every shoot, sorted into collections and albums, so you don't need Google Drive or Dropbox alongside Ancular. When you're ready, add the photos you choose to any event without uploading them again. Pro includes 500 GB, Premium 1 TB and Enterprise 3 TB. Photos you add to events don't use extra space.",
+  },
+  {
     q: "Can I cancel?",
     a: `Any time, from Settings. Your events stay open to guests for ${SUB_GRACE_DAYS} days after your plan ends. Subscribe again and they reopen.`,
   },
@@ -76,8 +80,8 @@ export const pricingFaqs = (currency: Currency): Faq[] => {
     a: (
       <>
         Yes. Events are invite only, guests only see photos they&apos;re in, a
-        guest&apos;s selfie is read on their own phone and never uploaded, and
-        face data is deleted after the event.{" "}
+        guest&apos;s selfie is only used for their search and never stored,
+        and face data is deleted after the event.{" "}
         <Link
           href="/privacy"
           className="font-semibold text-ink underline underline-offset-4"
@@ -109,7 +113,8 @@ export const HOME_FAQS: Faq[] = [
     q: "What happens to face data?",
     a: (
       <>
-        A guest&apos;s selfie is read on their own phone and never uploaded.
+        A guest&apos;s selfie is used only for their search and isn&apos;t
+        stored by us or by AWS.
         Face data for an event is deleted after the event, 30 days by default,
         and guests can delete theirs at any time.{" "}
         <Link
