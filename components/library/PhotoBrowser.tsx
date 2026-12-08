@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { formatBytes, type LibraryPhoto } from "@/lib/library";
 import { AddToEventDialog, MoveDialog } from "./EventDialogs";
+import { PhotoViewer } from "./PhotoViewer";
 import { useLibrary } from "./store";
 import { ConfirmDialog, InEventMark, ToastBar, type Toast } from "./ui";
 
@@ -19,6 +20,7 @@ export function PhotoBrowser({ photos, albumId }: { photos: LibraryPhoto[]; albu
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [dialog, setDialog] = useState<"event" | "move" | "delete" | null>(null);
   const [toast, setToast] = useState<Toast>(null);
+  const [viewing, setViewing] = useState<number | null>(null);
   const last = useRef<number | null>(null);
   const clearToast = useCallback(() => setToast(null), []);
 
@@ -93,15 +95,16 @@ export function PhotoBrowser({ photos, albumId }: { photos: LibraryPhoto[]; albu
           {shown.map((p, i) => {
             const on = selected.has(p.id);
             return (
-              <li key={p.id}>
-                <button type="button" className="lib-tile" aria-pressed={on} aria-label={p.name} onClick={(e) => toggle(i, e.shiftKey)}>
+              <li key={p.id} className="lib-cell">
+                <button
+                  type="button"
+                  className="lib-tile"
+                  aria-pressed={on}
+                  aria-label={selected.size ? `Select ${p.name}` : `Open ${p.name}`}
+                  onClick={(e) => (selected.size || e.shiftKey || e.metaKey || e.ctrlKey ? toggle(i, e.shiftKey) : setViewing(i))}
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.src} alt="" loading="lazy" />
-                  <span className="lib-check" aria-hidden="true">
-                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M3.5 8.5l3 3 6-7" />
-                    </svg>
-                  </span>
                   {p.events.length > 0 && <InEventMark names={p.events.map(eventName)} />}
                   {p.starred && (
                     <span className="lib-star" aria-label="Starred">
@@ -109,11 +112,18 @@ export function PhotoBrowser({ photos, albumId }: { photos: LibraryPhoto[]; albu
                     </span>
                   )}
                 </button>
+                <button type="button" className="lib-check" aria-pressed={on} aria-label={on ? `Unselect ${p.name}` : `Select ${p.name}`} onClick={(e) => toggle(i, e.shiftKey)}>
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M3.5 8.5l3 3 6-7" />
+                  </svg>
+                </button>
               </li>
             );
           })}
         </ul>
       )}
+
+      {viewing !== null && <PhotoViewer photos={shown} index={viewing} onIndex={setViewing} onClose={() => setViewing(null)} />}
 
       {selected.size > 0 && (
         <div className="lib-actionbar" role="region" aria-label="Selection">
