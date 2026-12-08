@@ -111,7 +111,7 @@ export function CookieConsent() {
           Cookies
         </p>
         <p className="t-item-sub mt-1">
-          We use essential cookies to keep you signed in. “Accept all” also turns on anonymous page analytics
+          We use essential cookies to keep you signed in. With your OK, we also use anonymous page analytics
           (no ads, no face data).
           {blocking ? " Choose an option to continue." : ""}{" "}
           <Link href="/privacy#cookies" className="underline underline-offset-4 hover:text-ink">
@@ -119,11 +119,11 @@ export function CookieConsent() {
           </Link>
         </p>
         <div className="mt-3 flex gap-2">
-          <button ref={firstButton} type="button" className="btn btn-primary btn-sm flex-1" onClick={() => choose(true)}>
-            Accept all
+          <button ref={firstButton} type="button" className="btn btn-quiet btn-sm flex-1" onClick={() => choose(false)}>
+            Reject all
           </button>
-          <button type="button" className="btn btn-quiet btn-sm flex-1" onClick={() => choose(false)}>
-            Essential only
+          <button type="button" className="btn btn-primary btn-sm flex-1" onClick={() => choose(true)}>
+            Accept all
           </button>
         </div>
       </div>

@@ -2980,3 +2980,29 @@ body {
 .lib-viewer-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); font-size: 28px; line-height: 1; }
 .lib-viewer-nav:hover { background: rgba(255, 255, 255, 0.24); }
 @media (max-width: 640px) { .lib-viewer-stage { padding: 0 8px 16px; } .lib-viewer-stage img { max-width: calc(100vw - 16px); } }
+
+/* Invite landing (signed out): a calm first screen, details below the fold. */
+.il { min-height: 100dvh; display: flex; flex-direction: column; background: #fff; }
+.il-top { display: flex; justify-content: center; padding: 18px 20px 0; }
+.il-hero { min-height: calc(100dvh - 48px); display: flex; flex-direction: column; align-items: center; padding: 24px 0 16px; text-align: center; }
+.il-cover { width: 100%; margin-bottom: 8px; }
+.il-cover .cs-cover { max-height: 40vh; }
+.il-logo { max-height: 56px; max-width: 200px; width: auto; object-fit: contain; margin-bottom: 28px; }
+.il-body { width: 100%; max-width: 420px; margin: auto 0; padding: 0 24px; display: flex; flex-direction: column; align-items: center; }
+.il-host { font-size: 0.875rem; color: var(--ink-2); min-height: 1px; }
+.il-host .vb { justify-content: center; }
+.il-name { margin-top: 14px; font-size: clamp(2rem, 8vw, 2.75rem); line-height: 1.05; font-weight: 650; letter-spacing: -0.035em; text-wrap: balance; }
+.il-date { margin-top: 10px; font-size: 1rem; color: var(--ink-3); }
+.il-cta { width: 100%; margin-top: 36px; display: grid; gap: 8px; }
+.il-sub { margin-top: 6px; font-size: 0.9375rem; color: var(--ink-2); }
+.il-signin { margin-top: 14px; font-size: 0.9375rem; color: var(--ink-3); }
+.il-more { padding-top: 28px; display: inline-flex; align-items: center; gap: 6px; font-size: 0.8125rem; font-weight: 600; color: var(--ink-3); }
+.il-more:hover { color: var(--ink); }
+.il-how { width: 100%; max-width: 520px; margin: 0 auto; padding: 56px 24px 72px; border-top: 1px solid var(--hairline); }
+.il-h2 { font-size: 1.375rem; font-weight: 650; letter-spacing: -0.02em; }
+.il-steps { margin-top: 20px; display: grid; gap: 18px; }
+.il-steps li { display: flex; gap: 14px; align-items: flex-start; }
+.il-num { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 99px; background: var(--fill); font-size: 0.875rem; font-weight: 700; }
+.il-points { margin-top: 16px; display: grid; gap: 10px; font-size: 0.9375rem; color: var(--ink-2); }
+.il-points li { padding-left: 20px; position: relative; }
+.il-points li::before { content: ""; position: absolute; left: 4px; top: 0.6em; width: 6px; height: 6px; border-radius: 99px; background: var(--ink); }
