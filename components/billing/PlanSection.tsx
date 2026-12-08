@@ -64,7 +64,7 @@ export function PlanSection({
   const choices: SubPlan[] = ["pro", "premium"];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 scroll-mt-24" id="plan">
       {justPaid && (
         <p className="t-item-sub" aria-live="polite">
           Payment received. It can take a few seconds to show here; refresh if it doesn&apos;t.

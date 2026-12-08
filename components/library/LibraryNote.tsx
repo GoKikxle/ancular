@@ -1,10 +1,29 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect } from "react";
 import { markSeen } from "@/components/layout/NewDot";
+import { useLibrary } from "./store";
 
-/** Opening the Library stops the "new" dot on the nav. */
+/** Stops the "new" dot on the nav, and on free accounts explains the library is a plan feature. */
 export function LibraryNote() {
+  const { canAdd, state } = useLibrary();
   useEffect(() => markSeen("library"), []);
-  return null;
+  if (canAdd) return null;
+  const hasStuff = state.folders.length > 0;
+  return (
+    <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-[10px] bg-fill px-5 py-4">
+      <div>
+        <p className="t-ui font-semibold">The photo library comes with Pro, Premium and Enterprise</p>
+        <p className="t-meta mt-1">
+          {hasStuff
+            ? "You can still see what's here. Choose a plan to upload and add more."
+            : "Keep every shoot in collections and albums, and add the photos you choose to any event. Pro includes 500 GB."}
+        </p>
+      </div>
+      <Link href="/settings#plan" className="btn btn-primary btn-sm">
+        See plans
+      </Link>
+    </div>
+  );
 }

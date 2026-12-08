@@ -14,7 +14,7 @@ import { ConfirmDialog, EditableTitle, NameDialog, ToastBar, type Toast } from "
 
 /** A collection (its albums, then all their photos) or an album (its photos). */
 export function FolderView({ id }: { id: string }) {
-  const { state, actions, ready } = useLibrary();
+  const { state, actions, ready, canAdd } = useLibrary();
   const router = useRouter();
   const [dialog, setDialog] = useState<"album" | "cover" | "delete" | null>(null);
   const [toast, setToast] = useState<Toast>(null);
@@ -46,7 +46,7 @@ export function FolderView({ id }: { id: string }) {
     <div
       className={dragging ? "lib-dropping" : undefined}
       onDragOver={(e) => {
-        if (collection || !e.dataTransfer.types.includes("Files")) return;
+        if (collection || !canAdd || !e.dataTransfer.types.includes("Files")) return;
         e.preventDefault();
         setDragging(true);
       }}
@@ -54,7 +54,7 @@ export function FolderView({ id }: { id: string }) {
         if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragging(false);
       }}
       onDrop={(e) => {
-        if (collection) return;
+        if (collection || !canAdd) return;
         e.preventDefault();
         setDragging(false);
         actions.uploadPhotos(id, Array.from(e.dataTransfer.files));
@@ -96,7 +96,7 @@ export function FolderView({ id }: { id: string }) {
             <path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
           </IconButton>
           {collection ? (
-            <IconButton label="New album" onClick={() => setDialog("album")}>
+            canAdd && <IconButton label="New album" onClick={() => setDialog("album")}>
               <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
               <path d="M12 10v6M9 13h6" />
             </IconButton>
@@ -107,7 +107,7 @@ export function FolderView({ id }: { id: string }) {
               <path d="m21 16-5-5-9 9" />
             </IconButton>
           )}
-          {collection ? (
+          {!canAdd ? null : collection ? (
             <UploadTo collectionId={id} />
           ) : (
             <>
@@ -138,12 +138,14 @@ export function FolderView({ id }: { id: string }) {
             {albums.map((a) => (
               <FolderCard key={a.id} folder={a} />
             ))}
+{canAdd && (
             <button type="button" className="lib-new" onClick={() => setDialog("album")}>
               <span aria-hidden="true" className="text-[28px] leading-none">
                 +
               </span>
               New album
             </button>
+)}
           </div>
           {photos.length > 0 && <h2 className="t-title mt-10">All photos in {folder.name}</h2>}
         </section>
