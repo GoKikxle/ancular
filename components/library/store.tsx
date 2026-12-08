@@ -45,7 +45,8 @@ type Actions = {
   removeFromEvent: (ids: string[], eventId: string) => Promise<void>;
 };
 
-type Ctx = { state: LibraryState; actions: Actions; ready: boolean; uploads: UploadItem[] };
+/** canAdd: false on free accounts, which can't add to the library (Pro and up only). */
+type Ctx = { state: LibraryState; actions: Actions; ready: boolean; uploads: UploadItem[]; canAdd: boolean };
 const LibraryCtx = createContext<Ctx | null>(null);
 
 async function put(target: { url: string; headers: Record<string, string> }, body: Blob) {
@@ -431,7 +432,7 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
   }, [apply, db, pump, reload]);
 
   return (
-    <LibraryCtx.Provider value={{ state, actions, ready, uploads }}>
+    <LibraryCtx.Provider value={{ state, actions, ready, uploads, canAdd: !ready || state.usage.quota > 0 }}>
       {children}
       <ToastBar toast={toast} onDone={() => setToast(null)} />
     </LibraryCtx.Provider>

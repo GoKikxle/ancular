@@ -13,7 +13,7 @@ import { UploadTo } from "./UploadTo";
 
 /** Library home: collections first, then recently updated albums. */
 export function LibraryHome() {
-  const { state, actions, ready } = useLibrary();
+  const { state, actions, ready, canAdd } = useLibrary();
   const router = useRouter();
   const [creating, setCreating] = useState(false);
   const [q, setQ] = useState("");
@@ -41,10 +41,14 @@ export function LibraryHome() {
           </p>
         </div>
         <div className="flex gap-2">
-          <button type="button" className="btn btn-quiet" onClick={() => setCreating(true)}>
-            New collection
-          </button>
-          <UploadTo />
+          {canAdd && (
+            <>
+              <button type="button" className="btn btn-quiet" onClick={() => setCreating(true)}>
+                New collection
+              </button>
+              <UploadTo />
+            </>
+          )}
         </div>
       </div>
 
@@ -103,12 +107,14 @@ export function LibraryHome() {
             {collections.map((c) => (
               <FolderCard key={c.id} folder={c} />
             ))}
-            <button type="button" className="lib-new" onClick={() => setCreating(true)}>
+  {canAdd && (
+          <button type="button" className="lib-new" onClick={() => setCreating(true)}>
               <span aria-hidden="true" className="text-[28px] leading-none">
                 +
               </span>
               New collection
             </button>
+)}
           </div>
         </section>
 

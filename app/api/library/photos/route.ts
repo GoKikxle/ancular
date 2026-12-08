@@ -30,6 +30,12 @@ export async function POST(request: Request) {
   if (!album || !album.parent_id) return NextResponse.json({ error: "Choose an album to upload into." }, { status: 400 });
 
   const [{ data: used }, { data: quota }] = await Promise.all([supabase.rpc("library_usage"), supabase.rpc("library_quota")]);
+  if (!Number(quota)) {
+    return NextResponse.json(
+      { error: "The photo library comes with Pro, Premium and Enterprise. Choose a plan in Settings to upload.", code: "library_plan" },
+      { status: 403 }
+    );
+  }
   if (Number(used) + bytes > Number(quota)) {
     return NextResponse.json(
       { error: `Your library is full (${formatBytes(Number(quota))}). Empty Trash or upgrade your plan to add more.`, code: "library_full" },
