@@ -2861,8 +2861,14 @@ body {
   border: 1.5px solid #fff; background: rgba(0, 0, 0, 0.18); color: transparent; opacity: 0; transition: opacity 0.12s;
 }
 .lib-check svg { width: 13px; height: 13px; }
-.lib-tile:hover .lib-check, .lib-tile:focus-visible .lib-check, .lib-tile[aria-pressed="true"] .lib-check { opacity: 1; }
+.lib-cell { position: relative; }
+.lib-tile:hover .lib-check, .lib-tile[aria-pressed="true"] .lib-check { opacity: 1; }
 .lib-tile[aria-pressed="true"] .lib-check { background: #7b55ea; border-color: #7b55ea; color: #fff; }
+.lib-cell:hover .lib-check, .lib-check:focus-visible, .lib-check[aria-pressed="true"], .lib-grid:has(.lib-check[aria-pressed="true"]) .lib-check { opacity: 1; }
+.lib-check[aria-pressed="true"] { background: #7b55ea; border-color: #7b55ea; color: #fff; }
+.lib-check:hover { background: rgba(0, 0, 0, 0.35); }
+.lib-check[aria-pressed="true"]:hover { background: #6a45d8; }
+@media (hover: none) { .lib-check { opacity: 1; } }
 .lib-badge {
   position: absolute; left: 8px; bottom: 8px; padding: 2px 7px; border-radius: 99px;
   background: rgba(255, 255, 255, 0.92); font-size: 11px; font-weight: 600; color: var(--success);
@@ -2961,3 +2967,15 @@ body {
   box-shadow: 0 0 0 1px rgba(0,0,0,0.06), 0 10px 30px rgba(0,0,0,0.12);
 }
 .lib-dropping { outline: 2px dashed var(--ink); outline-offset: 8px; border-radius: 12px; }
+
+/* Library photo viewer */
+.lib-viewer { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: rgba(10, 10, 12, 0.96); color: #fff; }
+.lib-viewer-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; font-size: 0.9375rem; }
+.lib-viewer-meta { font-size: 0.8125rem; color: rgba(255, 255, 255, 0.6); }
+.lib-viewer-btn { display: inline-flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.1); font-size: 0.875rem; font-weight: 600; }
+.lib-viewer-btn:hover { background: rgba(255, 255, 255, 0.2); }
+.lib-viewer-stage { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; padding: 0 64px 24px; }
+.lib-viewer-stage img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 4px; }
+.lib-viewer-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); font-size: 28px; line-height: 1; }
+.lib-viewer-nav:hover { background: rgba(255, 255, 255, 0.24); }
+@media (max-width: 640px) { .lib-viewer-stage { padding: 0 8px 16px; } }

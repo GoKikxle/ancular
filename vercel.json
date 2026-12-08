@@ -1,5 +1,16 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["dub1"],
-  "crons": [{ "path": "/api/cron/purge-faces", "schedule": "40 3 * * *" }]
+  "regions": [
+    "dub1"
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/purge-faces",
+      "schedule": "40 3 * * *"
+    },
+    {
+      "path": "/api/cron/purge-library-trash",
+      "schedule": "10 4 * * *"
+    }
+  ]
 }
