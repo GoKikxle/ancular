@@ -10,6 +10,8 @@ import { createClient } from "@/lib/supabase/client";
 
 type Mode = "login" | "signup";
 
+const MARKETING_WORDING = "Email me Ancular news, tips and offers. You can unsubscribe at any time.";
+
 type Props = {
   mode: Mode;
   /** Where to go after signing in, e.g. an invite page */
@@ -42,6 +44,7 @@ export function AuthForm({ mode, next, initialError, initialNotice }: Props) {
   }, []);
   const [password, setPassword] = useState("");
   const [isAdult, setIsAdult] = useState(false);
+  const [marketing, setMarketing] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(initialError ?? null);
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -86,7 +89,15 @@ export function AuthForm({ mode, next, initialError, initialNotice }: Props) {
         const { data, error: err } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: callbackUrl(), data: { full_name: name.trim() } },
+          options: {
+            emailRedirectTo: callbackUrl(),
+            data: {
+              full_name: name.trim(),
+              // Opt-in only, never pre-ticked. Kept with when and what they agreed to.
+              marketing_opt_in: marketing,
+              ...(marketing ? { marketing_opt_in_at: new Date().toISOString(), marketing_opt_in_wording: MARKETING_WORDING } : {}),
+            },
+          },
         });
         if (err) throw err;
         // Email already registered: Supabase returns a user with no identities and sends no email.
@@ -236,6 +247,18 @@ export function AuthForm({ mode, next, initialError, initialNotice }: Props) {
             onChange={(e) => setIsAdult(e.target.checked)}
           />
           <span>I&apos;m 18 or older</span>
+        </label>
+      )}
+
+      {!isLogin && (
+        <label className="flex cursor-pointer items-start gap-3 text-[0.875rem]">
+          <input
+            type="checkbox"
+            className="mt-[1px] h-[18px] w-[18px] shrink-0"
+            checked={marketing}
+            onChange={(e) => setMarketing(e.target.checked)}
+          />
+          <span className="text-ink-2">{MARKETING_WORDING}</span>
         </label>
       )}
 
