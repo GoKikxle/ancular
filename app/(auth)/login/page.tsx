@@ -11,9 +11,9 @@ export const metadata: Metadata = { title: "Sign in" };
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; reset?: string }>;
 }) {
-  const { next, error } = await searchParams;
+  const { next, error, reset } = await searchParams;
   const invited = !!safeInvitePath(next);
   return (
     <>
@@ -26,6 +26,7 @@ export default async function LoginPage({
       <AuthForm
         mode="login"
         next={next ?? "/dashboard"}
+        initialNotice={reset ? "Password updated. Sign in with your new password." : undefined}
         initialError={
           error
             ? "That sign-in link didn't work or has expired. Request a new one."

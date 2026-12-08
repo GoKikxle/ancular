@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ConfirmEmailPanel } from "@/components/auth/ConfirmEmailPanel";
+import { PasswordInput } from "@/components/auth/PasswordInput";
 import { isEmailVerified, isUnconfirmedEmailError, safeNextPath } from "@/lib/auth";
 import { plainError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/client";
@@ -14,14 +15,31 @@ type Props = {
   /** Where to go after signing in, e.g. an invite page */
   next: string;
   initialError?: string;
+  /** Shown above the form, e.g. after a password reset */
+  initialNotice?: string;
 };
 
-export function AuthForm({ mode, next, initialError }: Props) {
+export function AuthForm({ mode, next, initialError, initialNotice }: Props) {
   const isLogin = mode === "login";
   const destination = safeNextPath(next);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+
+  // After a password reset, fill in the email they reset (kept for this tab only).
+  useEffect(() => {
+    queueMicrotask(() => {
+      try {
+        const saved = sessionStorage.getItem("ancular-login-email");
+        if (saved) {
+          sessionStorage.removeItem("ancular-login-email");
+          setEmail((e) => e || saved);
+        }
+      } catch {
+        /* storage blocked */
+      }
+    });
+  }, []);
   const [password, setPassword] = useState("");
   const [isAdult, setIsAdult] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -148,6 +166,11 @@ export function AuthForm({ mode, next, initialError }: Props) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+      {initialNotice && !error && (
+        <p role="status" className="t-ui rounded-[4px] bg-[rgba(21,122,67,0.08)] px-3 py-2.5 !text-success">
+          {initialNotice}
+        </p>
+      )}
       {!isLogin && (
         <div>
           <label htmlFor="name" className="label">
@@ -193,10 +216,8 @@ export function AuthForm({ mode, next, initialError }: Props) {
             </Link>
           )}
         </div>
-        <input
+        <PasswordInput
           id="password"
-          type="password"
-          className="field"
           autoComplete={isLogin ? "current-password" : "new-password"}
           required
           minLength={8}
