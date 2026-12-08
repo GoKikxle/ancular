@@ -4,6 +4,7 @@ import { useState } from "react";
 import { safeNextPath } from "@/lib/auth";
 import { plainError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/client";
+import { PasswordInput } from "@/components/auth/PasswordInput";
 
 export function ResetPasswordForm({ next, email }: { next: string; email: string | null }) {
   const destination = safeNextPath(next);
@@ -18,12 +19,20 @@ export function ResetPasswordForm({ next, email }: { next: string; email: string
     if (password.length < 8) return setError("Use at least 8 characters.");
     if (password !== confirm) return setError("The two passwords don't match.");
     setLoading(true);
-    const { error: err } = await createClient().auth.updateUser({ password });
+    const supabase = createClient();
+    const { error: err } = await supabase.auth.updateUser({ password });
     if (err) {
       setLoading(false);
       return setError(plainError(err.message, "Could not save your new password. Try again."));
     }
-    window.location.href = destination;
+    // Sign out and send them to sign in with the new password, so they know it works.
+    await supabase.auth.signOut();
+    try {
+      if (email) sessionStorage.setItem("ancular-login-email", email);
+    } catch {
+      /* storage blocked: they type it */
+    }
+    window.location.href = `/login?${new URLSearchParams({ reset: "1", next: destination })}`;
   }
 
   return (
@@ -37,10 +46,8 @@ export function ResetPasswordForm({ next, email }: { next: string; email: string
         <label htmlFor="password" className="label">
           New password
         </label>
-        <input
+        <PasswordInput
           id="password"
-          type="password"
-          className="field"
           autoComplete="new-password"
           required
           minLength={8}
@@ -53,10 +60,8 @@ export function ResetPasswordForm({ next, email }: { next: string; email: string
         <label htmlFor="confirm" className="label">
           Type it again
         </label>
-        <input
+        <PasswordInput
           id="confirm"
-          type="password"
-          className="field"
           autoComplete="new-password"
           required
           value={confirm}
