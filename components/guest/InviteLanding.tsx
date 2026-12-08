@@ -60,7 +60,7 @@ export function InviteLanding({
                 Continue as a guest
               </Link>
             )}
-            <Link href={signup} className={`btn btn-lg w-full ${previewGuestHref ? "btn-quiet" : "btn-primary"}`}>
+            <Link href={signup} className={`btn btn-lg w-full ${previewGuestHref ? "btn-quiet" : "btn-primary btn-glow"}`}>
               Find my photos
             </Link>
             <p className="il-sub">
@@ -120,7 +120,7 @@ export function InviteLanding({
           </Link>
         </p>
 
-        <Link href={signup} className="btn btn-primary btn-lg mt-10 w-full sm:w-auto">
+        <Link href={signup} className="btn btn-primary btn-glow btn-lg mt-10 w-full sm:w-auto">
           Find my photos
         </Link>
       </section>
