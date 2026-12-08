@@ -32,6 +32,13 @@ const sections = [
     ],
   },
   {
+    title: "Marketing emails",
+    body: [
+      "We only send news, tips and offers if you tick the box for them when you create your account. It's never ticked for you, and we record when you agreed and the wording you agreed to.",
+      "Every marketing email has an unsubscribe link, or you can email hello@ancular.com. Emails about your account and your events, like sign-in links and photo notifications, aren't marketing and still come.",
+    ],
+  },
+  {
     title: "Who can see what",
     body: [
       "Events are invite only. Nobody can open an event without the host's link, and hosts can choose to approve each guest.",
