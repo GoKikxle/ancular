@@ -9,6 +9,7 @@ import { isEmailVerified } from "@/lib/auth";
 import { getUser } from "@/lib/supabase/server";
 import { KIND_LABELS, brandUrl, formatEventDate, type EventKind, isBigEvent } from "@/lib/events";
 import { ComingSoon } from "@/components/guest/ComingSoon";
+import { InviteLanding } from "@/components/guest/InviteLanding";
 import { VerifiedBadge, type Verification } from "@/components/guest/VerifiedBadge";
 import {
   PREVIEW_OWNER_ID,
@@ -226,39 +227,16 @@ export default async function InvitePage({
     if (guestClosed) return closedPage;
     if (comingSoon) return comingSoonPage("signed-out");
     return (
-      <Shell header={header}>
-        <h1 className="display">Find every photo you&apos;re in</h1>
-        <p className="t-lead t-muted mt-5">
-          Create a free account or sign in, then take one selfie. You&apos;ll
-          only see photos of you, and your selfie is never kept.
-        </p>
-        <div className="mt-8 flex flex-col gap-2">
-          {fromPreviewStore ? (
-            <Link
-              href={continueWithoutAccountHref(next)}
-              className="btn btn-primary btn-lg"
-            >
-              Continue as a guest
-            </Link>
-          ) : null}
-          <Link
-            href={`/signup?next=${encodeURIComponent(next)}`}
-            className={
-              fromPreviewStore
-                ? "btn btn-quiet btn-lg"
-                : "btn btn-primary btn-lg"
-            }
-          >
-            Create an account
-          </Link>
-          <Link
-            href={`/login?next=${encodeURIComponent(next)}`}
-            className="btn btn-quiet btn-lg"
-          >
-            I have an account
-          </Link>
-        </div>
-      </Shell>
+      <InviteLanding
+        eventName={invite.name}
+        dateLine={formatEventDate(invite.event_date)}
+        hostName={invite.host_name}
+        logoUrl={brandUrl(invite.brand_logo_path)}
+        coverUrl={brandUrl(invite.brand_cover_path)}
+        verification={verificationOf(invite)}
+        next={next}
+        previewGuestHref={fromPreviewStore ? continueWithoutAccountHref(next) : undefined}
+      />
     );
   }
 
