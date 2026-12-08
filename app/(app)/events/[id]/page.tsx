@@ -171,7 +171,7 @@ export default async function EventPage({
         ))}
         {tab === "photos" && (
           <div className="ml-auto flex shrink-0 items-center gap-1.5 pl-3">
-            <AddFromLibrary eventId={id} eventName={event.name} />
+            {event.face_model === "v3" && <AddFromLibrary eventId={id} eventName={event.name} />}
             <label htmlFor="event-photo-input" className="btn btn-primary btn-sm cursor-pointer">
               Upload photos
             </label>

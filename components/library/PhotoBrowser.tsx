@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
-import { formatBytes, type LibraryPhoto } from "@/lib/library-demo";
+import { formatBytes, type LibraryPhoto } from "@/lib/library";
 import { AddToEventDialog, MoveDialog } from "./EventDialogs";
 import { useLibrary } from "./store";
 import { ConfirmDialog, InEventMark, ToastBar, type Toast } from "./ui";
@@ -86,7 +86,7 @@ export function PhotoBrowser({ photos, albumId }: { photos: LibraryPhoto[]; albu
       {shown.length === 0 ? (
         <div className="lib-empty">
           <p className="t-item">{photos.length === 0 ? "No photos yet" : "No photos match"}</p>
-          <p className="t-item-sub mt-1">{photos.length === 0 ? "Upload photos to this album to get started." : "Try another filter."}</p>
+          <p className="t-item-sub mt-1">{photos.length === 0 ? "Upload photos to this album, or drag them here." : "Try another filter."}</p>
         </div>
       ) : (
         <ul className="lib-grid" aria-label="Photos">
@@ -145,12 +145,14 @@ export function PhotoBrowser({ photos, albumId }: { photos: LibraryPhoto[]; albu
         <AddToEventDialog
           photos={chosen}
           onClose={() => setDialog(null)}
-          onDone={(event, added, already) => {
+          onDone={(event, r) => {
             const ids = chosen.filter((p) => !p.events.includes(event.id)).map((p) => p.id);
             done();
             setToast({
-              text: `${added} added to ${event.name}${already ? ` (${already} were already there)` : ""}. Finding faces now.`,
-              action: ids.length ? { label: "Undo", run: () => actions.removeFromEvent(ids, event.id) } : undefined,
+              text: r.failed
+                ? `${r.added} added to ${event.name}. ${r.failed} couldn't be added: ${r.error}`
+                : `${r.added} added to ${event.name}${r.already ? ` (${r.already} were already there)` : ""}.`,
+              action: r.added ? { label: "Undo", run: () => void actions.removeFromEvent(ids, event.id) } : undefined,
             });
           }}
         />
@@ -167,7 +169,7 @@ export function PhotoBrowser({ photos, albumId }: { photos: LibraryPhoto[]; albu
             done();
             setToast({
               text: `Moved ${ids.length} to ${state.folders.find((f) => f.id === to)?.name}.`,
-              action: { label: "Undo", run: () => [...from].forEach(([id, f]) => actions.movePhotos([id], f)) },
+              action: { label: "Undo", run: () => [...from].forEach(([id, f]) => f && actions.movePhotos([id], f)) },
             });
           }}
         />

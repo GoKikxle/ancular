@@ -1,5 +1,6 @@
 import "server-only";
 import {
+  CopyObjectCommand,
   DeleteObjectsCommand,
   GetObjectCommand,
   ListObjectsV2Command,
@@ -21,6 +22,22 @@ export const VARIANTS: Variant[] = ["original", "preview", "thumb"];
 
 export function photoKey(eventId: string, photoId: string, variant: Variant) {
   return `events/${eventId}/${photoId}/${variant}.jpg`;
+}
+
+/** Library files: the three event sizes plus "detect", the copy used to find faces. */
+export type LibraryVariant = Variant | "detect";
+export const LIBRARY_VARIANTS: LibraryVariant[] = ["original", "preview", "thumb", "detect"];
+
+export function libraryKey(ownerId: string, photoId: string, variant: LibraryVariant) {
+  return `library/${ownerId}/${photoId}/${variant}.jpg`;
+}
+
+export function libraryPrefix(ownerId: string, photoId: string) {
+  return `library/${ownerId}/${photoId}/`;
+}
+
+export function libraryCoverKey(ownerId: string, folderId: string) {
+  return `library/${ownerId}/covers/${folderId}.jpg`;
 }
 
 export function eventPrefix(eventId: string) {
@@ -146,4 +163,34 @@ export async function deletePrefix(prefix: string) {
   for (let i = 0; i < paths.length; i += 500) {
     await bucket.remove(paths.slice(i, i + 500));
   }
+}
+
+/** Copy a stored file to a new key, without it passing through us. */
+export async function copyObject(from: string, to: string) {
+  const r = r2();
+  if (r) {
+    await r.client.send(
+      new CopyObjectCommand({ Bucket: r.bucket, CopySource: `${r.bucket}/${encodeURI(from)}`, Key: to })
+    );
+    return;
+  }
+  const admin = createAdminClient();
+  const bucket = admin.storage.from(SUPABASE_BUCKET);
+  await bucket.remove([to]).catch(() => undefined);
+  const { error } = await bucket.copy(from, to);
+  if (error) throw new Error("Could not copy the photo.");
+}
+
+/** Read a stored file into memory (used for the face-finding copy, under 5 MB). */
+export async function readObject(key: string): Promise<Uint8Array> {
+  const r = r2();
+  if (r) {
+    const res = await r.client.send(new GetObjectCommand({ Bucket: r.bucket, Key: key }));
+    if (!res.Body) throw new Error("Photo not found.");
+    return new Uint8Array(await res.Body.transformToByteArray());
+  }
+  const admin = createAdminClient();
+  const { data, error } = await admin.storage.from(SUPABASE_BUCKET).download(key);
+  if (error || !data) throw new Error("Photo not found.");
+  return new Uint8Array(await data.arrayBuffer());
 }

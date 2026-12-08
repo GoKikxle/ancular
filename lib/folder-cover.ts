@@ -35,7 +35,7 @@ export function folderCover(id: string): CoverLook {
 }
 
 /** What an album card shows: a picked preset, a photo, or the generated look. */
-export function coverStyle(f: { id: string; cover?: import("./library-demo").FolderCover }): {
+export function coverStyle(f: { id: string; cover?: import("./library").FolderCover }): {
   look: CoverLook;
   image: string | null;
 } {

@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { coverStyle, folderCover } from "@/lib/folder-cover";
-import { childrenOf, formatBytes, formatShootDate, photosIn, photosUnder, trail } from "@/lib/library-demo";
+import { childrenOf, formatBytes, formatShootDate, photosIn, photosUnder, trail } from "@/lib/library";
 import { CoverDialog } from "./CoverDialog";
 import { FolderCard } from "./FolderCard";
 import { PhotoBrowser } from "./PhotoBrowser";
 import { useLibrary } from "./store";
+import { UploadTo } from "./UploadTo";
 import { ConfirmDialog, EditableTitle, NameDialog, ToastBar, type Toast } from "./ui";
 
 /** A collection (its albums, then all their photos) or an album (its photos). */
@@ -17,6 +18,8 @@ export function FolderView({ id }: { id: string }) {
   const router = useRouter();
   const [dialog, setDialog] = useState<"album" | "cover" | "delete" | null>(null);
   const [toast, setToast] = useState<Toast>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
   const folder = state.folders.find((f) => f.id === id);
 
   if (!folder) {
@@ -40,7 +43,23 @@ export function FolderView({ id }: { id: string }) {
   const kind = collection ? "collection" : "album";
 
   return (
-    <div>
+    <div
+      className={dragging ? "lib-dropping" : undefined}
+      onDragOver={(e) => {
+        if (collection || !e.dataTransfer.types.includes("Files")) return;
+        e.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragging(false);
+      }}
+      onDrop={(e) => {
+        if (collection) return;
+        e.preventDefault();
+        setDragging(false);
+        actions.uploadPhotos(id, Array.from(e.dataTransfer.files));
+      }}
+    >
       <nav className="t-meta flex flex-wrap items-center gap-1.5" aria-label="Breadcrumb">
         <Link href="/library" className="hover:text-ink">
           Library
@@ -88,13 +107,28 @@ export function FolderView({ id }: { id: string }) {
               <path d="m21 16-5-5-9 9" />
             </IconButton>
           )}
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => setToast({ text: collection ? "Uploading comes next. Open an album to upload into it." : "Uploading comes in the next build step." })}
-          >
-            Upload photos
-          </button>
+          {collection ? (
+            <UploadTo collectionId={id} />
+          ) : (
+            <>
+              <input
+                ref={fileInput}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                className="sr-only"
+                tabIndex={-1}
+                aria-hidden="true"
+                onChange={(e) => {
+                  if (e.target.files?.length) actions.uploadPhotos(id, Array.from(e.target.files));
+                  e.target.value = "";
+                }}
+              />
+              <button type="button" className="btn btn-primary" onClick={() => fileInput.current?.click()}>
+                Upload photos
+              </button>
+            </>
+          )}
         </div>
       </div>
 

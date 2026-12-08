@@ -2,12 +2,12 @@
 
 import { useRef, useState } from "react";
 import { COVERS, coverStyle, folderCover, folderMonogram } from "@/lib/folder-cover";
-import { photosIn, type FolderCover, type LibraryFolder } from "@/lib/library-demo";
+import { photosIn, previewSrc, type FolderCover, type LibraryFolder } from "@/lib/library";
 import { useLibrary } from "./store";
 import { Modal } from "./ui";
 
 /** Downscale an uploaded image to a small JPEG for the cover. */
-function shrink(file: File): Promise<string> {
+function shrink(file: File): Promise<Blob> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
@@ -17,7 +17,7 @@ function shrink(file: File): Promise<string> {
       c.height = Math.round(img.height * scale);
       c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(img.src);
-      resolve(c.toDataURL("image/jpeg", 0.82));
+      c.toBlob((b) => (b ? resolve(b) : reject(new Error("Couldn't read that image."))), "image/jpeg", 0.82);
     };
     img.onerror = reject;
     img.src = URL.createObjectURL(file);
@@ -30,6 +30,9 @@ export function CoverDialog({ album, onClose }: { album: LibraryFolder; onClose:
   const [choice, setChoice] = useState<FolderCover>(album.cover ?? { kind: "auto" });
   const [tab, setTab] = useState<"colour" | "photo">(choice.kind === "photo" ? "photo" : "colour");
   const file = useRef<HTMLInputElement>(null);
+  const [upload, setUpload] = useState<{ blob: Blob; url: string } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const photos = photosIn(state, album.id).slice(0, 24);
   const preview = coverStyle({ id: album.id, cover: choice });
 
@@ -97,7 +100,15 @@ export function CoverDialog({ album, onClose }: { album: LibraryFolder; onClose:
                 className="hidden"
                 onChange={async (e) => {
                   const f = e.target.files?.[0];
-                  if (f) setChoice({ kind: "photo", src: await shrink(f) });
+                  if (!f) return;
+                  try {
+                    const blob = await shrink(f);
+                    const url = URL.createObjectURL(blob);
+                    setUpload({ blob, url });
+                    setChoice({ kind: "photo", src: url });
+                  } catch {
+                    setError("Couldn't read that image. Try a JPEG or PNG.");
+                  }
                 }}
               />
               <p className="t-meta mt-4">Or choose one from this album</p>
@@ -110,8 +121,8 @@ export function CoverDialog({ album, onClose }: { album: LibraryFolder; onClose:
                       <button
                         type="button"
                         className="lib-tile"
-                        aria-pressed={choice.kind === "photo" && choice.src === p.src}
-                        onClick={() => setChoice({ kind: "photo", src: p.src })}
+                        aria-pressed={choice.kind === "photo" && choice.src === previewSrc(p.id)}
+                        onClick={() => setChoice({ kind: "photo", src: previewSrc(p.id) })}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={p.src} alt={p.name} loading="lazy" />
@@ -124,6 +135,7 @@ export function CoverDialog({ album, onClose }: { album: LibraryFolder; onClose:
           )}
         </div>
       </div>
+      {error && <p className="t-ui mt-4 !text-danger">{error}</p>}
       <div className="mt-6 flex justify-end gap-2">
         <button type="button" className="btn btn-quiet" onClick={onClose}>
           Cancel
@@ -131,12 +143,20 @@ export function CoverDialog({ album, onClose }: { album: LibraryFolder; onClose:
         <button
           type="button"
           className="btn btn-primary"
-          onClick={() => {
-            actions.setCover(album.id, choice);
-            onClose();
+          disabled={saving}
+          onClick={async () => {
+            try {
+              setSaving(true);
+              const cover = upload && choice.kind === "photo" && choice.src === upload.url ? await actions.uploadCover(album.id, upload.blob) : choice;
+              actions.setCover(album.id, cover);
+              onClose();
+            } catch {
+              setError("Couldn't upload that image. Try again.");
+              setSaving(false);
+            }
           }}
         >
-          Save cover
+          {saving ? "Saving…" : "Save cover"}
         </button>
       </div>
     </Modal>
