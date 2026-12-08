@@ -2953,3 +2953,11 @@ body {
 .new-dot::before { content: ""; animation: new-dot-pulse 1.6s ease-out infinite; }
 @keyframes new-dot-pulse { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(3); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .new-dot::before { animation: none; } }
+
+/* Library uploads: progress card, and an album you're dragging photos onto. */
+.lib-uploads {
+  position: fixed; left: 20px; bottom: 20px; z-index: 40; width: min(340px, calc(100vw - 40px));
+  padding: 14px 16px; border-radius: 12px; background: #fff;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.06), 0 10px 30px rgba(0,0,0,0.12);
+}
+.lib-dropping { outline: 2px dashed var(--ink); outline-offset: 8px; border-radius: 12px; }

@@ -3,15 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { coverStyle, folderCover } from "@/lib/folder-cover";
-import { DEMO_USED_BYTES, LIBRARY_QUOTA_BYTES, childrenOf, formatBytes, isSampleMode } from "@/lib/library-demo";
+import { childrenOf, formatBytes } from "@/lib/library";
 import { useLibrary } from "./store";
 
 /** Library sidebar: home, trash, collections with their albums, and storage used. */
 export function LibraryRail() {
-  const { state, ready } = useLibrary();
+  const { state } = useLibrary();
   const path = usePathname();
-  const used = ready && isSampleMode() ? DEMO_USED_BYTES : state.photos.reduce((a, p) => a + p.bytes, 0);
-  const share = Math.min(1, used / LIBRARY_QUOTA_BYTES);
+  const { used, quota } = state.usage;
+  const share = quota ? Math.min(1, used / quota) : 0;
   const trashed = state.photos.filter((p) => p.deletedAt).length;
   const current = state.folders.find((f) => path === `/library/f/${f.id}`);
   const openCollection = current ? (current.parentId ?? current.id) : null;
@@ -63,7 +63,7 @@ export function LibraryRail() {
           <div className="h-full rounded-full bg-ink" style={{ width: `${used ? Math.max(2, share * 100) : 0}%` }} />
         </div>
         <p className="t-meta mt-2">
-          {used ? formatBytes(used) : "Nothing stored yet"}
+          {used ? formatBytes(used) : "Nothing stored yet"}{quota ? ` of ${formatBytes(quota)}` : ""}
         </p>
         <p className="t-meta mt-1">Photos you add to events don&apos;t use extra space.</p>
       </div>

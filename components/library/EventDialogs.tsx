@@ -1,13 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { coverStyle, folderCover } from "@/lib/folder-cover";
-import { childrenOf, type LibraryEvent, type LibraryPhoto } from "@/lib/library-demo";
-import { useLibrary } from "./store";
+import { childrenOf, formatShootDate, type LibraryEvent, type LibraryPhoto } from "@/lib/library";
+import { useLibrary, type AddProgress, type AddResult } from "./store";
 import { Modal } from "./ui";
 
 /**
- * Step 2 of "Add to event": choose the event (or make one), see what will happen, confirm.
+ * Step 2 of "Add to event": choose the event, see what will happen, confirm.
  * Photos already in that event are skipped, not doubled.
  */
 export function AddToEventDialog({
@@ -17,91 +18,101 @@ export function AddToEventDialog({
 }: {
   photos: LibraryPhoto[];
   onClose: () => void;
-  onDone: (event: LibraryEvent, added: number, already: number) => void;
+  onDone: (event: LibraryEvent, result: AddResult) => void;
 }) {
   const { state, actions } = useLibrary();
   const [q, setQ] = useState("");
-  const [choice, setChoice] = useState<string>(state.events[0]?.id ?? "new");
-  const [newName, setNewName] = useState("");
-  const [newDate, setNewDate] = useState("");
+  const [choice, setChoice] = useState<string | null>(state.events[0]?.id ?? null);
+  const [progress, setProgress] = useState<AddProgress | null>(null);
   const events = state.events.filter((e) => e.name.toLowerCase().includes(q.toLowerCase()));
   const target = state.events.find((e) => e.id === choice);
   const already = target ? photos.filter((p) => p.events.includes(target.id)).length : 0;
   const adding = photos.length - already;
-  const ready = choice === "new" ? newName.trim().length > 1 : adding > 0;
+  const working = progress !== null;
 
   return (
-    <Modal title={`Add ${photos.length} ${photos.length === 1 ? "photo" : "photos"} to an event`} sub="Guests of the event can then find themselves in them with a selfie." onClose={onClose}>
-      {state.events.length > 4 && (
-        <input className="field mt-5" placeholder="Search events" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search events" />
-      )}
-      <fieldset className="mt-4 grid gap-2">
-        <legend className="sr-only">Event</legend>
-        {events.map((e) => {
-          const inIt = photos.filter((p) => p.events.includes(e.id)).length;
-          return (
-            <label key={e.id} className="choice-card flex cursor-pointer items-center gap-3 px-4 py-3">
-              <input type="radio" name="event" checked={choice === e.id} onChange={() => setChoice(e.id)} className="h-[18px] w-[18px]" />
-              <span className="min-w-0 flex-1">
-                <span className="t-item block truncate">{e.name}</span>
-                <span className="hint">
-                  {e.date}
-                  {inIt > 0 && ` · ${inIt === photos.length ? "all" : inIt} already in it`}
-                </span>
-              </span>
-            </label>
-          );
-        })}
-        <label className="choice-card flex cursor-pointer items-center gap-3 px-4 py-3">
-          <input type="radio" name="event" checked={choice === "new"} onChange={() => setChoice("new")} className="h-[18px] w-[18px]" />
-          <span className="t-item">Create a new event</span>
-        </label>
-        {choice === "new" && (
-          <div className="grid gap-2 sm:grid-cols-[1fr_170px]">
-            <input className="field" autoFocus placeholder="Event name" value={newName} onChange={(e) => setNewName(e.target.value)} aria-label="Event name" />
-            <input className="field" type="date" value={newDate} onChange={(e) => setNewDate(e.target.value)} aria-label="Event date" />
-          </div>
-        )}
-      </fieldset>
+    <Modal
+      title={`Add ${photos.length} ${photos.length === 1 ? "photo" : "photos"} to an event`}
+      sub="Guests of the event can then find themselves in them with a selfie."
+      onClose={working ? () => undefined : onClose}
+    >
+      {state.events.length === 0 ? (
+        <div className="mt-5 rounded-[8px] bg-fill p-4">
+          <p className="t-ui font-semibold">You don&apos;t have an event to add these to yet.</p>
+          <p className="t-meta mt-1">Create the event first, then come back and add photos from your library.</p>
+          <Link href="/events/new" className="btn btn-primary btn-sm mt-3">
+            Create an event
+          </Link>
+        </div>
+      ) : (
+        <>
+          {state.events.length > 4 && (
+            <input className="field mt-5" placeholder="Search events" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search events" />
+          )}
+          <fieldset className="mt-4 grid max-h-[320px] gap-2 overflow-y-auto" disabled={working}>
+            <legend className="sr-only">Event</legend>
+            {events.map((e) => {
+              const inIt = photos.filter((p) => p.events.includes(e.id)).length;
+              return (
+                <label key={e.id} className="choice-card flex cursor-pointer items-center gap-3 px-4 py-3">
+                  <input type="radio" name="event" checked={choice === e.id} onChange={() => setChoice(e.id)} className="h-[18px] w-[18px]" />
+                  <span className="min-w-0 flex-1">
+                    <span className="t-item block truncate">{e.name}</span>
+                    <span className="hint">
+                      {formatShootDate(e.date) ?? "No date"}
+                      {inIt > 0 && ` · ${inIt === photos.length ? "all" : inIt} already in it`}
+                    </span>
+                  </span>
+                </label>
+              );
+            })}
+          </fieldset>
+          <p className="t-meta mt-3">
+            Not listed? <Link href="/events/new" className="underline underline-offset-4">Create an event</Link> first.
+          </p>
 
-      <div className="mt-5 rounded-[8px] bg-fill p-4">
-        <p className="t-ui font-semibold">
-          {choice === "new"
-            ? `${photos.length} ${photos.length === 1 ? "photo" : "photos"} will start the new event.`
-            : adding === 0
-              ? "These photos are all in this event already."
-              : `${adding} will be added${already ? `. ${already} already there will be skipped` : ""}.`}
-        </p>
-        <ul className="t-meta mt-2 grid gap-1">
-          <li>· Stored once: adding to an event uses no extra storage.</li>
-          <li>· Faces are found as they&apos;re added, so guests can match within minutes.</li>
-          <li>· Removing them from the event later keeps them in your library.</li>
-        </ul>
-      </div>
+          <div className="mt-5 rounded-[8px] bg-fill p-4">
+            <p className="t-ui font-semibold">
+              {working
+                ? `Adding ${progress.done} of ${progress.total}… finding faces as they go.`
+                : adding === 0
+                  ? "These photos are all in this event already."
+                  : `${adding} will be added${already ? `. ${already} already there will be skipped` : ""}.`}
+            </p>
+            {working ? (
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[rgba(0,0,0,0.08)]">
+                <div className="h-full rounded-full bg-ink transition-[width]" style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 100}%` }} />
+              </div>
+            ) : (
+              <ul className="t-meta mt-2 grid gap-1">
+                <li>· No re-uploading: the photos are copied across from your library.</li>
+                <li>· Faces are found as they&apos;re added, so guests can match straight away.</li>
+                <li>· They count towards the event&apos;s uploads and your face scans.</li>
+                <li>· Removing them from the event later keeps them in your library.</li>
+              </ul>
+            )}
+          </div>
+        </>
+      )}
 
       <div className="mt-6 flex justify-end gap-2">
-        <button type="button" className="btn btn-quiet" onClick={onClose}>
+        <button type="button" className="btn btn-quiet" onClick={onClose} disabled={working}>
           Cancel
         </button>
-        <button
-          type="button"
-          className="btn btn-primary"
-          disabled={!ready}
-          onClick={() => {
-            const event: LibraryEvent =
-              choice === "new"
-                ? {
-                    id: `ev-${Date.now()}`,
-                    name: newName.trim(),
-                    date: newDate ? new Date(`${newDate}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "No date",
-                  }
-                : target!;
-            const r = actions.addToEvent(photos.map((p) => p.id), event);
-            onDone(event, choice === "new" ? photos.length : r.added, r.already);
-          }}
-        >
-          {choice === "new" ? "Create event and add" : `Add ${adding || ""} to event`.replace("  ", " ")}
-        </button>
+        {target && (
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={adding === 0 || working}
+            onClick={async () => {
+              setProgress({ done: 0, total: adding });
+              const r = await actions.addToEvent(photos.map((p) => p.id), target, setProgress);
+              onDone(target, r);
+            }}
+          >
+            {working ? "Adding…" : `Add ${adding} to event`}
+          </button>
+        )}
       </div>
     </Modal>
   );

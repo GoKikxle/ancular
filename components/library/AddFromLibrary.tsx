@@ -1,10 +1,11 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { coverStyle, folderCover } from "@/lib/folder-cover";
-import { childrenOf, photosIn, photosUnder } from "@/lib/library-demo";
-import { LibraryProvider, useLibrary } from "./store";
+import { childrenOf, photosIn, photosUnder } from "@/lib/library";
+import { LibraryProvider, useLibrary, type AddProgress } from "./store";
 import { InEventMark, ToastBar, type Toast } from "./ui";
 
 /**
@@ -26,6 +27,8 @@ function Picker({ eventId, eventName }: { eventId: string; eventName: string }) 
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [hideAdded, setHideAdded] = useState(true);
   const [note, setNote] = useState<Toast>(null);
+  const [progress, setProgress] = useState<AddProgress | null>(null);
+  const router = useRouter();
   const collections = childrenOf(state, null);
   const firstAlbum = state.folders.find((f) => f.parentId)?.id ?? null;
   const current = album ?? firstAlbum;
@@ -148,14 +151,22 @@ function Picker({ eventId, eventName }: { eventId: string; eventName: string }) 
                     <button
                       type="button"
                       className="btn btn-primary btn-sm"
-                      onClick={() => {
-                        const r = actions.addToEvent([...sel], { id: eventId, name: eventName, date: "" });
-                        setNote({ text: `${r.added} ${r.added === 1 ? "photo" : "photos"} added from your library.${r.already ? ` ${r.already} were already here.` : ""}` });
+                      disabled={progress !== null}
+                      onClick={async () => {
+                        setProgress({ done: 0, total: sel.size });
+                        const r = await actions.addToEvent([...sel], { id: eventId, name: eventName, date: null }, setProgress);
+                        setProgress(null);
+                        setNote({
+                          text: r.failed
+                            ? `${r.added} added. ${r.failed} couldn't be added: ${r.error}`
+                            : `${r.added} ${r.added === 1 ? "photo" : "photos"} added from your library.${r.already ? ` ${r.already} were already here.` : ""}`,
+                        });
                         setSel(new Set());
                         setOpen(false);
+                        router.refresh();
                       }}
                     >
-                      Add {sel.size} to {eventName}
+                      {progress ? `Adding ${progress.done} of ${progress.total}…` : `Add ${sel.size} to ${eventName}`}
                     </button>
                   </div>
                 </div>

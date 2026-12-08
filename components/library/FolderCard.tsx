@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { coverStyle, folderCover, folderMonogram } from "@/lib/folder-cover";
-import { childrenOf, formatBytes, formatShootDate, photosUnder, type LibraryFolder } from "@/lib/library-demo";
+import { childrenOf, formatBytes, formatShootDate, photosUnder, type LibraryFolder } from "@/lib/library";
 import { useLibrary } from "./store";
 
 /**
