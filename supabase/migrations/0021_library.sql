@@ -5,7 +5,7 @@
 
 create table if not exists public.library_folders (
   id uuid primary key default gen_random_uuid(),
-  owner_id uuid not null references auth.users (id) on delete cascade,
+  owner_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   -- null for a collection; the collection's id for an album.
   parent_id uuid references public.library_folders (id) on delete cascade,
   name text not null check (char_length(name) between 1 and 120),
@@ -19,7 +19,7 @@ create index if not exists library_folders_owner_idx on public.library_folders (
 
 create table if not exists public.library_photos (
   id uuid primary key default gen_random_uuid(),
-  owner_id uuid not null references auth.users (id) on delete cascade,
+  owner_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   -- The album it's in. Cleared when its album is deleted (the photo goes to Trash).
   folder_id uuid references public.library_folders (id) on delete set null,
   original_name text,
