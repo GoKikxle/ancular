@@ -3224,3 +3224,4 @@ body {
 .h5-chain span { font-family: "Instrument Serif", Georgia, serif; font-size: 1.4rem; color: var(--p5); }
 .h5-chain .h5-h3 { margin-top: 6px; }
 .h5-who-size { font: 500 11.5px/1 "Geist Mono Variable", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--p5); margin-bottom: 10px; }
+.h5-toast-av { flex: none; width: 34px; height: 34px; border-radius: 99px; object-fit: cover; object-position: 50% 30%; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px rgba(30,30,30,.12); }

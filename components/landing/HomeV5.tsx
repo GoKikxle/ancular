@@ -77,7 +77,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
                   </p>
                   <p className="h5-card-title">Tolu &amp; Dami&apos;s wedding</p>
                   <p className="h5-k">Sat 14 Dec · Eko Hotel</p>
-                  <span className="h5-ui-btn h5-ui-btn-purple">Find my photos</span>
+                  <span className="h5-ui-btn">Find my photos</span>
                 </div>
                 <div className="h5-card h5-result h5-rise" style={{ animationDelay: ".7s" }}>
                   <p className="h5-k">Your photos</p>
@@ -91,7 +91,8 @@ export function HomeV5({ currency }: { currency: Currency }) {
                   <span className="h5-ui-btn">Save all 38</span>
                 </div>
                 <div className="h5-card h5-toast h5-rise" style={{ animationDelay: "1.3s" }}>
-                  <span className="h5-toast-ic" aria-hidden="true">↗</span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="h5-toast-av" src="/landing/hero/selfie.webp" alt="" />
                   <div>
                     <p className="h5-toast-t">Ada shared 6 photos</p>
                     <p className="h5-k">Tagged @gracestudios · 9:48 PM</p>
