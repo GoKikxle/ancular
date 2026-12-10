@@ -3188,3 +3188,37 @@ body {
 .h5 .v3-footer .lp-wordmark { color: rgba(242,239,234,.08); }
 .h5 .v3-footer .lp-legal { color: rgba(242,239,234,.45); }
 .h5-split-top { align-items: start !important; }
+
+/* Ripple: one night, then the conversation */
+.h5-ripple { margin-top: 56px; border-radius: 28px; background-size: cover; background-position: center; padding: clamp(16px, 4vw, 56px); }
+.h5-ripple-grid { display: grid; gap: 14px; grid-template-areas: "c" "a" "b" "d" "e" "f"; }
+@media (min-width: 980px) {
+  .h5-ripple-grid { grid-template-columns: 1fr 1fr 1fr; grid-template-rows: auto auto auto; gap: 22px 26px; align-items: center;
+    grid-template-areas: "a b e" "a c d" "a c f"; }
+}
+.h5-post { padding: 18px; }
+@media (min-width: 980px) { .h5-post { transform: rotate(-1.2deg); } .h5-sale { transform: rotate(1deg); } .h5-story { transform: translateX(-12px); } }
+.h5-post-head { display: flex; align-items: center; gap: 10px; }
+.h5-post-body { margin-top: 12px; font-size: 15px; line-height: 1.45; }
+.h5-post-imgs { margin-top: 12px; display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 4px; height: 210px; }
+.h5-post-imgs img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+.h5-post-imgs img:first-child { grid-row: span 2; }
+.h5-post-meta { margin-top: 12px; display: flex; gap: 18px; font-size: 13px; color: var(--mut5); }
+.h5-reply { display: flex; gap: 10px; align-items: flex-start; padding: 14px; }
+.h5-reply-t { margin-top: 2px; font-size: 14.5px; line-height: 1.4; }
+.h5-av-1 { background: #e6dcff; color: #5a3dc9; } .h5-av-2 { background: #fde2c8; color: #9a5a12; } .h5-av-3 { background: #d8efe3; color: #1f7a45; }
+.h5-core { text-align: center; padding: 26px 22px; box-shadow: 0 0 0 1px rgba(20,10,40,.05), 0 0 0 10px rgba(255,255,255,.45), 0 0 0 22px rgba(255,255,255,.22), 0 30px 60px -24px rgba(20,10,40,.45); }
+.h5-core .h5-card-title { font-size: 2rem; }
+.h5-story { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.h5-story-ring { flex: none; width: 48px; height: 48px; padding: 2px; border-radius: 99px; background: conic-gradient(#7b55ea, #e9b44c, #e85d8a, #7b55ea); }
+.h5-story-ring img { width: 100%; height: 100%; border-radius: 99px; object-fit: cover; border: 2px solid #fff; }
+.h5-sale { background: #1a1716; color: #f2efea; }
+.h5-k-light { color: rgba(242,239,234,.6); }
+.h5-bar-light { background: rgba(255,255,255,.14); }
+.h5-foot { margin-top: 12px; text-align: center; font-size: 12.5px; color: var(--mut5); }
+.h5-chain { margin-top: 56px; display: grid; gap: 24px; }
+@media (min-width: 900px) { .h5-chain { grid-template-columns: repeat(4, 1fr); gap: 32px; } }
+.h5-chain li { position: relative; padding-top: 18px; border-top: 1px solid var(--line5); }
+.h5-chain li::before { content: ""; position: absolute; top: -4px; left: 0; width: 7px; height: 7px; border-radius: 2px; background: var(--p5); }
+.h5-chain span { font-family: "Instrument Serif", Georgia, serif; font-size: 1.4rem; color: var(--p5); }
+.h5-chain .h5-h3 { margin-top: 6px; }

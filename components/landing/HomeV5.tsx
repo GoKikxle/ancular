@@ -216,6 +216,117 @@ export function HomeV5({ currency }: { currency: Currency }) {
           </div>
         </section>
 
+        {/* ---------- The ripple ---------- */}
+        <section id="ripple" className="h5-wrap h5-sec scroll-mt-24">
+          <div className="h5-center">
+            <p className="h5-eyebrow">The ripple effect</p>
+            <h2 className="h5-h2">One night out. Weeks of people talking about it.</h2>
+            <p className="h5-sub">
+              Every guest who finds their photos becomes a post. Every post starts a conversation with people who
+              weren&apos;t there. That&apos;s the fear of missing out that sells your next event, and you didn&apos;t
+              pay for a single impression.
+            </p>
+          </div>
+
+          <div className="h5-ripple" style={{ backgroundImage: `url(${P}/surf-plaster.webp)` }}>
+            <div className="h5-ripple-grid">
+              <div className="h5-card h5-post" style={{ gridArea: "a" }}>
+                <div className="h5-post-head">
+                  <span className="h5-avatar h5-av-1">A</span>
+                  <div>
+                    <p className="h5-card-sm">Ada O.</p>
+                    <p className="h5-k">@ada.o · 11:02 PM</p>
+                  </div>
+                </div>
+                <p className="h5-post-body">
+                  found 38 photos of me before I even got home 😭 @mainlandblockparty you lot are not serious
+                </p>
+                <div className="h5-post-imgs">
+                  {THUMBS.slice(0, 3).map((t) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img key={t} src={t} alt="" />
+                  ))}
+                </div>
+                <p className="h5-post-meta">
+                  <span>♥ 1.2k</span>
+                  <span>↻ 214</span>
+                  <span>💬 86</span>
+                </p>
+              </div>
+
+              <div className="h5-card h5-reply" style={{ gridArea: "b" }}>
+                <span className="h5-avatar h5-av-2">T</span>
+                <div>
+                  <p className="h5-k">
+                    <b className="text-[#1e1e1e]">Tobi K.</b> replied
+                  </p>
+                  <p className="h5-reply-t">wait how did you get them already??</p>
+                </div>
+              </div>
+
+              <div className="h5-card h5-core" style={{ gridArea: "c" }}>
+                <p className="h5-k">Mainland Block Party 2026</p>
+                <p className="h5-card-title">2,904 guests found their photos</p>
+                <p className="h5-k">The night of the event</p>
+              </div>
+
+              <div className="h5-card h5-reply" style={{ gridArea: "d" }}>
+                <span className="h5-avatar h5-av-3">R</span>
+                <div>
+                  <p className="h5-k">
+                    <b className="text-[#1e1e1e]">Ruth A.</b> replied
+                  </p>
+                  <p className="h5-reply-t">not missing the next one. when do tickets drop?</p>
+                </div>
+              </div>
+
+              <div className="h5-card h5-story" style={{ gridArea: "e" }}>
+                <div className="h5-story-ring">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={THUMBS[3]} alt="" />
+                </div>
+                <div>
+                  <p className="h5-card-sm">Shared to stories</p>
+                  <p className="h5-k">6 photos · seen by 2.3k</p>
+                </div>
+              </div>
+
+              <div className="h5-card h5-sale" style={{ gridArea: "f" }}>
+                <p className="h5-k h5-k-light">Next event · Mainland Block Party 2027</p>
+                <p className="h5-card-title">Early-bird tickets gone in 3 days</p>
+                <div className="h5-bar h5-bar-light">
+                  <span style={{ width: "100%" }} />
+                </div>
+                <p className="h5-k h5-k-light">Sold out</p>
+              </div>
+            </div>
+          </div>
+          <p className="h5-foot">Illustration. Names, posts and numbers are examples.</p>
+
+          <ol className="h5-chain">
+            <li>
+              <span>01</span>
+              <p className="h5-h3">Photos delivered</p>
+              <p className="h5-p">Every guest has their own photos the same night.</p>
+            </li>
+            <li>
+              <span>02</span>
+              <p className="h5-h3">Guests post</p>
+              <p className="h5-p">The best photos of their night, tagged with your event.</p>
+            </li>
+            <li>
+              <span>03</span>
+              <p className="h5-h3">Friends ask</p>
+              <p className="h5-p">Replies, shares and &ldquo;next time I&apos;m coming&rdquo;.</p>
+            </li>
+            <li>
+              <span>04</span>
+              <p className="h5-h3">Your next event sells</p>
+              <p className="h5-p">The fear of missing out turns into ticket sales and sign-ups.</p>
+            </li>
+          </ol>
+        </section>
+
         {/* ---------- For brands: results ---------- */}
         <section className="h5-wrap h5-sec">
           <div className="h5-split">
