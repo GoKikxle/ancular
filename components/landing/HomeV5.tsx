@@ -2,6 +2,7 @@ import Link from "next/link";
 import { MarketingFooter } from "@/components/landing/MarketingFooter";
 import { MarketingHeader } from "@/components/landing/MarketingHeader";
 import { FaqList } from "@/components/marketing/FaqList";
+import { Drift } from "./Drift";
 import { PixelArt } from "@/components/landing/PixelArt";
 import { HOME_FAQS } from "@/components/marketing/faqs";
 import { LIMITS, PASS_UPLOADS, PRICES, TRIAL_DAYS, TRIAL_PHOTOS, formatMoney, n, type Currency } from "@/lib/plans";
@@ -507,7 +508,9 @@ export function HomeV5({ currency }: { currency: Currency }) {
 
         {/* ---------- Privacy ---------- */}
         <section id="privacy" className="h5-wrap h5-sec scroll-mt-24">
-          <div className="h5-privacy" style={{ backgroundImage: `url(${P}/stip-seed.webp)` }}>
+          <div className="h5-privacy">
+            <div className="h5-seed" aria-hidden style={{ backgroundImage: `url(${P}/stip-seed.webp)` }} />
+            <Drift />
             <div className="h5-privacy-in">
               <p className="h5-eyebrow">Privacy</p>
               <h2 className="h5-h2 h5-left">Private by default, not by setting.</h2>

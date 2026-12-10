@@ -3165,8 +3165,16 @@ body {
 
 /* Privacy */
 .h5-dark-head { max-width: 640px; }
-.h5-privacy { border-radius: 24px; background-color: #1a1621; background-repeat: no-repeat; background-size: auto 115%; background-position: right 4% center; padding: clamp(20px, 5vw, 64px); }
-@media (max-width: 760px) { .h5-privacy { background-size: 340px auto; background-position: center bottom -20px; padding-bottom: 300px; } }
+.h5-privacy { position: relative; overflow: hidden; isolation: isolate; border-radius: 24px; background-color: #1a1621; padding: clamp(20px, 5vw, 64px); }
+.h5-seed { position: absolute; z-index: -2; mix-blend-mode: lighten; top: -8%; bottom: -8%; right: 2%; aspect-ratio: 1; background-size: cover; background-position: center; transform-origin: 55% 30%; -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent); mask-image: radial-gradient(closest-side, #000 72%, transparent); animation: h5-seed-float 11s ease-in-out infinite; }
+.h5-drift { position: absolute; z-index: -3; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+@keyframes h5-seed-float {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  30% { transform: translate(-14px, -18px) rotate(-3deg); }
+  65% { transform: translate(10px, -8px) rotate(2.5deg); }
+}
+@media (prefers-reduced-motion: reduce) { .h5-seed { animation: none; } }
+@media (max-width: 760px) { .h5-privacy { padding-bottom: 300px; } .h5-seed { top: auto; bottom: -30px; right: 50%; margin-right: -170px; width: 340px; height: 340px; } }
 .h5-privacy-in { max-width: 560px; padding: clamp(24px, 4vw, 44px); border-radius: 18px; background: rgba(239,237,235,.93); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 
 /* Pricing */
