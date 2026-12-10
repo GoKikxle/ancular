@@ -3175,7 +3175,7 @@ body {
 }
 @media (prefers-reduced-motion: reduce) { .h5-seed { animation: none; } }
 @media (max-width: 760px) { .h5-privacy { padding-bottom: 300px; } .h5-seed { top: auto; bottom: -30px; right: 50%; margin-right: -170px; width: 340px; height: 340px; } }
-.h5-privacy-in { max-width: 560px; padding: clamp(24px, 4vw, 44px); border-radius: 18px; background: rgba(239,237,235,.93); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.h5-privacy-in { max-width: 560px; padding: clamp(24px, 4vw, 44px); border-radius: 18px; background: #ffffff; }
 
 /* Pricing */
 .h5-prices { margin-top: 56px; display: grid; gap: 14px; }
