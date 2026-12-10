@@ -3068,7 +3068,7 @@ body {
 .h5-hero { padding: 72px 0 72px; }
 @media (min-width: 1024px) { .h5-hero { padding: 120px 0 96px; } }
 .h5-hero-text { text-align: center; display: flex; flex-direction: column; align-items: center; }
-.h5-hero-text .h5-display { margin-top: 22px; }
+.h5-hero-text .h5-display { margin-top: 0; }
 .h5-hero-text .h5-ctas, .h5-hero-text .h5-ticks { justify-content: center; }
 .h5-canvas-hero { margin-top: 64px; min-height: 560px; display: grid; place-items: center; padding: 48px 16px; }
 @media (min-width: 900px) { .h5-canvas-hero { margin-top: 88px; aspect-ratio: 16 / 8.2; min-height: 0; } }

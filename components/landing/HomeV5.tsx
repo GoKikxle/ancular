@@ -38,7 +38,6 @@ export function HomeV5({ currency }: { currency: Currency }) {
         {/* ---------- Hero ---------- */}
         <section className="h5-hero">
           <div className="h5-wrap h5-hero-text">
-            <p className="h5-eyebrow">Event photo delivery</p>
             <h1 className="h5-display">
               Your event, in every
               <br /> guest&apos;s camera roll.
