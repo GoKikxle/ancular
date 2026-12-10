@@ -118,7 +118,7 @@ export function HeroMatch() {
       <div className="hm-phone" aria-hidden="true">
         <div className="hm-phone-top">
           <span className="hm-dot" />
-          Mainland Block Party
+          Rooftop Sessions
         </div>
 
         <div className="hm-screen hm-screen-scan">
