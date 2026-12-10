@@ -47,7 +47,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
             </p>
             <div className="h5-ctas">
               <Link href="/signup" className="h5-btn h5-btn-ink">
-                Start your first event free
+                Start free
               </Link>
               <a href="mailto:hello@ancular.com?subject=Ancular%20for%20our%20events" className="h5-btn h5-btn-line">
                 Talk to us
@@ -593,7 +593,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
             <h2 className="h5-display h5-display-sm">Give every guest their photos tonight.</h2>
             <div className="h5-ctas justify-center">
               <Link href="/signup" className="h5-btn h5-btn-ink">
-                Start your first event free
+                Start free
                 <span aria-hidden="true">→</span>
               </Link>
             </div>
