@@ -43,13 +43,11 @@ export function HomeV5({ currency }: { currency: Currency }) {
               <br /> guest&apos;s camera roll.
             </h1>
             <p className="h5-lead">
-              Ancular hands each guest their own photos the same night, on a page with your name on it. They save
-              them, post them and tag you. Your event keeps reaching people long after the lights go down.
+              Every guest gets their photos the same night. They post them, and tag you.
             </p>
             <div className="h5-ctas">
               <Link href="/signup" className="h5-btn h5-btn-ink">
                 Start your first event free
-                <span aria-hidden="true">→</span>
               </Link>
               <a href="mailto:hello@ancular.com?subject=Ancular%20for%20our%20events" className="h5-btn h5-btn-line">
                 Talk to us
