@@ -231,7 +231,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
             </p>
           </div>
 
-          <div className="h5-ripple" style={{ backgroundImage: `url(${P}/flow-marble.webp)` }}>
+          <div className="h5-ripple" style={{ backgroundImage: `url(${P}/surf-plaster.webp)` }}>
             <div className="h5-ripple-grid">
               <div className="h5-card h5-post" style={{ gridArea: "a" }}>
                 <div className="h5-post-head">
