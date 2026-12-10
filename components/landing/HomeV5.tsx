@@ -239,7 +239,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
                   </div>
                 </div>
                 <p className="h5-post-body">
-                  found 38 photos of me before I even got home 😭 @mainlandblockparty you lot are not serious
+                  found 38 photos of me before I even got home 😭 @foreverlandrave you lot are not serious
                 </p>
                 <div className="h5-post-imgs">
                   {THUMBS.slice(0, 3).map((t) => (
@@ -265,7 +265,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
               </div>
 
               <div className="h5-card h5-core" style={{ gridArea: "c" }}>
-                <p className="h5-k">Mainland Block Party 2026</p>
+                <p className="h5-k">Foreverland Rave 2026</p>
                 <p className="h5-card-title">2,904 guests found their photos</p>
                 <p className="h5-k">The night of the event</p>
               </div>
@@ -292,7 +292,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
               </div>
 
               <div className="h5-card h5-sale" style={{ gridArea: "f" }}>
-                <p className="h5-k h5-k-light">Next event · Mainland Block Party 2027</p>
+                <p className="h5-k h5-k-light">Next event · Foreverland Rave 2027</p>
                 <p className="h5-card-title">Early-bird tickets gone in 3 days</p>
                 <div className="h5-bar h5-bar-light">
                   <span style={{ width: "100%" }} />
@@ -417,7 +417,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
               <aside className="h5-lib-side">
                 <p className="h5-k uppercase tracking-wide">Collections</p>
                 <p className="h5-lib-c h5-lib-on">
-                  <i style={{ background: "#c9b6ff" }} /> Mainland Block Party
+                  <i style={{ background: "#c9b6ff" }} /> Foreverland Rave
                 </p>
                 <p className="h5-lib-a">Main stage</p>
                 <p className="h5-lib-a">Photo booth</p>
@@ -435,8 +435,8 @@ export function HomeV5({ currency }: { currency: Currency }) {
                 </div>
               </aside>
               <div className="h5-lib-main">
-                <p className="h5-k">Library › Mainland Block Party</p>
-                <p className="h5-card-title">Mainland Block Party</p>
+                <p className="h5-k">Library › Foreverland Rave</p>
+                <p className="h5-card-title">Foreverland Rave</p>
                 <div className="h5-albums">
                   {[
                     ["Main stage", "1,240", `${P}/sky-night.webp`],
