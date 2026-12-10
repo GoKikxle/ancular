@@ -3157,10 +3157,11 @@ body {
 .h5-lib-bar { margin-top: 18px; display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 14px; border-radius: 12px; background: var(--ink5); color: #fff; font-size: 13.5px; font-weight: 500; }
 
 /* Who it's for */
-.h5-who { margin-top: 56px; display: grid; gap: 16px; }
-@media (min-width: 900px) { .h5-who { grid-template-columns: repeat(3, 1fr); } }
-.h5-who-card { border-radius: 22px; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 1px var(--line5); }
-.h5-who-card img { aspect-ratio: 4 / 3; width: 100%; object-fit: cover; }
+.h5-who { margin-top: 64px; display: grid; gap: 56px; }
+@media (min-width: 900px) { .h5-who { grid-template-columns: repeat(3, 1fr); gap: 48px; } }
+.h5-who-item { border-top: 1px solid var(--line5); padding-top: 28px; }
+.h5-who-item canvas { margin-bottom: 28px; }
+.h5-who-t { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: 1.85rem; line-height: 1.05; letter-spacing: -0.01em; }
 
 /* Privacy */
 .h5-privacy { border-radius: 24px; background-size: cover; background-position: center; padding: clamp(20px, 5vw, 64px); }

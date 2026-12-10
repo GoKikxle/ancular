@@ -2,6 +2,7 @@ import Link from "next/link";
 import { MarketingFooter } from "@/components/landing/MarketingFooter";
 import { MarketingHeader } from "@/components/landing/MarketingHeader";
 import { FaqList } from "@/components/marketing/FaqList";
+import { PixelArt } from "@/components/landing/PixelArt";
 import { HOME_FAQS } from "@/components/marketing/faqs";
 import { LIMITS, PASS_UPLOADS, PRICES, TRIAL_DAYS, TRIAL_PHOTOS, formatMoney, n, type Currency } from "@/lib/plans";
 
@@ -484,18 +485,17 @@ export function HomeV5({ currency }: { currency: Currency }) {
             <h2 className="h5-h2">Anyone whose event is worth talking about.</h2>
           </div>
           <div className="h5-who">
-            {[
-              ["Brands and conferences", "Turn every attendee into a post about you.", "stip-allium"],
-              ["Festivals and big crowds", "One QR code on the big screen for 10,000 people.", "stip-dandelion"],
-              ["Photographers and studios", "Deliver the whole shoot the same night, with your name on it.", "stip-gyps"],
-            ].map(([t, d, img]) => (
-              <div key={t} className="h5-who-card">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`${P}/${img}.webp`} alt="" />
-                <div className="p-6">
-                  <h3 className="h5-h3">{t}</h3>
-                  <p className="h5-p">{d}</p>
-                </div>
+            {(
+              [
+                ["Brands and conferences", "Every attendee leaves with photos worth posting, and your name on all of them.", "share", "Squares spreading out from one album to friends"],
+                ["Festivals and big crowds", "One QR code on the big screen. Thousands of people, each found in seconds.", "crowd", "A crowd of squares with a few in purple"],
+                ["Photographers and studios", "Many cameras, one delivery. The whole shoot in guests' hands the same night.", "merge", "Three streams of squares merging into one"],
+              ] as const
+            ).map(([t, d, v, label]) => (
+              <div key={t} className="h5-who-item">
+                <PixelArt variant={v} height={220} label={label} />
+                <h3 className="h5-who-t">{t}</h3>
+                <p className="h5-p">{d}</p>
               </div>
             ))}
           </div>
