@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>Ancular patterns v3</title>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ancular pattern library</title>
 <style>
 :root{--ink:#16141a;--paper:#f7f5f0;--mut:#6f6b75;--p:#7b55ea}
 *{box-sizing:border-box;margin:0}body{background:var(--paper);color:var(--ink);font:16px/1.5 Inter,sans-serif}
@@ -26,15 +26,15 @@ canvas{width:100%;display:block}
 <div class="w">
 <header><div class="label">Ancular · pattern library · v3</div><h1 class="serif">Four patterns,<br>one story.</h1><p>Every pattern shows many things, with one of them singled out in purple. That is what Ancular does with an event's photos.</p></header>
 
-<div class="sec"><div class="label">01 · Stipple</div><h2 class="serif">Many dots. One is yours.</h2><p class="d">Flowers and seeds printed in two flat inks with grain, like a risograph: one ink for the drawing, violet for the single detail that is yours. Use for spot art, empty states and dark sections.</p>
+<div class="sec"><div class="label">01 · Stipple</div><h2 class="serif">Many dots. One is yours.</h2><p class="d">Flowers and seeds that move: printed in two flat inks with grain, like a risograph: one ink for the drawing, violet for the single detail that is yours. Use for spot art, empty states and dark sections.</p>
 <div class="grid4">
- <div><div class="t sq" style="background-image:url(a1-dandelion.jpg)"></div><div class="cap"><b>Dandelion</b><span>One seed, one guest</span></div></div>
- <div><div class="t sq" style="background-image:url(a2-allium.jpg)"></div><div class="cap"><b>Allium</b><span>One floret in the crowd</span></div></div>
- <div><div class="t sq" style="background-image:url(a3-gypsophila.jpg)"></div><div class="cap"><b>Baby's breath</b><span>Weddings</span></div></div>
- <div><div class="t sq" style="background-image:url(a4-seed-dark.jpg)"></div><div class="cap"><b>Seed, dark</b><span>Light ink on night</span></div></div>
+ <div><div class="t sq" data-stip="a1-dandelion.jpg" data-wind="1.4"></div><div class="cap"><b>Dandelion</b><span>One seed, one guest</span></div></div>
+ <div><div class="t sq" data-stip="a2-allium.jpg" data-wind="0.6"></div><div class="cap"><b>Allium</b><span>One floret in the crowd</span></div></div>
+ <div><div class="t sq" data-stip="a3-gypsophila.jpg" data-wind="0.9"></div><div class="cap"><b>Baby's breath</b><span>Weddings</span></div></div>
+ <div><div class="t sq" data-stip="a4-seed-dark.jpg" data-wind="1.6"></div><div class="cap"><b>Seed, dark</b><span>Light ink on night</span></div></div>
 </div>
-<div class="apply"><div class="t ls dark" style="display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:30px;padding:40px"><div><div class="label" style="color:#9a95a3">For big crowds</div><div class="serif" style="font-size:40px;line-height:1.05;margin-top:12px">Built for 15,000 guests, not 50.</div></div><div class="t sq" style="background-image:url(a2-allium.jpg)"></div></div>
- <div class="t ls" style="background-image:url(a1-dandelion.jpg)"><div style="position:absolute;right:0;bottom:0;width:52%;background:#141216;color:#fff;border-radius:16px 0 0 0;padding:20px"><div style="font-size:14px">No matches yet</div><div style="font-size:12px;color:#9a95a3;margin-top:6px">We'll let you know when photos of you are added.</div></div></div></div>
+<div class="apply"><div class="t ls dark" style="display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:30px;padding:40px"><div><div class="label" style="color:#9a95a3">For big crowds</div><div class="serif" style="font-size:40px;line-height:1.05;margin-top:12px">Built for 15,000 guests, not 50.</div></div><div class="t sq" data-stip="a2-allium.jpg" data-wind=".6"></div></div>
+ <div class="t ls" data-stip="a1-dandelion.jpg" data-wind="1.4"><div style="position:absolute;right:0;bottom:0;width:52%;background:#141216;color:#fff;border-radius:16px 0 0 0;padding:20px"><div style="font-size:14px">No matches yet</div><div style="font-size:12px;color:#9a95a3;margin-top:6px">We'll let you know when photos of you are added.</div></div></div></div>
 </div>
 
 <div class="sec"><div class="label">02 · Painted sky</div><h2 class="serif">The light of the day.</h2><p class="d">Thick palette-knife skies, from morning to night. They frame real product screens in the hero and feature cards.</p>
@@ -77,4 +77,4 @@ canvas{width:100%;display:block}
 </div>
 </div>
 <div style="height:80px"></div></div>
-<script src="pixels.js"></script></body></html>
+<script src="pixels.js"></script><script src="stipple.js"></script></body></html>
