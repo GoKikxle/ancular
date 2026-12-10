@@ -5,7 +5,7 @@ import { AudienceTabs } from "@/components/marketing/AudienceTabs";
 import { FaqList } from "@/components/marketing/FaqList";
 import { FeatureAccordion } from "@/components/marketing/FeatureAccordion";
 import { HOME_FAQS } from "@/components/marketing/faqs";
-import { HeroOrbit } from "@/components/landing/HeroOrbit";
+import { HeroMatch } from "@/components/landing/HeroMatch";
 import { HeroProduct } from "@/components/marketing/HeroProduct";
 import { QrArt } from "@/components/marketing/QrArt";
 import { LIMITS, PASS_UPLOADS, PRICES, TRIAL_DAYS, TRIAL_PHOTOS, formatMoney, n, type Currency } from "@/lib/plans";
@@ -72,38 +72,31 @@ export function HomeView({ currency }: { currency: Currency }) {
 
       <main>
         {/* ---------- Hero ---------- */}
-        <section className="v3-wrap v3-hero">
-          <p className="v3-eyebrow reveal-up">Ancular for events</p>
-          <h1
-            className="v3-display reveal-up"
-            style={{ animationDelay: "60ms" }}
-          >
-            Every guest. Every photo. Delivered privately.
-          </h1>
-          <p className="v3-lead reveal-up" style={{ animationDelay: "120ms" }}>
-            Ancular matches your event photos to the people in them, so every
-            guest receives their own album and nobody sees a gallery of
-            strangers.
-          </p>
-          <div
-            className="reveal-up mt-9 flex flex-wrap justify-center gap-2"
-            style={{ animationDelay: "180ms" }}
-          >
-            <Link href="/signup" className="lp-btn lp-btn-ink">
-              Start free
-            </Link>
-            <a
-              href="mailto:hello@ancular.com?subject=Ancular%20for%20our%20events"
-              className="lp-btn v3-btn-line"
-            >
-              Talk to us
-            </a>
+        <section className="v3-wrap hx">
+          <div className="hx-top">
+            <h1 className="hx-title reveal-up">
+              Every guest. Every photo. <em>Delivered privately.</em>
+            </h1>
+            <div className="reveal-up" style={{ animationDelay: "100ms" }}>
+              <p className="hx-lead">
+                Guests take one selfie and see every photo they&apos;re in, and
+                only those. You upload once and share one link or QR code.
+              </p>
+              <div className="hx-ctas">
+                <Link href="/signup" className="lp-btn lp-btn-ink btn-glow">
+                  Start free
+                </Link>
+                <a
+                  href="mailto:hello@ancular.com?subject=Ancular%20for%20our%20events"
+                  className="lp-btn v3-btn-line"
+                >
+                  Talk to us
+                </a>
+              </div>
+            </div>
           </div>
-          <div
-            className="v3-hero-orbit reveal-up"
-            style={{ animationDelay: "260ms" }}
-          >
-            <HeroOrbit />
+          <div className="hx-stage reveal-up" style={{ animationDelay: "200ms" }}>
+            <HeroMatch />
           </div>
         </section>
 
