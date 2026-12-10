@@ -39,8 +39,8 @@ export function HomeV5({ currency }: { currency: Currency }) {
         <section className="h5-hero">
           <div className="h5-wrap h5-hero-text">
             <h1 className="h5-display">
-              Your event, in every
-              <br /> guest&apos;s camera roll.
+              Every guest. Every photo.
+              <br /> Delivered privately.
             </h1>
             <p className="h5-lead">
               Every guest gets their photos the same night. They post them, and tag you.
