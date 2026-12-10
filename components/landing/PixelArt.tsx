@@ -19,10 +19,14 @@ function rng(seed: number) {
 const gauss = (r: () => number) => (r() + r() + r() + r() - 2) / 2;
 
 // While a pattern is drawn, every square is noted here so the animation can light them up later.
-let REC: { x: number; y: number; s: number }[] | null = null;
+type Sq = { x: number; y: number; s: number; c: string; a: number; ox: number; oy: number; vx: number; vy: number; ph: number };
+let REC: Sq[] | null = null;
 
 function sq(x: Ctx, cs: number, gx: number, gy: number, col: string, a = 1) {
-  if (REC) REC.push({ x: gx * cs, y: gy * cs, s: cs - (cs <= 4 ? 1 : 2) });
+  if (REC) {
+    REC.push({ x: gx * cs, y: gy * cs, s: cs - (cs <= 4 ? 1 : 2), c: col, a, ox: 0, oy: 0, vx: 0, vy: 0, ph: Math.random() * 6.28 });
+    return;
+  }
   x.globalAlpha = a;
   x.fillStyle = col;
   const gap = cs <= 4 ? 1 : 2;
@@ -148,66 +152,121 @@ export function PixelArt({ variant, height = 240, label }: { variant: PixelVaria
     if (!c) return;
     const x = c.getContext("2d");
     if (!x) return;
-    const base = document.createElement("canvas");
-    let squares: { x: number; y: number; s: number }[] = [];
+    let squares: Sq[] = [];
     let W = 0, d = 1;
-    const draw = () => {
+    const build = () => {
       W = c.clientWidth;
       d = window.devicePixelRatio > 1 ? 2 : 1;
-      c.width = base.width = W * d;
-      c.height = base.height = height * d;
-      const b = base.getContext("2d");
-      if (!b) return;
-      b.scale(d, d);
+      c.width = W * d;
+      c.height = height * d;
       REC = [];
-      DRAW[variant](b, W, height);
+      DRAW[variant](x, W, height);
       squares = REC;
       REC = null;
-      x.setTransform(1, 0, 0, 1, 0, 0);
-      x.drawImage(base, 0, 0);
     };
-    draw();
-    const ro = new ResizeObserver(draw);
-    ro.observe(c);
 
-    // Faces being found: squares across the pattern turn purple, hold, and fade back.
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let raf = 0, visible = false, last = 0;
+    // Each square is a guest. They breathe in place, change colour now and then, and scatter from the pointer.
     const lit: { i: number; t0: number; dur: number; col: string }[] = [];
+    const pointer = { x: -1e4, y: -1e4, on: false };
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0, visible = false, last = 0, prev = 0;
+
+    const paint = (now: number) => {
+      x.setTransform(d, 0, 0, d, 0, 0);
+      x.clearRect(0, 0, W, height);
+      const litMap = new Map<number, { a: number; col: string }>();
+      for (let k = lit.length - 1; k >= 0; k--) {
+        const l = lit[k], p = (now - l.t0) / l.dur;
+        if (p >= 1) { lit.splice(k, 1); continue; }
+        litMap.set(l.i, { a: Math.sin(p * Math.PI), col: l.col });
+      }
+      for (let i = 0; i < squares.length; i++) {
+        const q = squares[i], px = q.x + q.ox, py = q.y + q.oy;
+        x.globalAlpha = q.a;
+        x.fillStyle = q.c;
+        x.fillRect(px, py, q.s, q.s);
+        const l = litMap.get(i);
+        if (l) {
+          x.globalAlpha = l.a;
+          x.fillStyle = l.col;
+          x.fillRect(px, py, q.s, q.s);
+        }
+      }
+      x.globalAlpha = 1;
+    };
+
     const frame = (now: number) => {
       raf = 0;
       if (!visible || !squares.length) return;
-      const want = LIVE[variant] ?? 6; // each canvas picks its own squares at random, so no two move alike
+      const dt = prev ? Math.min(0.033, (now - prev) / 1000) : 0.016;
+      prev = now;
+      const want = LIVE[variant] ?? 6;
       while (lit.length < want && now - last > 1200 / want) {
         last += 1200 / want;
         if (now - last > 1200) last = now;
         lit.push({ i: Math.floor(Math.random() * squares.length), t0: now, dur: 900 + Math.random() * 2200, col: SWAP[Math.floor(Math.random() * SWAP.length)] });
       }
-      x.setTransform(1, 0, 0, 1, 0, 0);
-      x.drawImage(base, 0, 0);
-      x.scale(d, d);
-      for (let k = lit.length - 1; k >= 0; k--) {
-        const l = lit[k], p = (now - l.t0) / l.dur;
-        if (p >= 1) { lit.splice(k, 1); continue; }
-        const q = squares[l.i];
-        if (!q) continue;
-        x.globalAlpha = Math.sin(p * Math.PI);
-        x.fillStyle = l.col;
-        x.fillRect(q.x, q.y, q.s, q.s);
+      const R = Math.max(46, Math.min(90, W * 0.22));
+      for (const q of squares) {
+        // A little drift so the piece never sits still.
+        const wx = Math.sin(now / 1300 + q.ph) * 0.9, wy = Math.cos(now / 1700 + q.ph * 1.3) * 0.9;
+        let fx = (wx - q.ox) * 40, fy = (wy - q.oy) * 40;
+        if (pointer.on) {
+          const dx = q.x + q.s / 2 + q.ox - pointer.x, dy = q.y + q.s / 2 + q.oy - pointer.y, dist = Math.hypot(dx, dy);
+          if (dist < R && dist > 0.01) {
+            const push = (1 - dist / R) ** 2 * 9000;
+            fx += (dx / dist) * push;
+            fy += (dy / dist) * push;
+          }
+        }
+        q.vx = (q.vx + fx * dt) * 0.86;
+        q.vy = (q.vy + fy * dt) * 0.86;
+        q.ox += q.vx * dt * 10;
+        q.oy += q.vy * dt * 10;
       }
-      x.globalAlpha = 1;
+      paint(now);
       raf = requestAnimationFrame(frame);
     };
+    const start = () => {
+      if (visible && !reduce && !raf) {
+        prev = 0;
+        raf = requestAnimationFrame(frame);
+      }
+    };
+
+    build();
+    paint(performance.now());
+    const ro = new ResizeObserver(() => {
+      build();
+      paint(performance.now());
+    });
+    ro.observe(c);
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
-      if (visible && !reduce && !raf) raf = requestAnimationFrame(frame);
+      start();
     });
     io.observe(c);
+    const move = (e: PointerEvent) => {
+      const r = c.getBoundingClientRect();
+      pointer.x = e.clientX - r.left;
+      pointer.y = e.clientY - r.top;
+      pointer.on = true;
+    };
+    const leave = () => {
+      pointer.on = false;
+    };
+    c.addEventListener("pointermove", move);
+    c.addEventListener("pointerdown", move);
+    c.addEventListener("pointerleave", leave);
+    c.addEventListener("pointerup", (e) => e.pointerType !== "mouse" && leave());
     return () => {
       ro.disconnect();
       io.disconnect();
+      c.removeEventListener("pointermove", move);
+      c.removeEventListener("pointerdown", move);
+      c.removeEventListener("pointerleave", leave);
       if (raf) cancelAnimationFrame(raf);
     };
   }, [variant, height]);
-  return <canvas ref={ref} role="img" aria-label={label} style={{ width: "100%", height, display: "block" }} />;
+  return <canvas ref={ref} role="img" aria-label={label} style={{ width: "100%", height, display: "block", touchAction: "pan-y" }} />;
 }
