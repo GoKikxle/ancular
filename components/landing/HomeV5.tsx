@@ -148,7 +148,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
             <article className="h5-step">
               <div className="h5-canvas h5-canvas-step" style={{ backgroundImage: `url(${P}/surf-arcs.webp)`, backgroundSize: "125%" }}>
                 <div className="h5-card h5-qr">
-                  <div className="h5-qr-code" aria-hidden="true" />
+                  <svg viewBox="0 0 63 40" className="h5-barcode" aria-hidden="true" fill="#16141a" preserveAspectRatio="none"><rect x="0" width="1" height="40" /><rect x="3" width="1" height="40" /><rect x="6" width="2" height="40" /><rect x="9" width="1" height="40" /><rect x="11" width="1" height="40" /><rect x="14" width="2" height="40" /><rect x="18" width="1" height="40" /><rect x="20" width="2" height="40" /><rect x="25" width="1" height="40" /><rect x="28" width="1" height="40" /><rect x="30" width="1" height="40" /><rect x="32" width="1" height="40" /><rect x="35" width="1" height="40" /><rect x="37" width="1" height="40" /><rect x="40" width="1" height="40" /><rect x="43" width="1" height="40" /><rect x="47" width="1" height="40" /><rect x="50" width="2" height="40" /><rect x="53" width="1" height="40" /><rect x="55" width="2" height="40" /><rect x="59" width="1" height="40" /></svg>
                   <div>
                     <p className="h5-card-sm">Scan to find your photos</p>
                     <p className="h5-k">On the screens, seats and programme</p>
