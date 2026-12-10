@@ -34,6 +34,33 @@ const P_={
  sheet(c){const[x,W,H]=setup(c,360),r=rng(3),cs=9,cols=Math.floor(W/cs),rows=Math.floor(H/cs),hx=cols*.68,hy=rows*.42;
   for(let gx=0;gx<cols;gx++)for(let gy=0;gy<rows;gy++){const d=Math.hypot((gx-hx)/1.6,gy-hy);
    if(d<3.2&&r()<.85){sq(x,cs,gx,gy,r()<.7?P:P2);continue}
-   const v=r();sq(x,cs,gx,gy,v<.06?INK:v<.18?G1:v<.45?G2:G3,v<.45?1:.55)}}
+   const v=r();sq(x,cs,gx,gy,v<.06?INK:v<.18?G1:v<.45?G2:G3,v<.45?1:.55)}},
+ // ---- Stories ----
+ // 6 The evening: time runs left to right; columns are bursts of photos (arrival, first dance, speeches, party); your photos glow where you were caught
+ evening(c){const[x,W,H]=setup(c,300),r=rng(31),cs=9,cols=Math.floor(W/cs),rows=Math.floor(H/cs),base=rows-2;
+  const peaks=[[.12,.35],[.38,.95],[.55,.55],[.82,.8]];
+  for(let gx=0;gx<cols;gx++){const t=gx/cols;let h=.06;for(const[p,a]of peaks)h+=a*Math.exp(-((t-p)**2)/.0035);h=Math.min(1,h)*(rows-4)*(.75+r()*.25);
+   for(let k=0;k<h;k++){const gy=base-k;if(r()<.12)continue;let col=k<h*.5?INK:k<h*.8?G1:G2;
+    if(peaks.some(([p])=>Math.abs(t-p)<.025)&&k>h*.25&&k<h*.6&&r()<.55)col=r()<.7?P:P2;sq(x,cs,gx,gy,col)}}
+  for(let gx=0;gx<cols;gx++)sq(x,cs,gx,base+1,G3)},
+ // 7 Many cameras: three photographers' streams merge into one event
+ merge(c){const[x,W,H]=setup(c,300),r=rng(17),cs=9,cols=W/cs,rows=H/cs,seen=new Set();
+  const starts=[rows*.18,rows*.5,rows*.82];
+  for(let i=0;i<3000;i++){const s=starts[i%3],t=r(),gx=Math.round(t*cols),mid=s+(rows/2-s)*Math.min(1,t/.6)**1.6,sp=t<.6?2.2:2.2+(t-.6)*6,gy=Math.round(mid+gauss(r)*sp);
+   const k=gx+','+gy;if(seen.has(k))continue;seen.add(k);let col=t<.6?[INK,G1,G2][i%3]:(r()<.5?INK:G1);if(t>.72&&Math.abs(gy-rows/2)<1.5&&r()<.5)col=P;sq(x,cs,gx,gy,col)}},
+ // 8 The door: invite only. A walled field, one gap; guests line up, one is waiting
+ door(c){const[x,W,H]=setup(c,300),r=rng(41),cs=9,cols=Math.floor(W/cs),rows=Math.floor(H/cs),wx=Math.floor(cols*.55),gap=Math.floor(rows/2);
+  for(let gy=1;gy<rows-1;gy++)if(Math.abs(gy-gap)>1)sq(x,cs,wx,gy,INK);
+  for(let gx=wx+2;gx<cols-1;gx++)for(let gy=2;gy<rows-2;gy++)if(r()<.42)sq(x,cs,gx,gy,r()<.5?G1:G2);
+  for(let i=0;i<12;i++)sq(x,cs,wx-3-i*2,gap,i<4?G1:G2,i<4?1:.6);
+  for(let gy=gap-1;gy<=gap+1;gy++)sq(x,cs,wx,gy,P2,.35);sq(x,cs,wx-1,gap,P);
+  for(let i=0;i<60;i++)sq(x,cs,Math.floor(r()*(wx-4)),Math.floor(r()*rows),G3,.7)},
+ // 9 Shared: your album splits into small bundles that travel to friends
+ share(c){const[x,W,H]=setup(c,300),r=rng(29),cs=9,cols=W/cs,rows=H/cs,ox=Math.round(cols*.2),oy=Math.round(rows/2);
+  for(let gx=ox-3;gx<=ox+3;gx++)for(let gy=oy-3;gy<=oy+3;gy++)if(r()<.92)sq(x,cs,gx,gy,(gx+gy)%4?P:P2);
+  const ends=[[.62,.18],[.85,.42],[.7,.75],[.9,.85]];
+  for(const[ex,ey]of ends){const tx=ex*cols,ty=ey*rows;
+   for(let s=0;s<1;s+=.045){const gx=Math.round(ox+4+(tx-ox-4)*s),gy=Math.round(oy+(ty-oy)*s+Math.sin(s*Math.PI)*-2);if(r()<.6)sq(x,cs,gx,gy,s<.5?P2:G2,.8)}
+   for(let i=0;i<7;i++)sq(x,cs,Math.round(tx+gauss(r)*1.3),Math.round(ty+gauss(r)*1.3),i<3?P:INK)}}
 };
 document.querySelectorAll('canvas[data-p]').forEach(c=>P_[c.dataset.p](c));
