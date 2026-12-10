@@ -594,7 +594,6 @@ export function HomeV5({ currency }: { currency: Currency }) {
             <div className="h5-ctas justify-center">
               <Link href="/signup" className="h5-btn h5-btn-ink">
                 Start free
-                <span aria-hidden="true">→</span>
               </Link>
             </div>
           </div>
