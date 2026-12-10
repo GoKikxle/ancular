@@ -3164,7 +3164,9 @@ body {
 .h5-who-t { font-weight: 500; font-size: 1.4rem; line-height: 1.15; letter-spacing: -0.035em; }
 
 /* Privacy */
-.h5-privacy { border-radius: 24px; background-size: cover; background-position: center; padding: clamp(20px, 5vw, 64px); }
+.h5-dark-head { max-width: 640px; }
+.h5-privacy { border-radius: 24px; background-color: #1a1621; background-repeat: no-repeat; background-size: auto 115%; background-position: right 4% center; padding: clamp(20px, 5vw, 64px); }
+@media (max-width: 760px) { .h5-privacy { background-size: 340px auto; background-position: center bottom -20px; padding-bottom: 300px; } }
 .h5-privacy-in { max-width: 560px; padding: clamp(24px, 4vw, 44px); border-radius: 18px; background: rgba(239,237,235,.93); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 
 /* Pricing */

@@ -230,7 +230,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
             </p>
           </div>
 
-          <div className="h5-ripple" style={{ backgroundImage: `url(${P}/surf-plaster.webp)` }}>
+          <div className="h5-ripple" style={{ backgroundImage: `url(${P}/flow-marble.webp)` }}>
             <div className="h5-ripple-grid">
               <div className="h5-card h5-post" style={{ gridArea: "a" }}>
                 <div className="h5-post-head">
@@ -378,7 +378,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
         {/* ---------- Big crowds ---------- */}
         <section id="crowds" className="h5-dark scroll-mt-24" style={{ backgroundImage: `url(${P}/flow-plum.webp)` }}>
           <div className="h5-wrap h5-dark-in">
-            <div className="h5-split h5-split-mid">
+            <div className="h5-dark-head">
               <div>
                 <p className="h5-eyebrow h5-eyebrow-light">Festivals, conferences, block parties</p>
                 <h2 className="h5-h2 h5-left">Built for 15,000 guests, not 50.</h2>
@@ -387,8 +387,6 @@ export function HomeV5({ currency }: { currency: Currency }) {
                   for the night, and tells you when you&apos;ve shot enough.
                 </p>
               </div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${P}/stip-seed.webp`} alt="" className="h5-dark-art" />
             </div>
             <div className="h5-trio">
               <div>
@@ -509,7 +507,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
 
         {/* ---------- Privacy ---------- */}
         <section id="privacy" className="h5-wrap h5-sec scroll-mt-24">
-          <div className="h5-privacy" style={{ backgroundImage: `url(${P}/surf-plaster.webp)` }}>
+          <div className="h5-privacy" style={{ backgroundImage: `url(${P}/stip-seed.webp)` }}>
             <div className="h5-privacy-in">
               <p className="h5-eyebrow">Privacy</p>
               <h2 className="h5-h2 h5-left">Private by default, not by setting.</h2>

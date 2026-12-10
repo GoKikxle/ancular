@@ -18,7 +18,11 @@ function rng(seed: number) {
 }
 const gauss = (r: () => number) => (r() + r() + r() + r() - 2) / 2;
 
+// While a pattern is drawn, every square is noted here so the animation can light them up later.
+let REC: { x: number; y: number; s: number }[] | null = null;
+
 function sq(x: Ctx, cs: number, gx: number, gy: number, col: string, a = 1) {
+  if (REC) REC.push({ x: gx * cs, y: gy * cs, s: cs - (cs <= 4 ? 1 : 2) });
   x.globalAlpha = a;
   x.fillStyle = col;
   const gap = cs <= 4 ? 1 : 2;
@@ -132,25 +136,75 @@ DRAW.field = scaleDraw("field");
 
 export type PixelVariant = "crowd" | "merge" | "share" | "gather" | "small" | "room" | "field";
 
+/** How many squares are lit at once: a handful at a table, a constant shimmer across a field. */
+const LIVE: Record<string, number> = { small: 3, room: 10, field: 46, crowd: 8, merge: 6, share: 5, gather: 5 };
+
 export function PixelArt({ variant, height = 240, label }: { variant: PixelVariant; height?: number; label: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = ref.current;
     if (!c) return;
+    const x = c.getContext("2d");
+    if (!x) return;
+    const base = document.createElement("canvas");
+    let squares: { x: number; y: number; s: number }[] = [];
+    let W = 0, d = 1;
     const draw = () => {
-      const W = c.clientWidth, d = window.devicePixelRatio > 1 ? 2 : 1;
-      c.width = W * d;
-      c.height = height * d;
-      const x = c.getContext("2d");
-      if (!x) return;
-      x.scale(d, d);
-      x.clearRect(0, 0, W, height);
-      DRAW[variant](x, W, height);
+      W = c.clientWidth;
+      d = window.devicePixelRatio > 1 ? 2 : 1;
+      c.width = base.width = W * d;
+      c.height = base.height = height * d;
+      const b = base.getContext("2d");
+      if (!b) return;
+      b.scale(d, d);
+      REC = [];
+      DRAW[variant](b, W, height);
+      squares = REC;
+      REC = null;
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      x.drawImage(base, 0, 0);
     };
     draw();
     const ro = new ResizeObserver(draw);
     ro.observe(c);
-    return () => ro.disconnect();
+
+    // Faces being found: squares across the pattern turn purple, hold, and fade back.
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0, visible = false, last = 0;
+    const lit: { i: number; t0: number; dur: number; col: string }[] = [];
+    const frame = (now: number) => {
+      raf = 0;
+      if (!visible || !squares.length) return;
+      const want = LIVE[variant] ?? 6;
+      if (lit.length < want && now - last > 2400 / want) {
+        last = now;
+        lit.push({ i: Math.floor(Math.random() * squares.length), t0: now, dur: 1600 + Math.random() * 1400, col: Math.random() < 0.7 ? P : P2 });
+      }
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      x.drawImage(base, 0, 0);
+      x.scale(d, d);
+      for (let k = lit.length - 1; k >= 0; k--) {
+        const l = lit[k], p = (now - l.t0) / l.dur;
+        if (p >= 1) { lit.splice(k, 1); continue; }
+        const q = squares[l.i];
+        if (!q) continue;
+        x.globalAlpha = Math.sin(p * Math.PI);
+        x.fillStyle = l.col;
+        x.fillRect(q.x, q.y, q.s, q.s);
+      }
+      x.globalAlpha = 1;
+      raf = requestAnimationFrame(frame);
+    };
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !reduce && !raf) raf = requestAnimationFrame(frame);
+    });
+    io.observe(c);
+    return () => {
+      ro.disconnect();
+      io.disconnect();
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, [variant, height]);
   return <canvas ref={ref} role="img" aria-label={label} style={{ width: "100%", height, display: "block" }} />;
 }
