@@ -137,7 +137,7 @@ DRAW.field = scaleDraw("field");
 export type PixelVariant = "crowd" | "merge" | "share" | "gather" | "small" | "room" | "field";
 
 /** How many squares are lit at once: a handful at a table, a constant shimmer across a field. */
-const LIVE: Record<string, number> = { small: 3, room: 10, field: 46, crowd: 8, merge: 6, share: 5, gather: 5 };
+const LIVE: Record<string, number> = { small: 8, room: 30, field: 140, crowd: 20, merge: 16, share: 12, gather: 12 };
 
 export function PixelArt({ variant, height = 240, label }: { variant: PixelVariant; height?: number; label: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -176,9 +176,10 @@ export function PixelArt({ variant, height = 240, label }: { variant: PixelVaria
       raf = 0;
       if (!visible || !squares.length) return;
       const want = LIVE[variant] ?? 6;
-      if (lit.length < want && now - last > 2400 / want) {
-        last = now;
-        lit.push({ i: Math.floor(Math.random() * squares.length), t0: now, dur: 1600 + Math.random() * 1400, col: Math.random() < 0.7 ? P : P2 });
+      while (lit.length < want && now - last > 1200 / want) {
+        last += 1200 / want;
+        if (now - last > 1200) last = now;
+        lit.push({ i: Math.floor(Math.random() * squares.length), t0: now, dur: 1100 + Math.random() * 1300, col: Math.random() < 0.7 ? P : P2 });
       }
       x.setTransform(1, 0, 0, 1, 0, 0);
       x.drawImage(base, 0, 0);
@@ -190,6 +191,16 @@ export function PixelArt({ variant, height = 240, label }: { variant: PixelVaria
         if (!q) continue;
         x.globalAlpha = Math.sin(p * Math.PI);
         x.fillStyle = l.col;
+        x.fillRect(q.x, q.y, q.s, q.s);
+      }
+      // A search sweep: a soft band moves across the pattern, and the squares it passes flash purple.
+      const period = 4200, band = Math.max(18, W * 0.07), sx = ((now % period) / period) * (W + band * 4) - band * 2;
+      for (const q of squares) {
+        const dx = Math.abs(q.x - sx);
+        if (dx > band) continue;
+        const k = 1 - dx / band;
+        x.globalAlpha = k * k * 0.85;
+        x.fillStyle = (q.x * 7 + q.y * 13) % 5 < 1 ? P2 : P;
         x.fillRect(q.x, q.y, q.s, q.s);
       }
       x.globalAlpha = 1;
