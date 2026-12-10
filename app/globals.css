@@ -3031,7 +3031,6 @@ body {
 .h5-sub { margin-top: 20px; max-width: 56ch; font-size: 1.0625rem; line-height: 1.6; color: var(--mut5); }
 .h5-sub-light { color: rgba(255,255,255,.7); }
 .h5-eyebrow { display: inline-flex; align-items: center; gap: 10px; font: 500 12px/1 "Geist Mono Variable", ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--mut5); }
-.h5-eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--p5); }
 .h5-eyebrow-light { color: rgba(255,255,255,.6); }
 .h5-link { color: var(--ink5); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
 
@@ -3121,7 +3120,6 @@ body {
 @media (min-width: 1024px) { .h5-dark { margin-top: 160px; } }
 .h5-dark::after { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(26,23,22,.62); }
 .h5-dark-in { padding-top: 120px; padding-bottom: 104px; }
-.h5-dark .h5-eyebrow::before { background: #b9a3ff; }
 .h5-dark .h5-p { color: rgba(255,255,255,.66); }
 .h5-split-mid { align-items: center; }
 .h5-dark-art { width: min(100%, 420px); justify-self: center; border-radius: 22px; }
