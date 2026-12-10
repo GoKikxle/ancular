@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HomeView } from "@/components/landing/HomeView";
+import { HomeV5 } from "@/components/landing/HomeV5";
 
 /** The homepage in naira. Visitors in Nigeria see it at "/" (proxy.ts rewrites to it). */
 export const metadata: Metadata = {
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function HomeNaira() {
-  return <HomeView currency="NGN" />;
+  return <HomeV5 currency="NGN" />;
 }
