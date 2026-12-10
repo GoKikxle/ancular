@@ -3218,7 +3218,7 @@ body {
 .h5-reply { display: flex; gap: 10px; align-items: flex-start; padding: 14px; }
 .h5-reply-t { margin-top: 2px; font-size: 14.5px; line-height: 1.4; }
 .h5-av-1 { background: #e6dcff; color: #5a3dc9; } .h5-av-2 { background: #fde2c8; color: #9a5a12; } .h5-av-3 { background: #d8efe3; color: #1f7a45; }
-.h5-core { text-align: center; padding: 26px 22px; box-shadow: 0 0 0 1px rgba(20,10,40,.08), 0 0 0 10px rgba(123,85,234,.10), 0 0 0 22px rgba(123,85,234,.05), 0 30px 60px -24px rgba(20,10,40,.5); }
+.h5-core { text-align: center; padding: 26px 22px; box-shadow: 0 0 0 1px rgba(20,10,40,.05), 0 0 0 10px rgba(255,255,255,.45), 0 0 0 22px rgba(255,255,255,.22), 0 30px 60px -24px rgba(20,10,40,.5); }
 .h5-core .h5-card-title { font-size: 1.6rem; }
 .h5-story { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
 .h5-story-ring { flex: none; width: 48px; height: 48px; padding: 2px; border-radius: 99px; background: conic-gradient(#7b55ea, #e9b44c, #e85d8a, #7b55ea); }
