@@ -304,7 +304,6 @@ export function HomeV5({ currency }: { currency: Currency }) {
               </div>
             </div>
           </div>
-          <p className="h5-foot">Illustration. Names, posts and numbers are examples.</p>
 
           <ol className="h5-chain">
             <li>
