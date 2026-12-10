@@ -541,7 +541,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
               </p>
               <p className="h5-p">One event, up to {n(PASS_UPLOADS)} photos. No subscription.</p>
             </div>
-            <div className="h5-price h5-price-hi" style={{ backgroundImage: `url(${P}/sky-night.webp)` }}>
+            <div className="h5-price h5-price-hi" style={{ backgroundImage: `linear-gradient(rgba(26,22,33,.55), rgba(26,22,33,.55)), url(${P}/flow-plum.webp)` }}>
               <p className="h5-card-sm">Pro</p>
               <p className="h5-price-amt">
                 {money(price.pro.month)}
