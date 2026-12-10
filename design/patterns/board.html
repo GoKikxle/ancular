@@ -1,0 +1,58 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Ancular pattern library v0</title>
+<style>
+:root{--ink:#111;--paper:#f6f4ef;--p:#7b55ea;--mut:#6b6760}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 Inter,sans-serif;padding:56px 64px}
+h1{font:400 64px/1.02 "DejaVu Serif",Georgia,serif;letter-spacing:-.03em}
+h2{font:400 34px/1.1 "DejaVu Serif",Georgia,serif;letter-spacing:-.02em;margin:72px 0 6px}
+.lab{font:12px/1 "DejaVu Sans Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.lab::before{content:"";display:inline-block;width:7px;height:7px;border-radius:9px;background:var(--p);margin-right:9px;vertical-align:1px}
+p.d{color:var(--mut);max-width:720px;margin-bottom:22px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tile{position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background-size:cover;background-position:center}
+.sq{aspect-ratio:1/1}
+.card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:66%;background:#fff;border-radius:14px;padding:18px 18px 16px;box-shadow:0 20px 50px -18px rgba(30,20,60,.45)}
+.card .host{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center}
+.ver{background:#ece7fb;color:var(--p);border-radius:20px;padding:1px 7px;font-size:11px}
+.card .ev{font:400 22px/1.15 "DejaVu Serif",serif;margin:8px 0 2px;letter-spacing:-.01em}
+.card .dt{font-size:12px;color:var(--mut)}
+.btn{margin-top:14px;background:var(--p);color:#fff;border-radius:10px;padding:10px;text-align:center;font-weight:600;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px}
+.grid i{aspect-ratio:1;border-radius:4px;background:linear-gradient(135deg,#d9cff7,#b7a6ee)}
+.term{position:absolute;left:7%;right:7%;bottom:7%;background:#1b1a1f;color:#e9e6f5;border-radius:12px;padding:14px 16px;font:12.5px/1.75 "DejaVu Sans Mono",monospace}
+.term .m{color:#8d88a0}.term .ok{color:#b9a5ff}.term .y{color:#f2c94c}
+.cap{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--mut)}
+.sw{display:flex;gap:10px;margin-top:20px}.sw div{width:120px;height:64px;border-radius:10px;padding:8px;font:11px "DejaVu Sans Mono";color:#fff}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;margin-top:28px}
+</style></head><body>
+<div class="lab">Ancular · pattern library · v0 draft</div>
+<div class="hero">
+ <div><h1>Found in<br>the crowd.</h1>
+ <p class="d" style="margin-top:18px;font-size:18px">Thousands of dots, one of them is you. Every asset in the system tells that story: a crowd in grain, one person in purple.</p>
+ <div class="sw"><div style="background:#111">Ink #111</div><div style="background:#f6f4ef;color:#111;border:1px solid #ddd">Paper #F6F4EF</div><div style="background:#7b55ea">Found #7B55EA</div><div style="background:#e9b44c">Gold #E9B44C</div></div></div>
+ <div class="tile sq" style="background-image:url(stip-3-crowd.jpg);border-radius:22px"></div>
+</div>
+
+<h2>01 · Event air</h2><p class="d">Painted, impasto backdrops of the light at events. They frame real product UI, never stand in for it.</p>
+<div class="row">
+ <div class="tile" style="background-image:url(air-1-dusk.jpg)"><div class="card"><div class="host">Grace Studios <span class="ver">Verified</span></div><div class="ev">Tolu &amp; Dami's wedding</div><div class="dt">Sat 14 Dec · Eko Hotel</div><div class="btn">Find my photos</div></div></div>
+ <div class="tile" style="background-image:url(air-2-haze.jpg)"><div class="card"><div class="host">Your photos · Mainland Block Party</div><div class="ev">38 photos of you</div><div class="grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+ <div class="tile" style="background-image:url(air-3-lagoon.jpg)"><div class="card"><div class="host">Host dashboard</div><div class="ev">4,212 photos uploaded</div><div class="dt">2,904 guests matched · 0 shown to strangers</div></div></div>
+</div>
+<div class="cap"><span>Dusk lights</span><span>Stage haze</span><span>Waterside (redo as Lagos, reads as Venice)</span></div>
+
+<h2>02 · Fabric relief</h2><p class="d">Close-up textures from the events we serve: aso-ebi lace, gele folds, embossed paper. Quiet backgrounds for "how it works" cards.</p>
+<div class="row">
+ <div class="tile sq" style="background-image:url(lace-1-asoebi.jpg)"><div class="term"><span class="m">/upload</span><br>└ 4,212 photos · Day 1 and 2<br>› faces found as each photo lands<br><span class="y">✦</span> ready the same evening</div></div>
+ <div class="tile sq" style="background-image:url(lace-2-gele.jpg)"><div class="term"><span class="m">/selfie</span><br>└ one photo, sent to AWS only<br>› not stored<br><span class="ok">✓ 38 matches</span></div></div>
+ <div class="tile sq" style="background-image:url(lace-3-paper.jpg)"><div class="term"><span class="m">/album</span><br><span class="ok">✓ saved to your account</span><br><span class="ok">✓ only you can see it</span><br><span class="ok">✓ download or share</span></div></div>
+</div>
+
+<h2>03 · Stipple objects</h2><p class="d">Engraving-style drawings made of dots, on soft flat colour. Spot art for features, pricing and empty states. The crowd is the signature.</p>
+<div class="row">
+ <div class="tile sq" style="background-image:url(stip-1-camera.jpg)"></div>
+ <div class="tile sq" style="background-image:url(stip-2-bouquet.jpg)"></div>
+ <div class="tile sq" style="background-image:url(stip-3-crowd.jpg)"></div>
+</div>
+<div class="cap"><span>Photographers</span><span>Weddings</span><span>Big crowds · signature</span></div>
+</body></html>
