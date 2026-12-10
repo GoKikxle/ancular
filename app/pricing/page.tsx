@@ -21,7 +21,7 @@ export default async function PricingPage() {
   const billingOn = !!process.env.STRIPE_SECRET_KEY;
 
   return (
-    <div className="lp">
+    <div className="lp h5">
       <MarketingHeader base="/" />
       <main>
         <section className="lp-align pb-20 pt-12 md:pb-28 md:pt-20">
