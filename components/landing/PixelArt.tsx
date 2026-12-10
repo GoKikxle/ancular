@@ -137,7 +137,9 @@ DRAW.field = scaleDraw("field");
 export type PixelVariant = "crowd" | "merge" | "share" | "gather" | "small" | "room" | "field";
 
 /** How many squares are lit at once: a handful at a table, a constant shimmer across a field. */
-const LIVE: Record<string, number> = { small: 8, room: 30, field: 140, crowd: 20, merge: 16, share: 12, gather: 12 };
+const LIVE: Record<string, number> = { small: 10, room: 40, field: 180, crowd: 24, merge: 18, share: 14, gather: 14 };
+/** Colours a square can turn as it changes: purple most often, then the inks and greys. */
+const SWAP = [P, P, P, P2, P2, INK, INK, G1, G2];
 
 export function PixelArt({ variant, height = 240, label }: { variant: PixelVariant; height?: number; label: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -175,11 +177,11 @@ export function PixelArt({ variant, height = 240, label }: { variant: PixelVaria
     const frame = (now: number) => {
       raf = 0;
       if (!visible || !squares.length) return;
-      const want = LIVE[variant] ?? 6;
+      const want = LIVE[variant] ?? 6; // each canvas picks its own squares at random, so no two move alike
       while (lit.length < want && now - last > 1200 / want) {
         last += 1200 / want;
         if (now - last > 1200) last = now;
-        lit.push({ i: Math.floor(Math.random() * squares.length), t0: now, dur: 1100 + Math.random() * 1300, col: Math.random() < 0.7 ? P : P2 });
+        lit.push({ i: Math.floor(Math.random() * squares.length), t0: now, dur: 900 + Math.random() * 2200, col: SWAP[Math.floor(Math.random() * SWAP.length)] });
       }
       x.setTransform(1, 0, 0, 1, 0, 0);
       x.drawImage(base, 0, 0);
@@ -191,16 +193,6 @@ export function PixelArt({ variant, height = 240, label }: { variant: PixelVaria
         if (!q) continue;
         x.globalAlpha = Math.sin(p * Math.PI);
         x.fillStyle = l.col;
-        x.fillRect(q.x, q.y, q.s, q.s);
-      }
-      // A search sweep: a soft band moves across the pattern, and the squares it passes flash purple.
-      const period = 4200, band = Math.max(18, W * 0.07), sx = ((now % period) / period) * (W + band * 4) - band * 2;
-      for (const q of squares) {
-        const dx = Math.abs(q.x - sx);
-        if (dx > band) continue;
-        const k = 1 - dx / band;
-        x.globalAlpha = k * k * 0.85;
-        x.fillStyle = (q.x * 7 + q.y * 13) % 5 < 1 ? P2 : P;
         x.fillRect(q.x, q.y, q.s, q.s);
       }
       x.globalAlpha = 1;
