@@ -557,7 +557,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
               <p className="h5-p">{LIMITS.premium.eventsPerMonth} events a month for busy studios, with a 1 TB library.</p>
             </div>
           </div>
-          <p className="h5-sub mt-6 text-center">
+          <p className="h5-sub mx-auto mt-6 text-center">
             Enterprise for large organisations.{" "}
             <Link href="/pricing" className="h5-link">
               See all plans
