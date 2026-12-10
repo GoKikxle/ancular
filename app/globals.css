@@ -3096,7 +3096,7 @@ body {
 .h5-qr-code { flex: none; width: 64px; height: 64px; border-radius: 8px; background:
   conic-gradient(from 90deg at 3px 3px, #16141a 25%, transparent 0) 0 0 / 9px 9px,
   linear-gradient(#fff,#fff); box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 6px #16141a; }
-.h5-barcode { flex: none; width: 76px; height: 44px; }
+.h5-qr-svg { flex: none; width: 64px; height: 64px; padding: 4px; background: #fff; }
 .h5-match { display: flex; align-items: center; gap: 12px; width: min(100%, 340px); }
 .h5-match-face { flex: none; width: 44px; height: 44px; border-radius: 99px; background: #efebfb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b55ea' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='12' cy='10' r='4'/%3E%3Cpath d='M5 20c1.6-3.5 4.4-5 7-5s5.4 1.5 7 5'/%3E%3C/svg%3E") center / 24px no-repeat; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--p5); }
 .h5-shares { width: min(100%, 340px); display: grid; gap: 4px; padding: 10px; }
