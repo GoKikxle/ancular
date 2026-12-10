@@ -481,19 +481,24 @@ export function HomeV5({ currency }: { currency: Currency }) {
         {/* ---------- Who it's for ---------- */}
         <section className="h5-wrap h5-sec">
           <div className="h5-center">
-            <p className="h5-eyebrow">Who it&apos;s for</p>
-            <h2 className="h5-h2">Anyone whose event is worth talking about.</h2>
+            <p className="h5-eyebrow">Any size</p>
+            <h2 className="h5-h2">From fifty guests to fifty thousand.</h2>
+            <p className="h5-sub">
+              The bigger the crowd, the harder it is to find yourself in the photos. Ancular finds everyone, every
+              time, whether it&apos;s a garden party or a stadium.
+            </p>
           </div>
           <div className="h5-who">
             {(
               [
-                ["Brands and conferences", "Every attendee leaves with photos worth posting, and your name on all of them.", "share", "Squares spreading out from one album to friends"],
-                ["Festivals and big crowds", "One QR code on the big screen. Thousands of people, each found in seconds.", "crowd", "A crowd of squares with a few in purple"],
-                ["Photographers and studios", "Many cameras, one delivery. The whole shoot in guests' hands the same night.", "merge", "Three streams of squares merging into one"],
+                ["Dozens", "Close gatherings", "Weddings, birthdays and family days. Every friend and every aunt leaves with the photos they're in, before the cake is cut.", "small", "A small cluster of squares, several in purple"],
+                ["Hundreds to thousands", "Brands, organisations and conferences", "Launches, summits and staff events. A full room, every attendee with their own photos and your name on the page.", "room", "Rows of squares facing a stage, a few in purple"],
+                ["Tens of thousands", "Festivals and big crowds", "Concerts, block parties and city-wide celebrations. One QR code on the big screen, and every face in the crowd is found.", "field", "A field of tiny squares stretching to the edges, with purple ones scattered through it"],
               ] as const
-            ).map(([t, d, v, label]) => (
+            ).map(([size, t, d, v, label]) => (
               <div key={t} className="h5-who-item">
                 <PixelArt variant={v} height={220} label={label} />
+                <p className="h5-who-size">{size}</p>
                 <h3 className="h5-who-t">{t}</h3>
                 <p className="h5-p">{d}</p>
               </div>

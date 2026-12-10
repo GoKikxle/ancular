@@ -21,7 +21,8 @@ const gauss = (r: () => number) => (r() + r() + r() + r() - 2) / 2;
 function sq(x: Ctx, cs: number, gx: number, gy: number, col: string, a = 1) {
   x.globalAlpha = a;
   x.fillStyle = col;
-  x.fillRect(gx * cs, gy * cs, cs - 2, cs - 2);
+  const gap = cs <= 4 ? 1 : 2;
+  x.fillRect(gx * cs, gy * cs, cs - gap, cs - gap);
   x.globalAlpha = 1;
 }
 
@@ -83,7 +84,53 @@ const DRAW: Record<string, (x: Ctx, W: number, H: number) => void> = {
   },
 };
 
-export type PixelVariant = "crowd" | "merge" | "share" | "gather";
+/** Scale: a close gathering, a full room, a field of thousands. Purple squares are the guests finding themselves. */
+function scaleDraw(kind: "small" | "room" | "field") {
+  return (x: Ctx, W: number, H: number) => {
+    const r = rng(kind === "small" ? 7 : kind === "room" ? 13 : 19);
+    if (kind === "small") {
+      // A few dozen photos: a loose round gathering, like guests around one table.
+      const cs = 12, cx = Math.floor(W / cs / 2), cy = Math.floor(H / cs / 2);
+      for (let gy = cy - 6; gy <= cy + 6; gy++)
+        for (let gx = cx - 9; gx <= cx + 9; gx++) {
+          const d = Math.hypot((gx - cx) / 1.45, gy - cy);
+          if (d > 6.2 || r() < (d > 4.6 ? 0.55 : 0.18)) continue;
+          const v = r();
+          sq(x, cs, gx, gy, v < 0.1 ? P : v < 0.14 ? P2 : d < 2.5 ? INK : d < 4.4 ? G1 : G2);
+        }
+      return;
+    }
+    if (kind === "room") {
+      // Hundreds, in rows: an audience facing a stage.
+      const cs = 8, cols = Math.floor(W / cs), rows = Math.floor(H / cs), top = 4;
+      for (let gx = Math.floor(cols * 0.3); gx < Math.floor(cols * 0.7); gx++) sq(x, cs, gx, 1, INK);
+      for (let gy = top; gy < rows - 1; gy++) {
+        const row = gy - top, half = Math.floor(cols * 0.22 + row * 0.9);
+        for (let gx = Math.floor(cols / 2 - half); gx < Math.floor(cols / 2 + half); gx++) {
+          if (gx < 0 || gx >= cols || (gx === Math.floor(cols / 2) && row % 2 === 0) || r() < 0.12) continue;
+          const v = r();
+          sq(x, cs, gx, gy, v < 0.045 ? P : v < 0.06 ? P2 : v < 0.35 ? INK : v < 0.7 ? G1 : G2);
+        }
+      }
+      return;
+    }
+    // Tens of thousands: a field to the edges, thinning into the distance.
+    const cs = 4, cols = Math.floor(W / cs), rows = Math.floor(H / cs);
+    for (let gy = 0; gy < rows; gy++) {
+      const depth = gy / rows;
+      for (let gx = 0; gx < cols; gx++) {
+        if (r() > 0.35 + depth * 0.6) continue;
+        const v = r();
+        sq(x, cs, gx, gy, v < 0.018 ? P : v < 0.024 ? P2 : depth < 0.3 ? (v < 0.5 ? G2 : G3) : depth < 0.65 ? (v < 0.5 ? G1 : G2) : v < 0.55 ? INK : G1, 1);
+      }
+    }
+  };
+}
+DRAW.small = scaleDraw("small");
+DRAW.room = scaleDraw("room");
+DRAW.field = scaleDraw("field");
+
+export type PixelVariant = "crowd" | "merge" | "share" | "gather" | "small" | "room" | "field";
 
 export function PixelArt({ variant, height = 240, label }: { variant: PixelVariant; height?: number; label: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
