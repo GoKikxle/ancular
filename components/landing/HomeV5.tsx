@@ -149,7 +149,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
             </article>
 
             <article className="h5-step">
-              <div className="h5-canvas h5-canvas-step" style={{ backgroundImage: `url(${P}/sky-night.webp)` }}>
+              <div className="h5-canvas h5-canvas-step" style={{ backgroundImage: `url(${P}/surf-arcs.webp)`, backgroundSize: "125%" }}>
                 <div className="h5-card h5-qr">
                   <div className="h5-qr-code" aria-hidden="true" />
                   <div>
@@ -169,7 +169,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
             </article>
 
             <article className="h5-step">
-              <div className="h5-canvas h5-canvas-step" style={{ backgroundImage: `url(${P}/sky-palms.webp)` }}>
+              <div className="h5-canvas h5-canvas-step" style={{ backgroundImage: `url(${P}/surf-flutes.webp)`, backgroundSize: "130%" }}>
                 <div className="h5-card h5-match">
                   <div className="h5-match-face" aria-hidden="true" />
                   <div className="flex-1">
@@ -190,7 +190,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
             </article>
 
             <article className="h5-step">
-              <div className="h5-canvas h5-canvas-step" style={{ backgroundImage: `url(${P}/sky-day.webp)` }}>
+              <div className="h5-canvas h5-canvas-step" style={{ backgroundImage: `url(${P}/surf-terraces.webp)` }}>
                 <div className="h5-card h5-shares">
                   {[
                     ["Amaka", "saved 12"],
@@ -592,7 +592,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
 
         {/* ---------- Closing ---------- */}
         <section className="h5-wrap h5-sec">
-          <div className="h5-close" style={{ backgroundImage: `url(${P}/sky-palms.webp)` }}>
+          <div className="h5-close" style={{ backgroundImage: `url(${P}/sky-day.webp)` }}>
             <h2 className="h5-display h5-display-sm">Give every guest their photos tonight.</h2>
             <div className="h5-ctas justify-center">
               <Link href="/signup" className="h5-btn h5-btn-ink">
