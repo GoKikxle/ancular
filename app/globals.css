@@ -3221,3 +3221,6 @@ body {
 
 /* Pricing on the paper background: the plan frames take a deeper shade of the same warm paper, not a cool grey. */
 .h5 .pc-card:not([data-highlight="true"]) { background: #e2dfdb; }
+/* Hero buttons share one width, set by the longer label. */
+.h5-hero-text .h5-ctas { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.h5-hero-text .h5-ctas .h5-btn { justify-content: center; }
