@@ -1,0 +1,493 @@
+import Link from "next/link";
+import { MarketingFooter } from "@/components/landing/MarketingFooter";
+import { MarketingHeader } from "@/components/landing/MarketingHeader";
+import { FaqList } from "@/components/marketing/FaqList";
+import { HOME_FAQS } from "@/components/marketing/faqs";
+import { LIMITS, PASS_UPLOADS, PRICES, TRIAL_DAYS, TRIAL_PHOTOS, formatMoney, n, type Currency } from "@/lib/plans";
+
+/**
+ * Homepage v5 (Dec 2026). One story: the photos from your event become the marketing for
+ * your event. Serif headlines on paper, Ancular's own UI laid on the pattern library
+ * (painted skies, flows, surfaces, stipple), and real photos only where a guest would see them.
+ * "/" is in pounds; Nigerian visitors get naira at /ng (see proxy.ts).
+ */
+
+const P = "/landing/p";
+const THUMBS = ["/landing/hero/32333369.webp", "/landing/hero/32333364.webp", "/landing/hero/32333376.webp", "/landing/hero/32333372.webp"];
+
+function Check() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <circle cx="8" cy="8" r="8" fill="#e6e0fb" />
+      <path d="m4.8 8.2 2.1 2.1 4.3-4.6" fill="none" stroke="#5a3dc9" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function HomeV5({ currency }: { currency: Currency }) {
+  const price = PRICES[currency];
+  const money = (x: number) => formatMoney(x, currency);
+
+  return (
+    <div className="lp h5">
+      <MarketingHeader />
+
+      <main>
+        {/* ---------- Hero ---------- */}
+        <section className="h5-hero">
+          <div className="h5-wrap h5-hero-text">
+            <p className="h5-eyebrow">Event photo delivery</p>
+            <h1 className="h5-display">
+              Your event, in every
+              <br /> guest&apos;s camera roll.
+            </h1>
+            <p className="h5-lead">
+              Ancular hands each guest their own photos the same night, on a page with your name on it. They save
+              them, post them and tag you. Your event keeps reaching people long after the lights go down.
+            </p>
+            <div className="h5-ctas">
+              <Link href="/signup" className="h5-btn h5-btn-ink">
+                Start your first event free
+                <span aria-hidden="true">→</span>
+              </Link>
+              <a href="mailto:hello@ancular.com?subject=Ancular%20for%20our%20events" className="h5-btn h5-btn-line">
+                Talk to us
+              </a>
+            </div>
+            <ul className="h5-ticks">
+              <li>
+                <Check /> No card needed
+              </li>
+              <li>
+                <Check /> Guests don&apos;t install anything
+              </li>
+              <li>
+                <Check /> Ready the same night
+              </li>
+            </ul>
+          </div>
+
+          <div className="h5-wrap">
+            <div className="h5-canvas h5-canvas-hero" style={{ backgroundImage: `url(${P}/sky-dusk.webp)` }}>
+              <div className="h5-hero-ui">
+                <div className="h5-card h5-invite h5-rise" style={{ animationDelay: ".2s" }}>
+                  <p className="h5-k">
+                    Grace Studios <span className="h5-chip">Verified</span>
+                  </p>
+                  <p className="h5-card-title">Tolu &amp; Dami&apos;s wedding</p>
+                  <p className="h5-k">Sat 14 Dec · Eko Hotel</p>
+                  <span className="h5-ui-btn h5-ui-btn-purple">Find my photos</span>
+                </div>
+                <div className="h5-card h5-result h5-rise" style={{ animationDelay: ".7s" }}>
+                  <p className="h5-k">Your photos</p>
+                  <p className="h5-card-title">38 photos of you</p>
+                  <div className="h5-thumbs">
+                    {THUMBS.map((t) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img key={t} src={t} alt="" />
+                    ))}
+                  </div>
+                  <span className="h5-ui-btn">Save all 38</span>
+                </div>
+                <div className="h5-card h5-toast h5-rise" style={{ animationDelay: "1.3s" }}>
+                  <span className="h5-toast-ic" aria-hidden="true">↗</span>
+                  <div>
+                    <p className="h5-toast-t">Ada shared 6 photos</p>
+                    <p className="h5-k">Tagged @gracestudios · 9:48 PM</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- The gap ---------- */}
+        <section className="h5-wrap h5-sec h5-center">
+          <p className="h5-eyebrow">The gap</p>
+          <h2 className="h5-h2">
+            Thousands of great photos.
+            <br /> Almost none of them seen.
+          </h2>
+          <p className="h5-sub">
+            A gallery link goes out a week later. Guests won&apos;t scroll through 4,000 photos to find the six
+            they&apos;re in, so they never post them, and the best marketing your event produced sits in a folder.
+          </p>
+        </section>
+
+        {/* ---------- The loop ---------- */}
+        <section id="how-it-works" className="h5-wrap h5-sec scroll-mt-24">
+          <div className="h5-center">
+            <p className="h5-eyebrow">How it works</p>
+            <h2 className="h5-h2">From the shutter to their feed, in one night.</h2>
+          </div>
+
+          <div className="h5-steps">
+            <article className="h5-step">
+              <div className="h5-canvas h5-canvas-step" style={{ backgroundImage: `url(${P}/surf-paper.webp)` }}>
+                <div className="h5-card h5-upload">
+                  <div className="flex items-baseline justify-between">
+                    <p className="h5-card-sm">Uploading · Main stage</p>
+                    <p className="h5-k">4,212 photos</p>
+                  </div>
+                  <div className="h5-bar">
+                    <span style={{ width: "72%" }} />
+                  </div>
+                  <p className="h5-k">Faces found as each photo lands</p>
+                </div>
+              </div>
+              <div className="h5-step-body">
+                <p className="h5-step-n">01</p>
+                <h3 className="h5-h3">Upload as you shoot</h3>
+                <p className="h5-p">
+                  Your photographers upload through the night, from one camera or ten. Every face is found as each
+                  photo arrives.
+                </p>
+              </div>
+            </article>
+
+            <article className="h5-step">
+              <div className="h5-canvas h5-canvas-step" style={{ backgroundImage: `url(${P}/sky-night.webp)` }}>
+                <div className="h5-card h5-qr">
+                  <div className="h5-qr-code" aria-hidden="true" />
+                  <div>
+                    <p className="h5-card-sm">Scan to find your photos</p>
+                    <p className="h5-k">On the screens, seats and programme</p>
+                  </div>
+                </div>
+              </div>
+              <div className="h5-step-body">
+                <p className="h5-step-n">02</p>
+                <h3 className="h5-h3">Share one link</h3>
+                <p className="h5-p">
+                  Put the QR code on the big screen and the seat cards. Guests join while they&apos;re still in the
+                  room, with your name on the page.
+                </p>
+              </div>
+            </article>
+
+            <article className="h5-step">
+              <div className="h5-canvas h5-canvas-step" style={{ backgroundImage: `url(${P}/sky-palms.webp)` }}>
+                <div className="h5-card h5-match">
+                  <div className="h5-match-face" aria-hidden="true" />
+                  <div className="flex-1">
+                    <p className="h5-card-sm">Selfie matched</p>
+                    <p className="h5-k">38 of 4,212 photos</p>
+                  </div>
+                  <span className="h5-chip h5-chip-green">Done</span>
+                </div>
+              </div>
+              <div className="h5-step-body">
+                <p className="h5-step-n">03</p>
+                <h3 className="h5-h3">Guests take one selfie</h3>
+                <p className="h5-p">
+                  And see only the photos they&apos;re in. Nobody scrolls through strangers, and nobody else sees
+                  theirs.
+                </p>
+              </div>
+            </article>
+
+            <article className="h5-step">
+              <div className="h5-canvas h5-canvas-step" style={{ backgroundImage: `url(${P}/sky-day.webp)` }}>
+                <div className="h5-card h5-shares">
+                  {[
+                    ["Amaka", "saved 12"],
+                    ["Tobi", "shared 4"],
+                    ["Ruth", "saved 21"],
+                  ].map(([who, what]) => (
+                    <div key={who} className="h5-share-row">
+                      <span className="h5-avatar">{who[0]}</span>
+                      <span className="flex-1 text-[13.5px]">
+                        <b className="font-semibold">{who}</b> {what}
+                      </span>
+                      <span className="h5-k">now</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="h5-step-body">
+                <p className="h5-step-n">04</p>
+                <h3 className="h5-h3">They post it for you</h3>
+                <p className="h5-p">
+                  Full-quality photos, saved and shared the same night. Every post is your event, seen by people who
+                  weren&apos;t there.
+                </p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        {/* ---------- For brands: results ---------- */}
+        <section className="h5-wrap h5-sec">
+          <div className="h5-split">
+            <div>
+              <p className="h5-eyebrow">For brands and organisers</p>
+              <h2 className="h5-h2 h5-left">Know what your event actually reached.</h2>
+              <p className="h5-sub h5-left">
+                See how many guests joined, found their photos and saved them, live while the event is on. Your logo,
+                colours and a verified badge on every guest page, so the credit comes back to you.
+              </p>
+              <ul className="h5-list">
+                <li>Live numbers for uploads, guests, matches and saves</li>
+                <li>Your brand on the invite and every guest&apos;s album</li>
+                <li>Verified organiser badge, so guests trust the link</li>
+                <li>Approve guests yourself for private events</li>
+              </ul>
+            </div>
+            <div className="h5-canvas h5-canvas-tall" style={{ backgroundImage: `url(${P}/flow-cream.webp)` }}>
+              <div className="h5-card h5-dash">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <p className="h5-k">
+                      Grace Studios <span className="h5-chip">Verified</span>
+                    </p>
+                    <p className="h5-card-title">TechFest Lagos · Day 2</p>
+                  </div>
+                  <span className="h5-chip h5-chip-green">Live</span>
+                </div>
+                <div className="h5-stats">
+                  {[
+                    ["4,212", "photos uploaded"],
+                    ["2,904", "guests joined"],
+                    ["1,906", "found their photos"],
+                    ["6,311", "photos saved"],
+                  ].map(([v, l]) => (
+                    <div key={l} className="h5-stat">
+                      <p className="h5-stat-v">{v}</p>
+                      <p className="h5-k">{l}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- Big crowds ---------- */}
+        <section id="crowds" className="h5-dark scroll-mt-24" style={{ backgroundImage: `url(${P}/flow-plum.webp)` }}>
+          <div className="h5-wrap h5-dark-in">
+            <div className="h5-split h5-split-mid">
+              <div>
+                <p className="h5-eyebrow h5-eyebrow-light">Festivals, conferences, block parties</p>
+                <h2 className="h5-h2 h5-left">Built for 15,000 guests, not 50.</h2>
+                <p className="h5-sub h5-left h5-sub-light">
+                  Big crowds only pay off if people join while they&apos;re still there. Ancular gives your team a plan
+                  for the night, and tells you when you&apos;ve shot enough.
+                </p>
+              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`${P}/stip-seed.webp`} alt="" className="h5-dark-art" />
+            </div>
+            <div className="h5-trio">
+              <div>
+                <h3 className="h5-h3">A guide for the night</h3>
+                <p className="h5-p">What to put on the screens, a script for your MC, and print ideas from hand fans to seat cards.</p>
+              </div>
+              <div>
+                <h3 className="h5-h3">A coverage check</h3>
+                <p className="h5-p">Faces found against the crowd you expected, so the back rows aren&apos;t forgotten.</p>
+              </div>
+              <div>
+                <h3 className="h5-h3">Join now, photos later</h3>
+                <p className="h5-p">Guests sign up on the night and get an email the moment their photos are ready.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- Library ---------- */}
+        <section id="library" className="h5-wrap h5-sec scroll-mt-24">
+          <div className="h5-center">
+            <p className="h5-eyebrow">Photo library</p>
+            <h2 className="h5-h2">Every shoot in one place. Not scattered across Google Drive.</h2>
+            <p className="h5-sub">
+              Keep your work in collections and albums, then send the photos you choose to any event. No exporting, no
+              re-uploading.
+            </p>
+          </div>
+          <div className="h5-canvas h5-canvas-wide" style={{ backgroundImage: `url(${P}/surf-lace.webp)` }}>
+            <div className="h5-card h5-lib">
+              <aside className="h5-lib-side">
+                <p className="h5-k uppercase tracking-wide">Collections</p>
+                <p className="h5-lib-c h5-lib-on">
+                  <i style={{ background: "#c9b6ff" }} /> Mainland Block Party
+                </p>
+                <p className="h5-lib-a">Main stage</p>
+                <p className="h5-lib-a">Photo booth</p>
+                <p className="h5-lib-c">
+                  <i style={{ background: "#f3cf8c" }} /> Tolu &amp; Dami
+                </p>
+                <p className="h5-lib-c">
+                  <i style={{ background: "#bfe6d6" }} /> TechFest Lagos
+                </p>
+                <div className="mt-7">
+                  <div className="h5-bar">
+                    <span style={{ width: "36%" }} />
+                  </div>
+                  <p className="h5-k">182 GB of 500 GB</p>
+                </div>
+              </aside>
+              <div className="h5-lib-main">
+                <p className="h5-k">Library › Mainland Block Party</p>
+                <p className="h5-card-title">Mainland Block Party</p>
+                <div className="h5-albums">
+                  {[
+                    ["Main stage", "1,240", `${P}/sky-night.webp`],
+                    ["Photo booth", "386", `${P}/sky-dusk.webp`],
+                    ["Backstage", "212", `${P}/flow-plum.webp`],
+                    ["Day 2", "954", `${P}/sky-day.webp`],
+                  ].map(([name, count, img]) => (
+                    <div key={name}>
+                      <div className="h5-album" style={{ backgroundImage: `url(${img})` }} />
+                      <p className="h5-card-sm mt-2">{name}</p>
+                      <p className="h5-k">{count} photos</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="h5-lib-bar">
+                  <span>24 selected</span>
+                  <span className="h5-ui-btn h5-ui-btn-light">Add to event</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="h5-trio h5-trio-light">
+            <div>
+              <h3 className="h5-h3">Collections and albums</h3>
+              <p className="h5-p">One collection per client, an album per day or set. Covers, names, search and a 30-day Trash.</p>
+            </div>
+            <div>
+              <h3 className="h5-h3">Add to any event</h3>
+              <p className="h5-p">Pick the best shots and add them to an event. Faces are found as they land.</p>
+            </div>
+            <div>
+              <h3 className="h5-h3">Room to grow</h3>
+              <p className="h5-p">500 GB on Pro, 1 TB on Premium, 3 TB on Enterprise. Event copies don&apos;t use extra space.</p>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- Who it's for ---------- */}
+        <section className="h5-wrap h5-sec">
+          <div className="h5-center">
+            <p className="h5-eyebrow">Who it&apos;s for</p>
+            <h2 className="h5-h2">Anyone whose event is worth talking about.</h2>
+          </div>
+          <div className="h5-who">
+            {[
+              ["Brands and conferences", "Turn every attendee into a post about you.", "stip-allium"],
+              ["Festivals and big crowds", "One QR code on the big screen for 10,000 people.", "stip-dandelion"],
+              ["Photographers and studios", "Deliver the whole shoot the same night, with your name on it.", "stip-gyps"],
+            ].map(([t, d, img]) => (
+              <div key={t} className="h5-who-card">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`${P}/${img}.webp`} alt="" />
+                <div className="p-6">
+                  <h3 className="h5-h3">{t}</h3>
+                  <p className="h5-p">{d}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ---------- Privacy ---------- */}
+        <section id="privacy" className="h5-wrap h5-sec scroll-mt-24">
+          <div className="h5-privacy" style={{ backgroundImage: `url(${P}/surf-plaster.webp)` }}>
+            <div className="h5-privacy-in">
+              <p className="h5-eyebrow">Privacy</p>
+              <h2 className="h5-h2 h5-left">Private by default, not by setting.</h2>
+              <ul className="h5-list">
+                <li>Guests only ever see photos they&apos;re in.</li>
+                <li>A selfie is used for the search and never stored.</li>
+                <li>Face data is deleted after the event.</li>
+                <li>Invite-only events, with optional guest approval.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- Pricing ---------- */}
+        <section id="pricing" className="h5-wrap h5-sec scroll-mt-24">
+          <div className="h5-center">
+            <p className="h5-eyebrow">Pricing</p>
+            <h2 className="h5-h2">Hosts pay for the event. Guests never pay.</h2>
+            <p className="h5-sub">
+              Your first event is free for {TRIAL_DAYS} days, up to {n(TRIAL_PHOTOS)} photos.
+            </p>
+          </div>
+          <div className="h5-prices">
+            <div className="h5-price">
+              <p className="h5-card-sm">Event pass</p>
+              <p className="h5-price-amt">
+                {money(price.pass)}
+                <span> once</span>
+              </p>
+              <p className="h5-p">One event, up to {n(PASS_UPLOADS)} photos. No subscription.</p>
+            </div>
+            <div className="h5-price h5-price-hi" style={{ backgroundImage: `url(${P}/sky-night.webp)` }}>
+              <p className="h5-card-sm">Pro</p>
+              <p className="h5-price-amt">
+                {money(price.pro.month)}
+                <span> a month</span>
+              </p>
+              <p className="h5-p">
+                {LIMITS.pro.eventsPerMonth} events a month, your branding, a verified badge and a 500 GB library.
+              </p>
+            </div>
+            <div className="h5-price">
+              <p className="h5-card-sm">Premium</p>
+              <p className="h5-price-amt">
+                {money(price.premium.month)}
+                <span> a month</span>
+              </p>
+              <p className="h5-p">{LIMITS.premium.eventsPerMonth} events a month for busy studios, with a 1 TB library.</p>
+            </div>
+          </div>
+          <p className="h5-sub mt-6 text-center">
+            Enterprise for large organisations.{" "}
+            <Link href="/pricing" className="h5-link">
+              See all plans
+            </Link>
+          </p>
+        </section>
+
+        {/* ---------- FAQ ---------- */}
+        <section id="faq" className="h5-wrap h5-sec scroll-mt-24">
+          <div className="h5-split h5-split-top">
+            <div>
+              <p className="h5-eyebrow">Questions</p>
+              <h2 className="h5-h2 h5-left">Good to know.</h2>
+              <p className="h5-sub h5-left">
+                More in{" "}
+                <Link href="/pricing#faq" className="h5-link">
+                  pricing
+                </Link>
+                , or email{" "}
+                <a href="mailto:hello@ancular.com" className="h5-link">
+                  hello@ancular.com
+                </a>
+                .
+              </p>
+            </div>
+            <FaqList items={HOME_FAQS} />
+          </div>
+        </section>
+
+        {/* ---------- Closing ---------- */}
+        <section className="h5-wrap h5-sec">
+          <div className="h5-close" style={{ backgroundImage: `url(${P}/sky-palms.webp)` }}>
+            <h2 className="h5-display h5-display-sm">Give every guest their photos tonight.</h2>
+            <div className="h5-ctas justify-center">
+              <Link href="/signup" className="h5-btn h5-btn-ink">
+                Start your first event free
+                <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <MarketingFooter />
+    </div>
+  );
+}

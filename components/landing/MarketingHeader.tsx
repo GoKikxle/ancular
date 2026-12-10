@@ -2,9 +2,9 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 
 const NAV = [
-  { href: "#product", label: "Product" },
-  { href: "#crowds", label: "Big events" },
   { href: "#how-it-works", label: "How it works" },
+  { href: "#crowds", label: "Big events" },
+  { href: "#library", label: "Library" },
   { href: "/pricing", label: "Pricing" },
 ];
 
