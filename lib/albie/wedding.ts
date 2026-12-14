@@ -544,29 +544,17 @@ export function handleCouple(store: WeddingStore, text: string, now: Date): stri
   }
 
   // Approving or declining an extra guest.
-  const request = store.conversations.find((item) => item.request && item.status === "needs_attention");
-  if (request?.request && /\b(yes|fine|ok|okay|sure|of course|approve|allow|add)\b/i.test(lower) && /(bring|come|add|can|approve|allow|plus|daughter|son|partner|guest|her|him|them)/i.test(lower)) {
-    const household = store.households.find((item) => item.id === request.householdId);
-    if (household) {
-      household.places += 1;
-      request.status = "open";
-      request.attentionReason = "";
-      const ask = request.request;
-      request.request = undefined;
-      request.awaiting = "extra_name";
-      const told = sendTo(store, household.id, `Good news — ${event.hosts.join(" and ")} are happy for you to bring ${ask.name === "a guest" ? "a guest" : `your ${ask.name}`}. What's their name, so I can add them?`, now);
-      return `Done — ${household.name} now has ${household.places} places. ${told === "sent" ? "I've told them and asked for the name." : "They're a sample WhatsApp contact, so the message didn't reach them."}`;
-    }
-  }
+  const request = store.conversations.find((item) => {
+    if (!item.request || item.status !== "needs_attention") return false;
+    const household = store.households.find((h) => h.id === item.householdId);
+    const names = household ? householdGuests(store, household.id).map((guest) => firstName(guest.name).toLowerCase()) : [];
+    return names.some((name) => lower.includes(name)) || !store.conversations.some((other) => other !== item && other.request && other.status === "needs_attention");
+  });
   if (request?.request && /\b(no|sorry|can't|cannot|afraid not|decline)\b/i.test(lower) && /(bring|come|add|daughter|son|partner|guest|her|him|them)/i.test(lower)) {
-    const household = store.households.find((item) => item.id === request.householdId);
-    request.status = "resolved";
-    request.attentionReason = "";
-    request.request = undefined;
-    if (household) {
-      const told = sendTo(store, household.id, `I've checked with ${event.hosts.join(" and ")}. They're so sorry, but they can't add anyone else — numbers at the venue are tight. They hope you understand.`, now);
-      return `I've let ${household.name} know, kindly.${told === "sent" ? "" : " They're a sample WhatsApp contact, so the message didn't reach them."}`;
-    }
+    return declineExtraGuest(store, request.id, now);
+  }
+  if (request?.request && /\b(yes|fine|ok|okay|sure|of course|approve|allow|add)\b/i.test(lower) && /(bring|come|add|can|approve|allow|plus|daughter|son|partner|guest|her|him|them)/i.test(lower)) {
+    return approveExtraGuest(store, request.id, now);
   }
 
   if (/how are we doing|update|briefing|anything i should know|catch me up|where are we|status|numbers/i.test(lower)) {
@@ -659,6 +647,59 @@ export function handleCouple(store: WeddingStore, text: string, now: Date): stri
   if (/^(hi|hello|hey|morning|evening|afternoon)\b/i.test(lower)) return briefingText(store, now);
 
   return `I can look after RSVPs, guest questions and messages. Try "How are we doing?", "Remind everyone who hasn't RSVP'd" or "Let everyone know the reception starts 30 minutes later".`;
+}
+
+/** The couple says yes to someone bringing an extra guest. */
+export function approveExtraGuest(store: WeddingStore, conversationId: string, now: Date) {
+  const convo = store.conversations.find((item) => item.id === conversationId);
+  const household = store.households.find((item) => item.id === convo?.householdId);
+  if (!convo?.request || !household) return "That request has already been dealt with.";
+  household.places += 1;
+  const ask = convo.request;
+  convo.request = undefined;
+  convo.status = "open";
+  convo.attentionReason = "";
+  convo.awaiting = "extra_name";
+  const told = sendTo(
+    store,
+    household.id,
+    `Good news — ${store.event.hosts.join(" and ")} are happy for you to bring ${ask.name === "a guest" ? "a guest" : `your ${ask.name}`}. What's their name, so I can add them?`,
+    now,
+  );
+  return `Done — ${household.name} now has ${household.places} places. ${told === "sent" ? "I've told them and asked for the name." : "They're a sample WhatsApp contact, so the message didn't reach them."}`;
+}
+
+/** The couple says no, kindly. */
+export function declineExtraGuest(store: WeddingStore, conversationId: string, now: Date) {
+  const convo = store.conversations.find((item) => item.id === conversationId);
+  const household = store.households.find((item) => item.id === convo?.householdId);
+  if (!convo?.request || !household) return "That request has already been dealt with.";
+  convo.request = undefined;
+  convo.status = "resolved";
+  convo.attentionReason = "";
+  const told = sendTo(
+    store,
+    household.id,
+    `I've checked with ${store.event.hosts.join(" and ")}. They're so sorry, but they can't add anyone else — numbers at the venue are tight. They hope you understand.`,
+    now,
+  );
+  return `I've let ${household.name} know, kindly.${told === "sent" ? "" : " They're a sample WhatsApp contact, so the message didn't reach them."}`;
+}
+
+/** The two-line version, for the top of the host's chat. */
+export function briefingShort(store: WeddingStore, now: Date) {
+  const c = counts(store);
+  const event = store.event;
+  const needs = store.conversations.filter((item) => item.status === "needs_attention").length;
+  if (event.after) {
+    return `${c.yes} guests came. ${needs ? `${needs} ${needs === 1 ? "thing needs" : "things need"} you. ` : ""}Say “send the thank-yous” and I’ll draft one with your Ancular photo link.`;
+  }
+  const days = daysUntil(event.date, now);
+  const next = store.deadlines.filter((item) => !item.done).sort((a, b) => a.due.localeCompare(b.due))[0];
+  const bits = [`${days > 0 ? `${days} days to go` : "It’s today"}. ${c.yes} coming, ${c.awaiting} still to reply.`];
+  if (needs) bits.push(`${needs} ${needs === 1 ? "thing needs" : "things need"} you.`);
+  if (next) bits.push(`${next.label} by ${shortDate(next.due)}.`);
+  return bits.join(" ");
 }
 
 export function briefingText(store: WeddingStore, now: Date) {

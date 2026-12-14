@@ -254,3 +254,25 @@
     transition: none;
   }
 }
+
+/* Host / guest toggle */
+.albie .al-seg {
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-size: 14px;
+  color: var(--al-muted);
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s;
+}
+
+.albie .al-seg[aria-current="page"] {
+  background: var(--al-ink);
+  color: var(--al-paper);
+}
+
+@media (max-width: 420px) {
+  .albie .al-seg {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+}
