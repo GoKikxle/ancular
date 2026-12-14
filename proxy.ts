@@ -16,12 +16,13 @@ const PUBLIC_PREFIXES = [
   "/waitlist",
   "/e/",
   "/api/",
+  "/albie",
 ];
 /** Metadata / brand image routes (no session; crawlers and link previews hit these). */
 const PUBLIC_BRAND_IMAGES = ["/opengraph-image", "/twitter-image", "/icon", "/apple-icon", "/favicon.ico"];
 const AUTH_PAGES = ["/login", "/signup"];
 /** Signed-in but unconfirmed users may stay on these without being bounced to confirm-email. */
-const UNVERIFIED_OK = ["/home", "/confirm-email", "/login", "/signup", "/forgot-password", "/reset-password", "/auth", "/privacy", "/pricing", "/waitlist", "/e/"];
+const UNVERIFIED_OK = ["/albie", "/home", "/confirm-email", "/login", "/signup", "/forgot-password", "/reset-password", "/auth", "/privacy", "/pricing", "/waitlist", "/e/"];
 
 function isPublic(pathname: string) {
   if (pathname === "/") return true;
