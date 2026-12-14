@@ -78,9 +78,20 @@ export type ConciergeMessage = {
   delivery: "sent" | "suppressed";
 };
 
-export type Supplier = { id: string; name: string; role: string; totalPence: number; paidPence: number; nextDue: string };
+export type Supplier = { id: string; name: string; role: string; contact: string; totalPence: number; paidPence: number; nextDue: string };
 
-export type Deadline = { id: string; label: string; due: string; done: boolean };
+export type Deadline = {
+  id: string;
+  label: string;
+  due: string;
+  done: boolean;
+  owner: "albie" | "you";
+  kind?: "numbers" | "runsheet" | "tableplan";
+  /** When Albie drafted it. Email isn't connected, so drafts wait for the host to send. */
+  drafted?: string;
+};
+
+export type SupplierNote = { id: string; supplierIds: string[]; body: string; createdAt: string };
 
 export type Announcement = {
   id: string;
@@ -94,6 +105,7 @@ export type Announcement = {
 };
 
 export type CouplePending =
+  | { kind: "supplier"; supplierIds: string[]; body: string; deadlineId?: string }
   | {
       kind: "broadcast";
       body: string;
@@ -114,6 +126,8 @@ export type WeddingStore = {
   announcements: Announcement[];
   suppliers: Supplier[];
   deadlines: Deadline[];
+  supplierNotes: SupplierNote[];
+  planner: { name: string; business: string };
   pending: CouplePending;
   paused: boolean;
   log: { id: string; at: string; request: string; summary: string }[];
@@ -479,8 +493,9 @@ function guestCount(store: WeddingStore, ids: string[]) {
 function sendBroadcast(store: WeddingStore, now: Date) {
   const pending = store.pending;
   if (!pending) return "";
+  if (pending.kind === "supplier") return saveSupplierNote(store, now);
   store.pending = null;
-  if (pending.scheduleShift) {
+  if (pending.kind === "broadcast" && pending.scheduleShift) {
     const first = store.event.schedule
       .filter((item) => item.part === pending.scheduleShift!.part)
       .sort((a, b) => a.time.localeCompare(b.time))[0];
@@ -508,7 +523,7 @@ function sendBroadcast(store: WeddingStore, now: Date) {
     notReached,
   });
   const parts: string[] = [];
-  if (pending.scheduleShift) parts.push("I've updated the timings.");
+  if (pending.kind === "broadcast" && pending.scheduleShift) parts.push("I've updated the timings.");
   if (reached) parts.push(`Sent to ${reached} ${reached === 1 ? "household" : "households"} on the test line.`);
   if (notReached) {
     parts.push(
@@ -557,7 +572,7 @@ export function handleCouple(store: WeddingStore, text: string, now: Date): stri
     return approveExtraGuest(store, request.id, now);
   }
 
-  if (/how are we doing|update|briefing|anything i should know|catch me up|where are we|status|numbers/i.test(lower)) {
+  if (/how are we doing|update|briefing|anything i should know|catch me up|where are we|status|numbers/i.test(lower) && !/send|share|caterer|supplier|tell|let .* know/i.test(lower)) {
     return briefingText(store, now);
   }
 
@@ -610,6 +625,30 @@ export function handleCouple(store: WeddingStore, text: string, now: Date): stri
     return `I'll move ${PART_LABEL[part]} to ${clock(shiftClock(first.time, minutes))} and send this to ${ids.length} households (${guestCount(store, ids)} guests):\n\n"${body}"\n\nShall I send it?`;
   }
 
+  if (/numbers|head ?count|final count|dietary list/i.test(lower) && /caterer|ember|send|tell|share/i.test(lower)) {
+    const caterer = store.suppliers.find((item) => item.role === "caterer");
+    if (!caterer) return "I can't find a caterer in your suppliers.";
+    const c = counts(store);
+    const evening = store.guests.filter((guest) => {
+      const household = store.households.find((h) => h.id === guest.householdId);
+      return guest.rsvp === "yes" && household && household.parts.length === 1 && household.parts[0] === "evening";
+    }).length;
+    const needs = store.guests.filter((guest) => guest.rsvp === "yes" && guest.dietary).map((guest) => `${guest.name}: ${guest.dietary}`);
+    const body = `Hi ${caterer.contact}, numbers for ${event.couple}'s wedding on ${longDate(event.date)}: ${c.yes - evening} for the wedding breakfast and ${c.yes} in the evening${c.awaiting ? ` (${c.awaiting} still to reply — I'll update you)` : ""}.${needs.length ? `\n\nDietary needs:\n${needs.join("\n")}` : ""}\n\nThanks, Albie for ${event.hosts.join(" & ")}`;
+    const deadline = store.deadlines.find((item) => item.kind === "numbers");
+    store.pending = { kind: "supplier", supplierIds: [caterer.id], body, deadlineId: deadline?.id };
+    return `Here's what I'd send ${caterer.name}:\n\n"${body}"\n\nShall I send it?`;
+  }
+
+  if (/run ?sheet|running order|timings|schedule/i.test(lower) && /supplier|vendor|photographer|everyone|all of them|send|share/i.test(lower)) {
+    const list = store.suppliers;
+    const lines = [...event.schedule].sort((a, b) => a.time.localeCompare(b.time)).map((item) => `${clock(item.time)} ${item.label}, ${item.place}`);
+    const body = `Hi all, here's the running order for ${event.couple}'s wedding on ${longDate(event.date)} at ${event.venue}:\n${lines.join("\n")}\n\nOn-the-day contact: ${event.contact}. Thanks, Albie for ${event.hosts.join(" & ")}`;
+    const deadline = store.deadlines.find((item) => item.kind === "runsheet");
+    store.pending = { kind: "supplier", supplierIds: list.map((item) => item.id), body, deadlineId: deadline?.id };
+    return `Here's the run sheet for all ${list.length} suppliers (${list.map((item) => item.name).join(", ")}):\n\n"${body}"\n\nShall I send it?`;
+  }
+
   if (/remind|chase|nudge|message|tell|let .* know|send|announce/i.test(lower)) {
     if (/thank/i.test(lower)) {
       if (!event.after) {
@@ -647,6 +686,83 @@ export function handleCouple(store: WeddingStore, text: string, now: Date): stri
   if (/^(hi|hello|hey|morning|evening|afternoon)\b/i.test(lower)) return briefingText(store, now);
 
   return `I can look after RSVPs, guest questions and messages. Try "How are we doing?", "Remind everyone who hasn't RSVP'd" or "Let everyone know the reception starts 30 minutes later".`;
+}
+
+function saveSupplierNote(store: WeddingStore, now: Date) {
+  const pending = store.pending;
+  if (!pending || pending.kind !== "supplier") return "";
+  store.pending = null;
+  store.supplierNotes.unshift({ id: uid(), supplierIds: pending.supplierIds, body: pending.body, createdAt: now.toISOString() });
+  const deadline = store.deadlines.find((item) => item.id === pending.deadlineId);
+  if (deadline) deadline.drafted = now.toISOString();
+  const names = pending.supplierIds.map((id) => store.suppliers.find((item) => item.id === id)?.name).filter(Boolean);
+  return `Saved for ${names.join(", ")}. Email isn't connected in this demo, so it hasn't gone — copy it from The plan to send. I've ticked it off for now.`;
+}
+
+export type PlanRow = {
+  id: string;
+  label: string;
+  due: string;
+  owner: string;
+  state: "done" | "doing" | "todo" | "ready";
+  detail: string;
+};
+
+/** The work between now and the day, and who's doing each piece. */
+export function planFor(store: WeddingStore, now: Date): PlanRow[] {
+  const c = counts(store);
+  const event = store.event;
+  const rows: PlanRow[] = [];
+  const replied = c.total - c.awaiting;
+  rows.push({
+    id: "rsvps",
+    label: "Collect RSVPs",
+    due: event.rsvpBy,
+    owner: "Albie",
+    state: c.awaiting ? "doing" : "done",
+    detail: c.awaiting ? `${replied} of ${c.total} replied. Albie answers guests and records replies.` : "Everyone has replied.",
+  });
+  for (const item of store.deadlines) {
+    const ready = Boolean(item.drafted);
+    rows.push({
+      id: item.id,
+      label: item.label,
+      due: item.due,
+      owner: item.owner === "albie" ? "Albie" : "You",
+      state: item.done ? "done" : ready ? "ready" : "todo",
+      detail: ready
+        ? "Drafted by Albie. Email isn't connected, so copy it to send."
+        : item.kind === "numbers"
+          ? "Albie drafts it from the RSVPs and dietary notes."
+          : item.kind === "runsheet"
+            ? "Albie sends the running order to every supplier."
+            : "Yours to do. Albie can remind you.",
+    });
+  }
+  const owing = store.suppliers.filter((item) => item.paidPence < item.totalPence).sort((a, b) => a.nextDue.localeCompare(b.nextDue));
+  if (owing.length) {
+    const left = owing.reduce((sum, item) => sum + item.totalPence - item.paidPence, 0);
+    rows.push({
+      id: "payments",
+      label: "Supplier payments",
+      due: owing[0].nextDue,
+      owner: "You",
+      state: "todo",
+      detail: `${formatMoney(left)} left across ${owing.length}. Next: ${owing[0].name}, ${formatMoney(owing[0].totalPence - owing[0].paidPence)}.`,
+    });
+  } else {
+    rows.push({ id: "payments", label: "Supplier payments", due: store.event.date, owner: "You", state: "done", detail: "Everyone's paid, from what you've recorded." });
+  }
+  rows.push({
+    id: "thanks",
+    label: "Thank-yous and photos",
+    due: addLondonDays(event.date, 1),
+    owner: "Albie",
+    state: store.announcements.some((item) => /thank/i.test(item.body)) ? "done" : event.after ? "doing" : "todo",
+    detail: "Albie thanks everyone who came and sends their Ancular photo link.",
+  });
+  void now;
+  return rows.sort((a, b) => a.due.localeCompare(b.due));
 }
 
 /** The couple says yes to someone bringing an extra guest. */
@@ -806,15 +922,18 @@ export function createWedding(now: Date): WeddingStore {
     coupleThread: [],
     announcements: [],
     suppliers: [
-      { id: uid(), name: "Northlight Photography", role: "photographer", totalPence: 280000, paidPence: 50000, nextDue: "2027-06-17" },
-      { id: uid(), name: "Ember & Oak", role: "caterer", totalPence: 940000, paidPence: 300000, nextDue: "2027-05-17" },
-      { id: uid(), name: "Woburn Sculpture Gardens", role: "venue", totalPence: 1200000, paidPence: 1200000, nextDue: date },
-      { id: uid(), name: "Petal House", role: "florist", totalPence: 165000, paidPence: 40000, nextDue: "2027-06-01" },
+      { id: uid(), name: "Northlight Photography", role: "photographer", contact: "Ellie", totalPence: 280000, paidPence: 50000, nextDue: "2027-06-17" },
+      { id: uid(), name: "Ember & Oak", role: "caterer", contact: "Sam", totalPence: 940000, paidPence: 300000, nextDue: "2027-05-17" },
+      { id: uid(), name: "Woburn Sculpture Gardens", role: "venue", contact: "Hannah", totalPence: 1200000, paidPence: 1200000, nextDue: date },
+      { id: uid(), name: "Petal House", role: "florist", contact: "Mei", totalPence: 165000, paidPence: 40000, nextDue: "2027-06-01" },
     ],
     deadlines: [
-      { id: uid(), label: "Final numbers to Ember & Oak", due: "2027-06-17", done: false },
-      { id: uid(), label: "Table plan to the venue", due: "2027-07-03", done: false },
+      { id: uid(), label: "Final numbers to Ember & Oak", due: "2027-06-17", done: false, owner: "albie", kind: "numbers" },
+      { id: uid(), label: "Table plan to the venue", due: "2027-07-03", done: false, owner: "you", kind: "tableplan" },
+      { id: uid(), label: "Run sheet to every supplier", due: "2027-07-10", done: false, owner: "albie", kind: "runsheet" },
     ],
+    supplierNotes: [],
+    planner: { name: "Grace Adeyemi", business: "Linen & Lace Planning" },
     pending: null,
     paused: false,
     log: [],

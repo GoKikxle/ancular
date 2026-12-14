@@ -461,6 +461,27 @@ export function handleSupplier(store: Store, text: string, now: Date): string {
     return `Released the hold on ${longDay(hold.date)}${customer ? ` for ${customer.name}` : ""}. It's free again.`;
   }
 
+  if (/follow ?up|chase|nudge/i.test(lower)) {
+    const people = matchCustomer(store, trimmed);
+    const targets = (people.length ? vendor.enquiries.filter((item) => people.some((p) => p.id === item.customerId)) : vendor.enquiries.filter((item) => item.stage === "quoted")).filter(
+      (item) => !["booked", "lost"].includes(item.stage),
+    );
+    if (!targets.length) return "Nobody's waiting on a follow-up.";
+    const notes = targets.map((item) => {
+      const customer = store.customers.find((person) => person.id === item.customerId)!;
+      const pkg = vendor.packages.find((p) => p.id === item.packageId);
+      const told = tellClient(
+        store,
+        customer.id,
+        `Hi ${firstName(customer.name)}, just checking in about ${item.date ? longDay(item.date) : "your wedding"}${pkg ? ` and the ${pkg.name}` : ""}. Any questions, or would you like ${vendor.profile.meeting.offer} with ${ownerFirst(store)}? The date isn't held yet.`,
+        now,
+      );
+      item.updatedAt = now.toISOString();
+      return told === "sent" ? `${customer.name}: sent.` : `${customer.name}: ${toldNote(customer, told) || "no chat to send to."}`;
+    });
+    return `Followed up with ${targets.length} ${targets.length === 1 ? "couple" : "couples"}, no pressure, and reminded them the date isn't held.\n${notes.join("\n")}`;
+  }
+
   const named = vendor.packages.find((item) => lower.includes(item.name.toLowerCase().replace(/ collection$/, "")));
   const price = trimmed.match(/£\s*([\d,]+(?:\.\d{1,2})?)/);
   if (named && price && /change|set|make|put|raise|increase|drop|lower|update/i.test(lower)) {
@@ -479,6 +500,24 @@ function resolveFor(store: Store, customerId: string) {
     conversation.status = "open";
     conversation.attentionReason = "";
   }
+}
+
+/** What happens next for a couple, and whose move it is. */
+export function nextStep(store: Store, enquiry: Enquiry, now: Date): { who: "Albie" | "You" | "—"; text: string } {
+  const profile = profileOf(store);
+  const owner = firstName(profile.owner.name);
+  const meeting = store.appointments.find((item) => item.customerId === enquiry.customerId && item.status === "confirmed" && new Date(item.start) > now);
+  const hold = vendorOf(store).dates.find((item) => item.customerId === enquiry.customerId);
+  if (enquiry.stage === "booked") return { who: "—", text: "Booked. Albie sends reminders as the day gets close." };
+  if (enquiry.stage === "lost") return { who: "—", text: "Their date was taken." };
+  if (enquiry.holdRequested) return { who: "You", text: "Decide whether to hold their date." };
+  if (meeting) return { who: "You", text: `${profile.meeting.name}, ${formatWhen(meeting.start, now)}.` };
+  if (enquiry.stage === "held") return { who: "You", text: `Confirm when the deposit's in. Hold ends ${hold?.holdUntil ? longDay(hold.holdUntil).replace(/ \d{4}$/, "") : "soon"}.` };
+  if (enquiry.stage === "quoted") {
+    const due = addLondonDays(londonParts(new Date(enquiry.updatedAt)).isoDate, 3);
+    return { who: "Albie", text: `Follows up ${due <= londonParts(now).isoDate ? "today" : `on ${longDay(due).replace(/ \d{4}$/, "")}`} if they go quiet.` };
+  }
+  return { who: "Albie", text: `Finding out what they need, for ${owner}.` };
 }
 
 export function vendorBriefing(store: Store, now: Date) {

@@ -9,18 +9,19 @@ import {
   briefingShort,
   clock,
   counts,
-  daysUntil,
   declineExtraGuest,
   handleCouple,
   handleGuest,
   householdGuests,
   partLabel,
+  planFor,
   shortDate,
   weddingDay,
   type Guest,
   type WeddingStore,
 } from "@/lib/albie/wedding";
-import { AgentPanel, AppFrame, Caption, Decision, HowItWorks, Loading, PageTitle, Phone, Thread, type ChatLine } from "./kit";
+import { AgentDesk, AgentPanel, AppFrame, Caption, DeskSection, HowItWorks, Loading, OwnerTag, PageTitle, Phone, StateDot, Thread, type ChatLine } from "./kit";
+import { formatTime } from "@/lib/albie/format";
 
 const HOST_TABS = ["home", "guests", "messages", "details"] as const;
 
@@ -50,12 +51,11 @@ export function WeddingApp({ tab }: { tab: string }) {
   const guestView = tab === "guest";
   const current = (HOST_TABS as readonly string[]).includes(tab) ? tab : "home";
   const attention = store.conversations.filter((item) => item.status === "needs_attention").length;
-  const layout = guestView ? "guest" : current === "home" ? "home" : "page";
+  const layout = guestView ? "guest" : current === "home" ? "desk" : "page";
 
   const agent = (
     <AgentPanel
       status={store.paused ? "Paused · guests will wait for you" : "Looking after your guests"}
-      intro={layout === "home" ? briefingShort(store, new Date()) : undefined}
       lines={store.coupleThread.map((line) => ({ id: line.id, mine: line.role === "couple", body: line.body, at: line.createdAt }))}
       quickReplies={store.pending ? ["Send it", "Not yet"] : undefined}
       suggestions={
@@ -72,26 +72,21 @@ export function WeddingApp({ tab }: { tab: string }) {
       base="/albie/wedding"
       title={`${store.event.couple}’s wedding`}
       view={guestView ? "guest" : "host"}
-      hostLabel="Ada & Tom"
-      guestLabel="A guest"
+      hostLabel="Host"
+      guestLabel="Guest"
       guestPath="guest"
       current={current}
       layout={layout}
       agent={agent}
       tabs={[
-        { key: "home", label: "Albie" },
+        { key: "home", label: "Today" },
         { key: "guests", label: "Guests" },
         { key: "messages", label: "Messages", badge: attention },
         { key: "details", label: "The day" },
       ]}
     >
       {guestView ? <GuestSide store={store} /> : null}
-      {!guestView && current === "home" ? (
-        <>
-          <div className="h-[calc(100dvh-150px)] min-h-[560px]">{agent}</div>
-          <HostSide store={store} />
-        </>
-      ) : null}
+      {!guestView && current === "home" ? <HostDesk store={store} /> : null}
       {!guestView && current === "guests" ? <Guests store={store} /> : null}
       {!guestView && current === "messages" ? <Messages store={store} /> : null}
       {!guestView && current === "details" ? <Details store={store} /> : null}
@@ -99,79 +94,135 @@ export function WeddingApp({ tab }: { tab: string }) {
   );
 }
 
-// ------------------------------------------------------------------ Host: beside the chat
+// ------------------------------------------------------------------ Host: the desk
 
-function HostSide({ store }: { store: WeddingStore }) {
+function stepsFor(text: string) {
+  const lower = text.toLowerCase();
+  if (/^send it$|^yes/.test(lower)) return ["Sending", "Checking who it reached"];
+  if (/^not yet$|^no\b/.test(lower)) return ["Putting it aside"];
+  if (/remind|chase|hasn't|haven't/.test(lower)) return ["Finding households who haven't replied", "Drafting a gentle reminder"];
+  if (/numbers|caterer|dietary/.test(lower)) return ["Counting confirmed guests", "Collecting dietary notes", "Drafting a note to the caterer"];
+  if (/run ?sheet|suppliers/.test(lower)) return ["Reading the running order", "Drafting the run sheet for every supplier"];
+  if (/later|earlier|starts/.test(lower)) return ["Checking the running order", "Finding who's invited to that part", "Drafting the update"];
+  if (/owe|paid|payment/.test(lower)) return ["Reading the payments you've recorded"];
+  return ["Reading your message", "Checking the plan"];
+}
+
+function HostDesk({ store }: { store: WeddingStore }) {
+  const now = new Date();
+  const event = store.event;
   const c = counts(store);
-  const days = daysUntil(store.event.date, new Date());
   const needs = store.conversations.filter((item) => item.status === "needs_attention");
-  const recent = store.announcements.slice(0, 2);
-  return (
-    <aside className="space-y-4">
-      <section className="al-card p-5">
-        <div className="flex items-baseline justify-between gap-3">
-          <p className="al-display text-[34px] leading-none">{store.event.after ? "Married" : days > 0 ? `${days} days` : "Today"}</p>
-          <p className="text-sm al-muted">{shortDate(store.event.date)}</p>
-        </div>
-        <p className="mt-1 text-sm al-muted">{store.event.venue}</p>
-        <div className="mt-4 flex h-2 overflow-hidden rounded-full bg-[var(--al-surface)]" aria-hidden>
-          <span style={{ width: `${(c.yes / c.total) * 100}%` }} className="bg-[var(--al-green)]" />
-          <span style={{ width: `${(c.no / c.total) * 100}%` }} className="bg-[var(--al-pink)]" />
-        </div>
-        <p className="mt-2 text-sm">
-          {c.yes} of {c.total} coming <span className="al-muted">· {c.awaiting} to reply</span>
-        </p>
-      </section>
+  const plan = planFor(store, now);
+  const lines: ChatLine[] = store.coupleThread.map((line) => ({ id: line.id, mine: line.role === "couple", body: line.body, at: line.createdAt }));
 
-      <section className="al-panel p-4">
-        <h2 className="px-1 text-sm font-medium">{needs.length ? `Needs you (${needs.length})` : "Needs you"}</h2>
-        {needs.length === 0 ? <p className="mt-2 px-1 text-sm al-muted">Nothing. Albie has it.</p> : null}
-        <ul className="mt-3 space-y-2">
+  // What Albie did on its own: notes that weren't answers to the host, plus what it sent.
+  const did: { id: string; at: string; text: string; receipt?: string }[] = [];
+  store.coupleThread.forEach((line, index) => {
+    if (line.role === "agent" && store.coupleThread[index - 1]?.role !== "couple") did.push({ id: line.id, at: line.createdAt, text: line.body });
+  });
+  for (const item of store.announcements) {
+    did.push({ id: item.id, at: item.createdAt, text: `Messaged ${item.audience}.`, receipt: `${item.reached} reached${item.notReached ? `, ${item.notReached} not sent (WhatsApp isn’t connected)` : ""}` });
+  }
+  for (const note of store.supplierNotes) {
+    const names = note.supplierIds.map((id) => store.suppliers.find((item) => item.id === id)?.name).filter(Boolean).join(", ");
+    did.push({ id: note.id, at: note.createdAt, text: `Drafted a note to ${names}.`, receipt: "Saved — email isn’t connected" });
+  }
+  did.sort((a, b) => b.at.localeCompare(a.at));
+
+  return (
+    <>
+      <AgentDesk
+        title={`${event.couple}’s wedding`}
+        subtitle={`${weddingDay(store)} · ${event.venue} · ${event.after ? "married · " : ""}planned with ${store.planner.name.split(" ")[0]} at ${store.planner.business}`}
+        briefing={briefingShort(store, now)}
+        lines={lines}
+        quickReplies={store.pending ? ["Send it", "Not yet"] : []}
+        chips={
+          event.after
+            ? ["Send the thank-yous with the photos", "How are we doing?"]
+            : ["Chase everyone who hasn't replied", "Send the caterer our final numbers", "Send the run sheet to all suppliers", "The reception starts 30 minutes later", "How much do we still owe?"]
+        }
+        stepsFor={stepsFor}
+        onSend={say}
+      />
+
+      <DeskSection title={needs.length ? `Needs you · ${needs.length}` : "Needs you"} note={needs.length ? undefined : "Nothing. Albie has it."}>
+        <ul className="divide-y al-hair">
           {needs.map((item) => {
             const household = store.households.find((h) => h.id === item.householdId);
             const fromGuest = [...store.messages].reverse().filter((m) => m.conversationId === item.id && m.role === "guest");
-            const lastQuestion = (item.request ? fromGuest.find((m) => /bring|plus|extra|another/i.test(m.body)) : undefined) ?? fromGuest[0];
-            if (item.request) {
-              return (
-                <Decision
-                  key={item.id}
-                  who={household?.name ?? "A guest"}
-                  what={`“${lastQuestion?.body ?? item.attentionReason}”`}
-                  actions={[
-                    { label: "Yes, add them", primary: true, onClick: () => decide(`Yes, ${household?.name} can bring their ${item.request?.name}.`, (s, now) => approveExtraGuest(s, item.id, now)) },
-                    { label: "Say no", onClick: () => decide(`No — ${household?.name} can't bring anyone else.`, (s, now) => declineExtraGuest(s, item.id, now)) },
-                  ]}
-                />
-              );
-            }
+            const question = (item.request ? fromGuest.find((m) => /bring|plus|extra|another/i.test(m.body)) : undefined) ?? fromGuest[0];
             return (
-              <Decision
-                key={item.id}
-                who={household?.name ?? "A guest"}
-                what={lastQuestion ? `“${lastQuestion.body}”` : item.attentionReason}
-                actions={[{ label: "Reply", href: `/albie/wedding/messages?c=${item.id}` }]}
-              />
+              <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                <div className="min-w-0">
+                  <p className="font-medium">{household?.name}</p>
+                  <p className="text-sm al-muted">{question ? `“${question.body}”` : item.attentionReason}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  {item.request ? (
+                    <>
+                      <button type="button" className="al-btn al-btn-dark al-btn-small" onClick={() => decide(`Yes, ${household?.name} can bring their ${item.request?.name}.`, (s, n) => approveExtraGuest(s, item.id, n))}>
+                        Yes, add them
+                      </button>
+                      <button type="button" className="al-btn al-btn-light al-btn-small" onClick={() => decide(`No — ${household?.name} can't bring anyone else.`, (s, n) => declineExtraGuest(s, item.id, n))}>
+                        Say no
+                      </button>
+                    </>
+                  ) : (
+                    <Link href={`/albie/wedding/messages?c=${item.id}`} className="al-btn al-btn-light al-btn-small">
+                      Reply
+                    </Link>
+                  )}
+                </div>
+              </li>
             );
           })}
         </ul>
-      </section>
+      </DeskSection>
 
-      {recent.length ? (
-        <section className="px-1">
-          <Caption>Sent for you</Caption>
-          <ul className="mt-2 space-y-3">
-            {recent.map((item) => (
-              <li key={item.id} className="text-sm">
-                <p className="line-clamp-2">{item.body}</p>
-                <p className="mt-0.5 text-xs al-faint">
-                  To {item.audience}. {item.reached} reached{item.notReached ? `, ${item.notReached} not sent (WhatsApp isn’t connected)` : ""}.
-                </p>
+      <DeskSection title="The plan" note={`${c.yes} coming · ${c.awaiting} to reply`}>
+        <ul className="divide-y al-hair">
+          {plan.map((row) => {
+            const note = row.state === "ready" ? store.supplierNotes.find((item) => store.deadlines.find((d) => d.id === row.id)?.drafted === item.createdAt) : undefined;
+            return (
+              <li key={row.id} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 py-4 sm:grid-cols-[92px_1fr_96px_88px] sm:items-center">
+                <span className="order-3 sm:order-none">
+                  <StateDot state={row.state} />
+                </span>
+                <span className="min-w-0">
+                  <span className={`block ${row.state === "done" ? "al-muted line-through decoration-[rgba(46,41,38,0.3)]" : ""}`}>{row.label}</span>
+                  <span className="block text-sm al-muted">{row.detail}</span>
+                  {note ? (
+                    <button type="button" className="al-link mt-1 text-sm" onClick={() => navigator.clipboard?.writeText(note.body).catch(() => undefined)}>
+                      Copy the draft
+                    </button>
+                  ) : null}
+                </span>
+                <span className="order-4 sm:order-none">
+                  <OwnerTag who={row.owner} />
+                </span>
+                <span className="text-right text-sm al-muted">{shortDate(row.due)}</span>
               </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-    </aside>
+            );
+          })}
+        </ul>
+      </DeskSection>
+
+      <DeskSection title="Albie did">
+        <ul className="divide-y al-hair">
+          {did.slice(0, 6).map((item) => (
+            <li key={item.id} className="grid grid-cols-[72px_1fr] gap-3 py-3 text-[15px]">
+              <span className="text-sm al-faint">{formatTime(item.at)}</span>
+              <span>
+                {item.text}
+                {item.receipt ? <span className="block text-sm al-muted">{item.receipt}</span> : null}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </DeskSection>
+    </>
   );
 }
 

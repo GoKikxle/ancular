@@ -177,4 +177,5 @@ export const SUPPLIERS: Record<SupplierKind, SupplierSeed> = {
   },
 };
 
-export const SUPPLIER_ORDER: SupplierKind[] = ["venue", "photographer", "caterer", "mua", "dj", "planner"];
+/** Suppliers shown in the supplier demo. Planners coordinate events, so they live on the host side. */
+export const SUPPLIER_ORDER: SupplierKind[] = ["venue", "photographer", "caterer", "mua", "dj"];

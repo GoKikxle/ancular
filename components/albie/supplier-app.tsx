@@ -5,9 +5,10 @@ import { useEffect, useMemo, useState } from "react";
 import { supplierOf, update, useWorld } from "@/lib/albie/client-store";
 import { formatMoney, formatWhen, uid } from "@/lib/albie/format";
 import type { Enquiry, Store, SupplierKind } from "@/lib/albie/types";
-import { dateStatus, eventDateFrom, handleClient, handleSupplier, longDay, stageLabel, vendorBriefing } from "@/lib/albie/vendor";
+import { dateStatus, eventDateFrom, handleClient, handleSupplier, longDay, nextStep, stageLabel, vendorBriefing } from "@/lib/albie/vendor";
 import { SUPPLIER_ORDER, SUPPLIERS } from "@/lib/albie/vendor-profiles";
-import { AgentPanel, AppFrame, Caption, Decision, HowItWorks, Loading, PageTitle, Phone, Thread, type ChatLine } from "./kit";
+import { AgentDesk, AgentPanel, AppFrame, Caption, DeskSection, HowItWorks, Loading, OwnerTag, PageTitle, Phone, Thread, type ChatLine } from "./kit";
+import { formatTime } from "@/lib/albie/format";
 
 const HOST_TABS = ["home", "enquiries", "dates", "packages"] as const;
 
@@ -75,12 +76,11 @@ export function SupplierApp({ tab }: { tab: string }) {
   const coupleView = tab === "client";
   const current = (HOST_TABS as readonly string[]).includes(tab) ? tab : "home";
   const attention = store.conversations.filter((item) => item.channel !== "owner" && item.status === "needs_attention").length;
-  const layout = coupleView ? "guest" : current === "home" ? "home" : "page";
+  const layout = coupleView ? "guest" : current === "home" ? "desk" : "page";
 
   const agent = (
     <AgentPanel
       status={store.policy.paused ? "Paused · enquiries will wait for you" : "Answering enquiries"}
-      intro={layout === "home" ? vendorBriefing(store, new Date()) : undefined}
       lines={store.messages
         .filter((message) => message.conversationId === "owner")
         .map((message) => ({ id: message.id, mine: message.role === "owner", body: message.body, at: message.createdAt }))}
@@ -95,27 +95,22 @@ export function SupplierApp({ tab }: { tab: string }) {
       base="/albie/supplier"
       title={store.business.name}
       view={coupleView ? "guest" : "host"}
-      hostLabel={store.vendor!.profile.owner.name.split(" ")[0]}
+      hostLabel="Supplier"
       strip={<SupplierStrip current={world.supplierKind} />}
-      guestLabel="A couple"
+      guestLabel="Couple"
       guestPath="client"
       current={current}
       layout={layout}
       agent={agent}
       tabs={[
-        { key: "home", label: "Albie" },
+        { key: "home", label: "Today" },
         { key: "enquiries", label: "Enquiries", badge: attention },
         { key: "dates", label: "Diary" },
         { key: "packages", label: "Packages" },
       ]}
     >
       {coupleView ? <CoupleSide key={world.supplierKind} store={store} /> : null}
-      {!coupleView && current === "home" ? (
-        <>
-          <div className="h-[calc(100dvh-190px)] min-h-[540px]">{agent}</div>
-          <HostSide store={store} />
-        </>
-      ) : null}
+      {!coupleView && current === "home" ? <SupplierDesk store={store} /> : null}
       {!coupleView && current === "enquiries" ? <Enquiries store={store} /> : null}
       {!coupleView && current === "dates" ? <Diary store={store} /> : null}
       {!coupleView && current === "packages" ? <Packages store={store} /> : null}
@@ -123,54 +118,114 @@ export function SupplierApp({ tab }: { tab: string }) {
   );
 }
 
-// ------------------------------------------------------------------ Host: beside the chat
+// ------------------------------------------------------------------ Supplier: the desk
 
-function HostSide({ store }: { store: Store }) {
+function stepsFor(text: string) {
+  const lower = text.toLowerCase();
+  if (/follow|chase|nudge/.test(lower)) return ["Finding couples who’ve gone quiet", "Writing a friendly check-in"];
+  if (/hold|pencil/.test(lower)) return ["Checking the diary", "Holding the date", "Telling the couple"];
+  if (/booked|deposit/.test(lower)) return ["Checking the diary", "Recording the booking"];
+  if (/free|available/.test(lower)) return ["Checking the diary"];
+  if (/change|price|£/.test(lower)) return ["Updating the package", "Keeping existing quotes as they are"];
+  if (/enquir|leads/.test(lower)) return ["Reading this week’s enquiries"];
+  return ["Reading your message", "Checking the diary"];
+}
+
+function SupplierDesk({ store }: { store: Store }) {
   const vendor = store.vendor!;
+  const profile = vendor.profile;
   const now = new Date();
+  const lines: ChatLine[] = store.messages
+    .filter((message) => message.conversationId === "owner")
+    .map((message) => ({ id: message.id, mine: message.role === "owner", body: message.body, at: message.createdAt }));
+  const thread = store.messages.filter((message) => message.conversationId === "owner");
+  const did = thread.filter((message, index) => message.role === "agent" && thread[index - 1]?.role !== "owner").reverse();
+  const needs = store.conversations.filter((item) => item.channel !== "owner" && item.status === "needs_attention");
+  const order: Enquiry["stage"][] = ["new", "quoted", "call_booked", "held", "booked"];
+  const couples = [...vendor.enquiries].filter((item) => item.stage !== "lost").sort((a, b) => order.indexOf(a.stage) - order.indexOf(b.stage) || (a.date ?? "").localeCompare(b.date ?? ""));
   const today = now.toISOString().slice(0, 10);
   const booked = vendor.dates.filter((item) => item.status === "booked" && item.date >= today).length;
-  const held = vendor.dates.filter((item) => item.status === "held").length;
-  const next = store.appointments.filter((item) => item.status === "confirmed" && new Date(item.start) > now).sort((a, b) => a.start.localeCompare(b.start))[0];
-  const needs = store.conversations.filter((item) => item.channel !== "owner" && item.status === "needs_attention");
-  return (
-    <aside className="space-y-4">
-      <section className="al-card p-5">
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <p className="al-display text-[34px] leading-none">{booked}</p>
-            <p className="mt-1 text-sm al-muted">weddings booked</p>
-          </div>
-          <div>
-            <p className="al-display text-[34px] leading-none">{held}</p>
-            <p className="mt-1 text-sm al-muted">dates on hold</p>
-          </div>
-        </div>
-        {next ? (
-          <p className="mt-4 border-t al-hair pt-3 text-sm">
-            Next {vendor.profile.meeting.name.toLowerCase()}: {nameOf(store, next.customerId)} <span className="al-muted">· {formatWhen(next.start)}</span>
-          </p>
-        ) : null}
-      </section>
+  const top = vendor.packages[0];
 
-      <section className="al-panel p-4">
-        <h2 className="px-1 text-sm font-medium">{needs.length ? `Needs you (${needs.length})` : "Needs you"}</h2>
-        {needs.length === 0 ? <p className="mt-2 px-1 text-sm al-muted">Nothing. Albie has it.</p> : null}
-        <ul className="mt-3 space-y-2">
+  return (
+    <>
+      <AgentDesk
+        title={store.business.name}
+        subtitle={`${profile.label === "Make-up artist" ? "Hair and make-up" : profile.label} · ${profile.owner.name} · ${booked} ${booked === 1 ? "wedding" : "weddings"} booked`}
+        briefing={vendorBriefing(store, now)}
+        lines={lines}
+        quickReplies={store.pending?.kind === "block" ? ["Offer them other times", "Cancel them", "No"] : []}
+        chips={["Follow up with couples who’ve gone quiet", "Hold 22 May 2027 for Owen", "What's booked?", "Am I free on 4 September 2027?", `Change the ${top.name} to £${Math.round(top.pricePence / 100) + (top.perHead ? 4 : 100)}`]}
+        stepsFor={stepsFor}
+        onSend={tellAlbie}
+      />
+
+      <DeskSection title={needs.length ? `Needs you · ${needs.length}` : "Needs you"} note={needs.length ? undefined : "Nothing. Albie has it."}>
+        <ul className="divide-y al-hair">
           {needs.map((item) => {
             const enquiry = vendor.enquiries.find((e) => e.customerId === item.customerId && e.stage !== "lost");
             const free = enquiry?.date && !dateStatus(store, enquiry.date);
-            const actions: { label: string; onClick?: () => void; href?: string; primary?: boolean }[] = [];
-            if (enquiry?.holdRequested && free && enquiry.date) {
-              const date = enquiry.date;
-              actions.push({ label: "Hold the date", primary: true, onClick: () => tellAlbie(`Hold ${longDay(date)} for ${firstOf(store, item.customerId)}`) });
-            }
-            actions.push({ label: "Reply", href: `/albie/supplier/enquiries?c=${item.id}` });
-            return <Decision key={item.id} who={nameOf(store, item.customerId)} what={item.attentionReason} actions={actions} />;
+            return (
+              <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                <div className="min-w-0">
+                  <p className="font-medium">{nameOf(store, item.customerId)}</p>
+                  <p className="text-sm al-muted">{item.attentionReason}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  {enquiry?.holdRequested && free && enquiry.date ? (
+                    <button type="button" className="al-btn al-btn-dark al-btn-small" onClick={() => tellAlbie(`Hold ${longDay(enquiry.date!)} for ${firstOf(store, item.customerId)}`)}>
+                      Hold the date
+                    </button>
+                  ) : null}
+                  <Link href={`/albie/supplier/enquiries?c=${item.id}`} className="al-btn al-btn-light al-btn-small">
+                    Reply
+                  </Link>
+                </div>
+              </li>
+            );
           })}
         </ul>
-      </section>
-    </aside>
+      </DeskSection>
+
+      <DeskSection title="Couples" note={`${couples.filter((item) => item.stage !== "booked").length} open`}>
+        <ul className="divide-y al-hair">
+          {couples.map((item) => {
+            const pkg = vendor.packages.find((p) => p.id === item.packageId);
+            const next = nextStep(store, item, now);
+            return (
+              <li key={item.id} className="grid grid-cols-1 gap-2 py-4 sm:grid-cols-[1fr_1.15fr] sm:items-center sm:gap-6">
+                <span className="min-w-0">
+                  <span className="flex items-center gap-2">
+                    <span className="font-medium">{nameOf(store, item.customerId)}</span>
+                    <span className="al-chip" style={{ background: STAGE[item.stage].tint }}>
+                      {stageLabel(store, item.stage)}
+                    </span>
+                  </span>
+                  <span className="block text-sm al-muted">
+                    {[item.date ? longDay(item.date) : "No date yet", pkg ? pkg.name : ""].filter(Boolean).join(" · ")}
+                  </span>
+                </span>
+                <span className="flex items-start gap-3 text-sm">
+                  <OwnerTag who={next.who} />
+                  <span className="al-muted">{next.text}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </DeskSection>
+
+      <DeskSection title="Albie did">
+        <ul className="divide-y al-hair">
+          {did.slice(0, 6).map((item) => (
+            <li key={item.id} className="grid grid-cols-[72px_1fr] gap-3 py-3 text-[15px]">
+              <span className="text-sm al-faint">{formatTime(item.createdAt)}</span>
+              <span>{item.body}</span>
+            </li>
+          ))}
+        </ul>
+      </DeskSection>
+    </>
   );
 }
 

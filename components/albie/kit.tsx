@@ -36,7 +36,7 @@ export function AppFrame({
   tabs: Tab[];
   current: string;
   agent?: React.ReactNode;
-  layout: "home" | "page" | "guest";
+  layout: "home" | "page" | "guest" | "desk";
   children: React.ReactNode;
 }) {
   const [drawer, setDrawer] = useState(false);
@@ -77,7 +77,9 @@ export function AppFrame({
         ) : null}
       </header>
 
-      {layout === "home" ? (
+      {layout === "desk" ? (
+        <main className="mx-auto max-w-[860px] px-4 pb-10 pt-10 md:px-6 md:pt-14">{children}</main>
+      ) : layout === "home" ? (
         <div className="mx-auto grid max-w-[1240px] grid-cols-1 gap-5 px-4 py-5 md:px-6 lg:grid-cols-[minmax(0,1fr)_340px]">{children}</div>
       ) : (
         <main className="mx-auto max-w-[1240px] px-4 py-6 md:px-6">{children}</main>
@@ -416,5 +418,217 @@ export function HowItWorks({ steps }: { steps: [string, string][] }) {
         </li>
       ))}
     </ol>
+  );
+}
+
+
+/**
+ * The agent's desk: give Albie a job in one line, watch it work, see the answer.
+ * Everything else on the page is the work itself.
+ */
+export function AgentDesk({
+  title,
+  subtitle,
+  briefing,
+  lines,
+  onSend,
+  chips,
+  quickReplies = [],
+  stepsFor,
+  placeholder = "Give Albie a job…",
+}: {
+  title: string;
+  subtitle: string;
+  briefing: string;
+  lines: ChatLine[];
+  onSend: (text: string) => void;
+  chips: string[];
+  quickReplies?: string[];
+  stepsFor: (text: string) => string[];
+  placeholder?: string;
+}) {
+  const [text, setText] = useState("");
+  const [working, setWorking] = useState<{ text: string; steps: string[]; done: number } | null>(null);
+  const [history, setHistory] = useState(false);
+
+  useEffect(() => {
+    if (!working) return;
+    if (working.done >= working.steps.length) {
+      const job = working.text;
+      const timer = window.setTimeout(() => {
+        onSend(job);
+        setWorking(null);
+      }, 220);
+      return () => window.clearTimeout(timer);
+    }
+    const timer = window.setTimeout(() => setWorking((current) => (current ? { ...current, done: current.done + 1 } : current)), 420);
+    return () => window.clearTimeout(timer);
+  }, [working, onSend]);
+
+  function send(value: string) {
+    const clean = value.trim();
+    if (!clean || working) return;
+    setText("");
+    setHistory(false);
+    setWorking({ text: clean, steps: stepsFor(clean), done: 0 });
+  }
+
+  const lastMine = lines.map((line) => line.mine).lastIndexOf(true);
+  const asked = lastMine >= 0 ? lines[lastMine] : undefined;
+  // "Send it" means little on its own: show the job it answered too.
+  const job =
+    asked && /^(send it|not yet|yes|no|cancel them|offer them other times)$/i.test(asked.body.trim())
+      ? lines.slice(0, lastMine).filter((line) => line.mine).pop()
+      : undefined;
+  const answer = lastMine >= 0 ? lines.slice(lastMine + 1).filter((line) => !line.mine) : [];
+  const earlier = lastMine >= 0 ? lines.slice(0, lastMine) : lines;
+
+  return (
+    <section aria-label="Albie">
+      <h1 className="al-display text-[40px] md:text-[54px]">{title}</h1>
+      <p className="mt-2 al-muted">{subtitle}</p>
+      <p className="mt-6 max-w-[640px] text-[17px] leading-relaxed">{briefing}</p>
+
+      <form
+        className="mt-6 flex items-center gap-3 rounded-[28px] bg-white p-2 pl-3 shadow-[var(--al-shadow)]"
+        onSubmit={(event) => {
+          event.preventDefault();
+          send(text);
+        }}
+      >
+        <Avatar size={36} />
+        <label className="sr-only" htmlFor="desk-input">
+          {placeholder}
+        </label>
+        <input
+          id="desk-input"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          placeholder={placeholder}
+          autoComplete="off"
+          className="min-w-0 flex-1 bg-transparent py-2 text-[16px] outline-none placeholder:text-[var(--al-faint)]"
+        />
+        <button type="submit" className="al-btn al-btn-dark" disabled={!text.trim() || Boolean(working)}>
+          Ask
+        </button>
+      </form>
+      {!working && !quickReplies.length ? (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {chips.map((chip) => (
+            <button key={chip} type="button" onClick={() => send(chip)} className="al-chip border al-hair text-[13px] hover:bg-white">
+              {chip}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {working ? (
+        <div className="al-rise mt-6 rounded-[24px] bg-[rgba(255,255,255,0.6)] p-5">
+          <p className="text-sm al-muted">You: {working.text}</p>
+          <ul className="mt-3 space-y-2">
+            {working.steps.map((step, index) => (
+              <li key={step} className={`flex items-center gap-2.5 text-[15px] ${index > working.done ? "opacity-0" : "al-rise"}`}>
+                {index < working.done ? (
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--al-green)] text-[11px] text-white" aria-hidden>
+                    ✓
+                  </span>
+                ) : (
+                  <span className="al-typing inline-flex w-5 justify-center" aria-hidden>
+                    <span />
+                  </span>
+                )}
+                {step}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : asked ? (
+        <div className="al-rise mt-6 rounded-[24px] bg-white p-5 shadow-[var(--al-shadow-soft)]">
+          <p className="text-sm al-muted">
+            You: {job ? `${job.body} → ${asked.body}` : asked.body}
+          </p>
+          {answer.map((line) => (
+            <p key={line.id} className="mt-3 whitespace-pre-wrap text-[15px] leading-relaxed">
+              {line.body}
+            </p>
+          ))}
+          {quickReplies.length ? (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {quickReplies.map((reply, index) => (
+                <button key={reply} type="button" className={`al-btn al-btn-small ${index === 0 ? "al-btn-dark" : "al-btn-light"}`} onClick={() => send(reply)}>
+                  {reply}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {earlier.length ? (
+        <div className="mt-3">
+          <button type="button" className="al-link text-sm al-muted" onClick={() => setHistory((open) => !open)}>
+            {history ? "Hide conversation" : `Conversation with Albie (${earlier.length + (asked ? 1 + answer.length : 0)})`}
+          </button>
+          {history ? (
+            <ul className="mt-3 space-y-2 border-l-2 al-hair pl-4">
+              {earlier.map((line) => (
+                <li key={line.id} className="text-sm">
+                  <span className="al-faint">{line.mine ? "You" : "Albie"} · {formatTime(line.at)} </span>
+                  <span className="whitespace-pre-wrap">{line.body}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+/** A quiet section on the desk: a heading, then rows separated by hairlines. */
+export function DeskSection({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+  return (
+    <section className="mt-12">
+      <div className="flex items-baseline justify-between gap-3 border-b al-hair pb-2">
+        <h2 className="text-[15px] font-medium">{title}</h2>
+        {note ? <p className="text-sm al-faint">{note}</p> : null}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+export function OwnerTag({ who }: { who: string }) {
+  if (who === "Albie") {
+    return (
+      <span className="inline-flex items-center gap-1.5 text-[13px]">
+        <Avatar size={18} />
+        Albie
+      </span>
+    );
+  }
+  if (who === "—") return <span className="text-[13px] al-faint">—</span>;
+  return (
+    <span className="inline-flex items-center gap-1.5 text-[13px]">
+      <span className="h-[18px] w-[18px] rounded-full bg-[var(--al-ink)]" aria-hidden />
+      {who}
+    </span>
+  );
+}
+
+/** A small status mark: done, in hand, ready to send, still to do. */
+export function StateDot({ state }: { state: "done" | "doing" | "todo" | "ready" }) {
+  const map = {
+    done: ["var(--al-green)", "Done"],
+    doing: ["var(--al-blue)", "In hand"],
+    ready: ["var(--al-yellow)", "Ready"],
+    todo: ["rgba(46,41,38,0.18)", "To do"],
+  } as const;
+  const [colour, label] = map[state];
+  return (
+    <span className="inline-flex items-center gap-1.5 text-[13px] al-muted">
+      <span className="h-2 w-2 rounded-full" style={{ background: colour }} aria-hidden />
+      {label}
+    </span>
   );
 }
