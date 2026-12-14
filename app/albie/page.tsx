@@ -98,14 +98,28 @@ export default function AlbieLanding() {
         <section id="suppliers" className="mx-auto max-w-[1100px] px-5 pb-20">
           <div className="al-card grid gap-8 overflow-hidden p-6 md:grid-cols-[1.1fr_1fr] md:p-10">
             <div>
-              <p className="text-sm al-muted">For photographers, venues, make-up artists, DJs</p>
-              <h2 className="al-display mt-3 text-[34px] md:text-[44px]">You shoot the wedding. I’ll answer the enquiries.</h2>
+              <p className="text-sm al-muted">For wedding suppliers</p>
+              <h2 className="al-display mt-3 text-[34px] md:text-[44px]">You make the day happen. I’ll answer the enquiries.</h2>
               <p className="mt-4 text-lg al-muted">
-                I check your diary for their date, share your packages, and book a call with you. Holds, deposits and bespoke quotes stay with you.
+                I check your diary for their date, quote your packages, and book the viewing, tasting, trial or call. Holds, deposits and bespoke quotes stay with you.
               </p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {[
+                  ["venue", "Venues"],
+                  ["photographer", "Photographers"],
+                  ["caterer", "Caterers"],
+                  ["mua", "Hair & make-up"],
+                  ["dj", "DJs"],
+                  ["planner", "Planners"],
+                ].map(([kind, label]) => (
+                  <Link key={kind} href={`/albie/supplier?k=${kind}`} className="al-chip bg-[var(--al-surface)] text-[13px] hover:bg-[var(--al-tint-cream)]">
+                    {label}
+                  </Link>
+                ))}
+              </div>
               <div className="mt-6 flex flex-wrap gap-3">
-                <Link href="/albie/supplier" className="al-btn al-btn-dark">
-                  See Northlight Photography
+                <Link href="/albie/supplier?k=venue" className="al-btn al-btn-dark">
+                  See a wedding venue
                 </Link>
                 <Link href="/albie/supplier/client" className="al-btn al-btn-light">
                   Enquire as a couple
@@ -113,9 +127,9 @@ export default function AlbieLanding() {
               </div>
             </div>
             <div className="space-y-3 self-center">
-              <p className="al-bubble-me ml-auto w-fit max-w-[90%] px-4 py-2.5">We’re getting married on 17 July 2027 in London. Are you available?</p>
+              <p className="al-bubble-me ml-auto w-fit max-w-[90%] px-4 py-2.5">Is Saturday 4 September 2027 free? About 120 for the meal.</p>
               <p className="al-bubble-agent w-fit max-w-[90%] px-4 py-2.5">
-                Congratulations! Sat 17 July 2027 is free in Ellie’s diary right now. Nothing’s reserved until Ellie confirms and the deposit’s paid.
+                Congratulations! It’s free at Elmstone Barn right now. Saturday exclusive use is £9,800, with the barn, gardens and 12 bedrooms. Would you like a viewing with Hannah?
               </p>
             </div>
           </div>
@@ -128,7 +142,7 @@ export default function AlbieLanding() {
             {[
               ["Wedding Concierge", "£49", "per wedding", "Up to 150 guests. RSVPs, guest questions, reminders and your photo thank-yous."],
               ["Concierge Plus", "£129", "per wedding", "Up to 500 guests, several ceremonies, travel details and announcements."],
-              ["Wedding Professional", "£39", "a month", "For suppliers. Enquiries, packages, consultation calls and follow-ups."],
+              ["Wedding Professional", "£39", "a month", "For venues and suppliers. Enquiries, packages, viewings, tastings and follow-ups."],
             ].map(([name, price, per, body]) => (
               <article key={name} className="al-card p-7">
                 <p className="text-sm al-muted">{name}</p>

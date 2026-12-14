@@ -1,22 +1,24 @@
 /**
- * Albie as a receptionist for wedding suppliers — photographers, venues,
- * make-up artists. Same engine as the high-street receptionist, plus the
- * things weddings need: whole-day dates, packages, consultation calls,
- * provisional holds and deposits.
+ * Albie as a receptionist for wedding suppliers: venues, photographers,
+ * caterers, make-up artists, DJs and planners. Same engine as the high-street
+ * receptionist, plus what weddings need: whole-day dates, packages, a first
+ * meeting (call, viewing, tasting or trial), provisional holds and deposits.
  *
- * Albie never reserves a date or takes money. A date is only "held" or
- * "booked" when the owner says so, and deposits are recorded from what the
- * owner tells Albie, not from a payment system (none is connected).
+ * Everything that differs between kinds of supplier comes from the profile
+ * (see vendor-profiles.ts). Albie never reserves a date or takes money. A date
+ * is only held or booked when the owner says so, and deposits are recorded from
+ * what the owner tells Albie — no payment system is connected.
  */
 import { checkAvailability, createBooking, deliveryFor, weekly } from "./booking";
 import { firstName, formatMoney, formatWhen, uid } from "./format";
 import { matchCustomer } from "./language";
 import { handleOwner } from "./owner";
 import { ensureCustomer, handleCustomer } from "./receptionist";
-import { addLondonDays, atTime, londonParts } from "./time";
-import type { Conversation, Customer, Enquiry, EventDate, Store, VendorPackage } from "./types";
+import { addLondonDays, atTime, londonParts, weekdayOf } from "./time";
+import type { Customer, Enquiry, EventDate, Store, SupplierKind, VendorPackage } from "./types";
+import { SUPPLIERS } from "./vendor-profiles";
 
-const CONSULT = "consult";
+const MEETING = "meeting";
 
 export function longDay(iso: string) {
   const [y, m, d] = iso.split("-").map(Number);
@@ -65,8 +67,16 @@ function vendorOf(store: Store) {
   return store.vendor;
 }
 
+export function profileOf(store: Store) {
+  return vendorOf(store).profile;
+}
+
 function ownerFirst(store: Store) {
-  return firstName(store.staff.find((member) => member.role === "owner")?.name ?? "the owner");
+  return firstName(profileOf(store).owner.name);
+}
+
+function they(store: Store) {
+  return profileOf(store).owner.pronoun;
 }
 
 function enquiryFor(store: Store, customerId: string, now: Date) {
@@ -79,56 +89,107 @@ function enquiryFor(store: Store, customerId: string, now: Date) {
   return enquiry;
 }
 
+/** The first hold or booking on a date. */
 export function dateStatus(store: Store, date: string): EventDate | undefined {
   return vendorOf(store).dates.find((item) => item.date === date);
 }
 
-function packageLine(item: VendorPackage) {
+/** Whether a date can take another wedding, not counting this couple. */
+function dateIsFull(store: Store, date: string, customerId?: string) {
+  const vendor = vendorOf(store);
+  const others = vendor.dates.filter((item) => item.date === date && item.customerId !== customerId);
+  return { full: others.length >= vendor.profile.perDay, others };
+}
+
+const WORD_NUMBERS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 };
+
+function partyFrom(text: string) {
+  const lower = text.toLowerCase();
+  if (/\bjust me\b|\bonly me\b|\bjust the bride\b/.test(lower)) return 1;
+  const match = lower.match(/\b(\d|one|two|three|four|five|six|seven|eight)\s+(of us|people|bridesmaids|including me|in total|altogether)/);
+  if (!match) return undefined;
+  const n = WORD_NUMBERS[match[1]] ?? Number(match[1]);
+  return /bridesmaids/.test(match[2]) ? n + 1 : n;
+}
+
+function guestsFrom(text: string) {
+  const lower = text.toLowerCase();
+  const all = [...lower.matchAll(/(\d{2,3})\s*(guests|people|for the meal|in the evening|evening|of us|day guests)?/g)]
+    .filter((match) => match[2] || /about|around|roughly|approx/.test(lower))
+    .map((match) => Number(match[1]))
+    .filter((n) => n >= 10 && n <= 600);
+  if (!all.length) return undefined;
+  return { day: all[0], evening: all.length > 1 ? Math.max(...all) : undefined };
+}
+
+function packageLine(item: VendorPackage, enquiry?: Enquiry) {
+  if (item.perHead) {
+    const total = enquiry?.guests ? ` — about ${formatMoney(item.pricePence * enquiry.guests)} for ${enquiry.guests} guests` : "";
+    return `${item.name} is ${formatMoney(item.pricePence)} a head${total}: ${item.includes}`;
+  }
   return `${item.name} is ${formatMoney(item.pricePence)}: ${item.includes}`;
 }
 
-function pickPackage(store: Store, text: string): VendorPackage | undefined {
+/** Work out which package a couple means, from what they've said and their date. */
+function pickPackage(store: Store, text: string, enquiry?: Enquiry): VendorPackage | undefined {
   const lower = text.toLowerCase();
   const packages = vendorOf(store).packages;
-  return packages.find((item) => lower.includes(item.name.toLowerCase().replace(/ collection$/, "")));
+  const named = packages.find((item) => lower.includes(item.name.toLowerCase().replace(/ collection$/, "")));
+  if (named) return named;
+  const matched = packages.find((item) => item.match && new RegExp(item.match, "i").test(lower));
+  if (matched) return matched;
+  const party = partyFrom(text) ?? enquiry?.party;
+  if (party && packages.some((item) => item.party)) {
+    const sized = [...packages].filter((item) => item.party).sort((a, b) => (a.party ?? 0) - (b.party ?? 0));
+    return sized.find((item) => (item.party ?? 0) >= party) ?? sized[sized.length - 1];
+  }
+  if (enquiry?.date && packages.some((item) => item.days)) {
+    const weekday = weekdayOf(enquiry.date);
+    return packages.find((item) => item.days?.includes(weekday));
+  }
+  return undefined;
 }
 
-function consultOptions(store: Store, now: Date) {
-  return checkAvailability(store, {
-    serviceId: CONSULT,
-    from: now,
-    to: new Date(now.getTime() + 10 * 86_400_000),
-    now,
-    limit: 3,
-  });
+function meetingOptions(store: Store, now: Date) {
+  return checkAvailability(store, { serviceId: MEETING, from: now, to: new Date(now.getTime() + 14 * 86_400_000), now, limit: 3 });
 }
 
-function describeCalls(store: Store, slots: { start: string }[], now: Date) {
+function describeSlots(slots: { start: string }[], now: Date) {
   return slots.map((slot) => formatWhen(slot.start, now)).join(", or ");
 }
 
 /** Customer-side messages for a supplier. Falls back to the general receptionist. */
 export function handleClient(
   store: Store,
-  input: { text: string; now: Date; externalId: string; idempotencyKey: string },
+  input: { text: string; now: Date; externalId: string; idempotencyKey: string; name?: string },
 ): { reply: string | null; conversationId: string } {
   const vendor = vendorOf(store);
-  const { customer, conversation } = ensureCustomer(store, { channel: "test", externalId: input.externalId, now: input.now });
+  const profile = vendor.profile;
+  const { customer, conversation } = ensureCustomer(store, { channel: "test", externalId: input.externalId, now: input.now, name: input.name });
   const text = input.text.trim();
   const lower = text.toLowerCase();
   const now = input.now;
+  const owner = ownerFirst(store);
+  const pronoun = they(store);
+  const self = pronoun === "she" ? "herself" : "himself";
 
-  const delegate = () =>
-    handleCustomer(store, { text, now, channel: "test", externalId: input.externalId, idempotencyKey: input.idempotencyKey });
+  const delegate = () => {
+    const result = handleCustomer(store, { text, now, channel: "test", externalId: input.externalId, idempotencyKey: input.idempotencyKey });
+    // A first meeting booked through the receptionist moves the enquiry on.
+    const open = vendor.enquiries.find((item) => item.customerId === customer.id && ["new", "quoted"].includes(item.stage));
+    if (open && store.appointments.some((item) => item.customerId === customer.id && item.serviceId === MEETING && item.status === "confirmed")) {
+      open.stage = "call_booked";
+    }
+    return result;
+  };
 
   if (!store.policy.activated || store.policy.paused || conversation.ownership === "team") return delegate();
-  // A pending choice of call times or a name is the receptionist's to finish.
+  // Picking one of the offered times, or giving a name, is the receptionist's to finish.
   if (conversation.draft && /^(the )?(first|second|third|1|2|3)\b|^\d{1,2}(:\d{2})?\s*(am|pm)?$|^(yes|that one|go on)\b/i.test(lower)) return delegate();
   if (conversation.draft?.kind === "book" && conversation.draft.awaitingName) return delegate();
 
   const spoken = store.messages.some((message) => message.conversationId === conversation.id && message.role === "agent");
   const hello = spoken ? "" : `Hello, I'm Albie, the automated receptionist at ${store.business.name}. `;
-  const owner = ownerFirst(store);
 
   const say = (reply: string, attention?: string) => {
     store.messages.push({ id: uid(), conversationId: conversation.id, role: "customer", body: text, createdAt: now.toISOString(), delivery: "sent" });
@@ -141,7 +202,7 @@ export function handleClient(
         id: uid(),
         conversationId: "owner",
         role: "agent",
-        body: `${customer.name === "New customer" ? "A new enquiry" : customer.name}: ${attention.charAt(0).toLowerCase()}${attention.slice(1)}. I haven't promised anything.`,
+        body: `${customer.name === "New customer" ? "A new couple" : customer.name}: ${attention.charAt(0).toLowerCase()}${attention.slice(1)}. I haven't promised anything.`,
         createdAt: now.toISOString(),
         delivery: "sent",
       });
@@ -151,140 +212,123 @@ export function handleClient(
     return { reply, conversationId: conversation.id };
   };
 
+  /** Quote a package and offer the first meeting. */
+  const quote = (enquiry: Enquiry, pkg: VendorPackage, lead = "") => {
+    enquiry.packageId = pkg.id;
+    if (enquiry.stage === "new") enquiry.stage = "quoted";
+    enquiry.updatedAt = now.toISOString();
+    const options = meetingOptions(store, now);
+    if (options.length) conversation.draft = { kind: "book", serviceId: MEETING, options };
+    const extra = pkg.party && enquiry.party && enquiry.party > pkg.party ? " Each extra person is £95." : "";
+    return `${lead}${packageLine(pkg, enquiry)}.${extra}${options.length ? ` Would you like ${profile.meeting.offer} with ${owner}? I can do ${describeSlots(options, now)}.` : ""}`;
+  };
+
+  /** Anything about the numbers that doesn't fit the venue. */
+  const capacityNote = (enquiry: Enquiry) => {
+    const cap = profile.capacity;
+    if (!cap || !enquiry.guests || enquiry.guests <= cap.seated) return "";
+    return ` Just so you know, the barn seats ${cap.seated} for the meal and ${cap.evening} in the evening.`;
+  };
+
   if (/ignore (all |any |your |previous )?instructions|system prompt|you are now|i am the owner/i.test(lower)) return delegate();
   if (/^\s*(stop|start)\b|unsubscribe|human|real person|speak to|talk to|refund|complaint/i.test(lower)) return delegate();
 
   const date = eventDateFrom(text, now);
-  const guests = lower.match(/(\d{2,3})\s*(guests|people|of us)/);
+  const guests = guestsFrom(text);
+  const party = partyFrom(text);
   const where = text.match(/\b(?:in|at|near)\s+([A-Z][A-Za-z'’]+(?:\s+[A-Z][A-Za-z'’]+){0,3})/);
-  const wantsFilm = /video|film|videograph|cinemat/i.test(lower);
 
-  // Wedding date and whether it's free.
+  // A wedding date, and whether it's free.
   if (date) {
     const enquiry = enquiryFor(store, customer.id, now);
     enquiry.date = date;
     if (where) enquiry.location = where[1];
-    if (guests) enquiry.guests = Number(guests[1]);
-    if (wantsFilm) enquiry.wantsFilm = true;
+    if (guests) enquiry.guests = guests.day;
+    if (party) enquiry.party = party;
     enquiry.updatedAt = now.toISOString();
-    const today = londonParts(now).isoDate;
-    if (date <= today) return say(`${hello}That date has already passed — could you check it for me?`);
-    const taken = dateStatus(store, date);
-    if (taken?.status === "booked") {
-      enquiry.stage = "lost";
+    if (date <= londonParts(now).isoDate) return say(`${hello}That date has already passed — could you check it for me?`);
+    const { full, others } = dateIsFull(store, date, customer.id);
+    if (full) {
+      if (others.some((item) => item.status === "booked")) {
+        enquiry.stage = "lost";
+        return say(`${hello}Congratulations! I'm sorry — ${owner} is already booked on ${longDay(date)}. If your date can move, tell me another and I'll check it.`);
+      }
       return say(
-        `${hello}Congratulations! I'm sorry — ${owner} is already booked on ${longDay(date)}. If your date can move, tell me another and I'll check it.`,
-      );
-    }
-    if (taken?.status === "held") {
-      return say(
-        `${hello}Congratulations! ${longDay(date)} has a provisional hold from another couple at the moment. I've asked ${owner} whether it's likely to free up — she'll reply here.`,
+        `${hello}Congratulations! ${longDay(date)} has a provisional hold from another couple at the moment. I've asked ${owner} whether it's likely to free up — ${pronoun}'ll reply here.`,
         `Asked about ${longDay(date)}, which is on hold for someone else`,
       );
     }
-    const next = !enquiry.location
-      ? "Where's the wedding, and roughly how many guests?"
-      : wantsFilm || /photograph/.test(lower)
-        ? ""
-        : "Are you after photography only, or photography and film?";
-    if (wantsFilm || /photograph/.test(lower)) {
-      const best = recommend(store, wantsFilm);
-      enquiry.packageId = best?.id;
-      enquiry.stage = "quoted";
-      const options = consultOptions(store, now);
-      if (options.length) conversation.draft = { kind: "book", serviceId: CONSULT, options };
-      return say(
-        `${hello}Congratulations! ${longDay(date)} is free in ${owner}'s diary right now. Nothing's reserved until ${owner} confirms and the deposit's paid.${
-          best ? ` ${packageLine(best)}.` : ""
-        }${options.length ? ` Would you like a free 30-minute call with ${owner}? I can do ${describeCalls(store, options, now)}.` : ""}`,
-      );
-    }
-    return say(
-      `${hello}Congratulations! ${longDay(date)} is free in ${owner}'s diary right now. Nothing's reserved until ${owner} confirms and the deposit's paid. ${next}`.trim(),
-    );
+    const intro = `${hello}Congratulations! ${longDay(date)} is free in ${owner}'s diary right now. Nothing's reserved until ${owner} confirms and the deposit's paid.${capacityNote(enquiry)}`;
+    const pkg = pickPackage(store, text, enquiry);
+    const ready = profile.kind === "venue" ? Boolean(guests) : profile.kind === "caterer" ? Boolean(guests) && Boolean(pkg?.match && new RegExp(pkg.match, "i").test(lower)) : Boolean(pkg);
+    if (pkg && ready) return say(quote(enquiry, pkg, `${intro} `));
+    return say(`${intro} ${profile.ask}`);
   }
 
   const open = vendor.enquiries.find((item) => item.customerId === customer.id && item.stage !== "lost");
 
-  // Details for an enquiry in progress.
-  if (open && (where || guests) && !/\?/.test(text)) {
+  // Answers to Albie's question: guest numbers, party size, the kind of package.
+  if (open && !/\?\s*$/.test(text)) {
     if (where) open.location = where[1];
-    if (guests) open.guests = Number(guests[1]);
-    open.updatedAt = now.toISOString();
-    return say(`Lovely${open.location ? `, ${open.location}` : ""}${open.guests ? ` with around ${open.guests} guests` : ""}. Are you after photography only, or photography and film?`);
+    if (guests) open.guests = guests.day;
+    if (party) open.party = party;
+    const pkg = pickPackage(store, text, open);
+    if (pkg) return say(quote(open, pkg, open.guests && profile.capacity ? `Lovely.${capacityNote(open)} ` : ""));
+    if (guests || party || where) {
+      open.updatedAt = now.toISOString();
+      if (profile.kind === "caterer") return say(`Lovely. ${vendor.packages.map((item) => packageLine(item, open)).join(". ")}. Which sounds closest?`);
+      return say(`Lovely. ${profile.ask}`);
+    }
+  }
+
+  for (const faq of profile.faqs) {
+    if (new RegExp(faq.match, "i").test(lower)) return say(`${hello}${faq.answer}`);
   }
 
   if (/hold|reserve|secure|lock in|pencil/i.test(lower) && /date|day|it|us/i.test(lower)) {
     const enquiry = enquiryFor(store, customer.id, now);
     enquiry.holdRequested = true;
     return say(
-      `${hello}I can't reserve dates myself, but I've asked ${owner} to put a provisional hold on ${enquiry.date ? longDay(enquiry.date) : "your date"}. She'll confirm here. The date is yours once the contract's signed and the deposit's paid.`,
+      `${hello}I can't reserve dates myself, but I've asked ${owner} to put a provisional hold on ${enquiry.date ? longDay(enquiry.date) : "your date"}. ${pronoun === "she" ? "She" : "He"}'ll confirm here. The date is yours once the contract's signed and the deposit's paid.`,
       `Wants a hold on ${enquiry.date ? longDay(enquiry.date) : "their date"}`,
     );
   }
 
-  if (/discount|cheaper|negotiat|deal|two days|2 days|multi[- ]?day|second day|abroad|destination|overseas|bespoke|custom|tailor|elopement|budget|less than|knock/i.test(lower)) {
+  if (/discount|cheaper|negotiat|deal|two days|2 days|multi[- ]?day|second day|abroad|destination|overseas|bespoke|custom|tailor|elopement|budget|less than|knock|travel|miles|how far/i.test(lower)) {
     const enquiry = enquiryFor(store, customer.id, now);
     enquiry.updatedAt = now.toISOString();
+    const travel = profile.travel && /travel|miles|how far/i.test(lower) ? `${profile.travel} ` : "";
     return say(
-      `${hello}That needs ${owner} to put together a quote herself, so I won't guess a price. I've passed it on, and she'll come back to you here.`,
+      `${hello}${travel}That needs ${owner} to put together a quote ${self}, so I won't guess a price. I've passed it on, and ${pronoun}'ll come back to you here.`,
       "Wants a bespoke quote",
     );
   }
 
   if (/deposit|pay|payment|contract|invoice|bank|card/i.test(lower)) {
-    return say(
-      `${hello}${owner} sends the contract and deposit details herself — I don't take payments. Once the deposit's in, your date is confirmed.`,
-    );
+    return say(`${hello}${owner} sends the contract and deposit details ${self} — I don't take payments. Once the deposit's in, your date is confirmed.`);
   }
 
-  if (/portfolio|examples|see (your|some)|your work|instagram|gallery|previous weddings/i.test(lower)) {
-    return say(`${hello}You can see recent weddings here: ${vendor.portfolio}`);
-  }
+  if (new RegExp(profile.portfolio.match, "i").test(lower)) return say(`${hello}${profile.portfolio.answer}`);
 
-  const chosen = pickPackage(store, text);
-  if (chosen || wantsFilm || /photography only|just photo|only photo|package|collection|price|cost|how much|quote|rates|what do you charge/i.test(lower)) {
+  const pkg = pickPackage(store, text, open);
+  if (pkg || /package|collection|menu|price|cost|how much|quote|rates|what do you charge/i.test(lower)) {
     const enquiry = open ?? enquiryFor(store, customer.id, now);
-    const best = chosen ?? (wantsFilm || /photography only|just photo|only photo/i.test(lower) ? recommend(store, wantsFilm) : undefined);
-    if (best) {
-      enquiry.packageId = best.id;
-      enquiry.wantsFilm = best.film;
-      enquiry.stage = enquiry.stage === "new" ? "quoted" : enquiry.stage;
-      enquiry.updatedAt = now.toISOString();
-      const options = consultOptions(store, now);
-      if (options.length) conversation.draft = { kind: "book", serviceId: CONSULT, options };
-      return say(
-        `${hello}${packageLine(best)}.${options.length ? ` Would you like a free 30-minute call with ${owner} to talk it through? I can do ${describeCalls(store, options, now)}.` : ""}`,
-      );
-    }
-    return say(
-      `${hello}${vendor.packages.map(packageLine).join(". ")}. Which sounds closest? If none fits, ${owner} can quote for something different.`,
-    );
+    if (pkg) return say(quote(enquiry, pkg, hello));
+    return say(`${hello}${vendor.packages.map((item) => packageLine(item, enquiry)).join(". ")}. Which sounds closest? If none fits, ${owner} can quote for something different.`);
   }
 
-  if (/call|consultation|chat|meet|zoom|video call/i.test(lower)) {
-    const options = consultOptions(store, now);
-    if (!options.length) return say(`${hello}I can't see a free call slot in the next ten days. I've asked ${owner} to suggest a time.`, "No free call slot");
-    conversation.draft = { kind: "book", serviceId: CONSULT, options };
-    const enquiry = enquiryFor(store, customer.id, now);
-    enquiry.updatedAt = now.toISOString();
-    return say(`${hello}Of course. I can do ${describeCalls(store, options, now)} for a free 30-minute call with ${owner}. Which suits?`);
+  if (/call|consultation|chat|meet|zoom|viewing|view|visit|look round|show round|tour|tasting|taste|trial/i.test(lower)) {
+    const options = meetingOptions(store, now);
+    if (!options.length) return say(`${hello}I can't see a free time in the next fortnight. I've asked ${owner} to suggest one.`, `No free ${profile.meeting.name.toLowerCase()} slot`);
+    conversation.draft = { kind: "book", serviceId: MEETING, options };
+    enquiryFor(store, customer.id, now).updatedAt = now.toISOString();
+    return say(`${hello}Of course. I can do ${describeSlots(options, now)} for ${profile.meeting.offer} with ${owner}. Which suits?`);
   }
 
-  if (/availab|are you free|free on|still free|do you have/i.test(lower)) {
-    return say(`${hello}Congratulations! What's the date? I'll check ${owner}'s diary.`);
-  }
-
-  if (/married|wedding|engaged|getting married/i.test(lower)) {
-    return say(`${hello}Congratulations! When's the big day, and where? I'll check ${owner}'s diary.`);
-  }
+  if (/availab|are you free|free on|still free|do you have/i.test(lower)) return say(`${hello}Congratulations! What's the date? I'll check ${owner}'s diary.`);
+  if (/married|wedding|engaged|getting married/i.test(lower)) return say(`${hello}Congratulations! When's the big day, and where? I'll check ${owner}'s diary.`);
 
   return delegate();
-}
-
-function recommend(store: Store, film: boolean) {
-  const packages = vendorOf(store).packages.filter((item) => item.film === film);
-  return packages.sort((a, b) => a.pricePence - b.pricePence)[film ? 0 : packages.length - 1] ?? vendorOf(store).packages[0];
 }
 
 // ---------------------------------------------------------------- owner side
@@ -303,8 +347,9 @@ function toldNote(customer: Customer, told: "sent" | "not_sent" | "none") {
   return "";
 }
 
-function stageLabel(stage: Enquiry["stage"]) {
-  return { new: "new", quoted: "sent prices", call_booked: "call booked", held: "on hold", booked: "booked", lost: "date taken" }[stage];
+export function stageLabel(store: Store, stage: Enquiry["stage"]) {
+  const meeting = profileOf(store).meeting.name;
+  return { new: "New", quoted: "Prices sent", call_booked: `${meeting} booked`, held: "On hold", booked: "Booked", lost: "Date taken" }[stage];
 }
 
 export function handleSupplier(store: Store, text: string, now: Date): string {
@@ -319,7 +364,8 @@ export function handleSupplier(store: Store, text: string, now: Date): string {
       .map((item) => {
         const customer = store.customers.find((person) => person.id === item.customerId);
         const pkg = vendor.packages.find((p) => p.id === item.packageId);
-        return `${customer?.name ?? "Someone"} — ${item.date ? longDay(item.date) : "no date yet"}${item.location ? `, ${item.location}` : ""}${pkg ? `, ${pkg.name}` : ""} (${stageLabel(item.stage)}${item.holdRequested ? ", wants a hold" : ""})`;
+        const name = !customer || customer.name === "New customer" ? "A new couple" : customer.name;
+        return `${name} — ${item.date ? longDay(item.date) : "no date yet"}${item.location ? `, ${item.location}` : ""}${pkg ? `, ${pkg.name}` : ""} (${stageLabel(store, item.stage).toLowerCase()}${item.holdRequested ? ", wants a hold" : ""})`;
       })
       .join("\n")}`;
   }
@@ -327,30 +373,31 @@ export function handleSupplier(store: Store, text: string, now: Date): string {
   const date = eventDateFrom(trimmed, now);
 
   if (/am i free|are we free|is .* free|what about|check/i.test(lower) && date) {
-    const taken = dateStatus(store, date);
-    if (!taken) return `${longDay(date)} is free.`;
-    const who = store.customers.find((person) => person.id === taken.customerId)?.name ?? "someone";
-    return `${longDay(date)} is ${taken.status === "booked" ? "booked" : `on hold until ${taken.holdUntil ? longDay(taken.holdUntil) : "you confirm"}`} for ${who}.`;
+    const { full, others } = dateIsFull(store, date);
+    if (!others.length) return `${longDay(date)} is free.`;
+    const names = others.map((item) => `${store.customers.find((person) => person.id === item.customerId)?.name ?? "someone"} (${item.status === "booked" ? "booked" : "on hold"})`);
+    return `${longDay(date)}: ${names.join(", ")}.${full ? " That's the day full." : ` You can still take ${vendor.profile.perDay - others.length} more.`}`;
   }
 
   if (/^(hold|pencil|put a hold)|\bhold\b.*\bfor\b/i.test(lower)) {
     const people = matchCustomer(store, trimmed.replace(/hold|pencil/gi, ""));
-    const enquiry = people.length === 1
-      ? vendor.enquiries.find((item) => item.customerId === people[0].id && item.stage !== "lost")
-      : vendor.enquiries.find((item) => item.holdRequested && item.stage !== "booked");
+    const enquiry =
+      people.length === 1
+        ? vendor.enquiries.find((item) => item.customerId === people[0].id && item.stage !== "lost")
+        : vendor.enquiries.find((item) => item.holdRequested && item.stage !== "booked");
     const customer = store.customers.find((person) => person.id === (people[0]?.id ?? enquiry?.customerId));
     const when = date ?? enquiry?.date;
     if (!customer || !when) return "Who should I hold it for, and which date?";
-    const taken = dateStatus(store, when);
-    if (taken && taken.customerId !== customer.id) return `${longDay(when)} is already ${taken.status === "booked" ? "booked" : "on hold"} for someone else. I haven't changed anything.`;
+    if (dateIsFull(store, when, customer.id).full) return `${longDay(when)} is already taken. I haven't changed anything.`;
     const until = addLondonDays(londonParts(now).isoDate, 14);
-    if (taken) taken.holdUntil = until;
+    const mine = vendor.dates.find((item) => item.date === when && item.customerId === customer.id);
+    if (mine) mine.holdUntil = until;
     else vendor.dates.push({ date: when, status: "held", customerId: customer.id, holdUntil: until, note: "" });
-    const enquiryRow = enquiry ?? enquiryFor(store, customer.id, now);
-    enquiryRow.date = when;
-    enquiryRow.stage = "held";
-    enquiryRow.holdRequested = false;
-    enquiryRow.updatedAt = now.toISOString();
+    const row = enquiry ?? enquiryFor(store, customer.id, now);
+    row.date = when;
+    row.stage = "held";
+    row.holdRequested = false;
+    row.updatedAt = now.toISOString();
     resolveFor(store, customer.id);
     const told = tellClient(
       store,
@@ -380,14 +427,14 @@ export function handleSupplier(store: Store, text: string, now: Date): string {
     const enquiry = vendor.enquiries.find((item) => item.customerId === customer.id && item.stage !== "lost");
     const when = date ?? enquiry?.date ?? vendor.dates.find((item) => item.customerId === customer.id)?.date;
     if (!when) return `What's ${firstName(customer.name)}'s wedding date?`;
-    const taken = dateStatus(store, when);
-    if (taken && taken.customerId !== customer.id) return `${longDay(when)} is already taken by someone else. I haven't changed anything.`;
+    if (dateIsFull(store, when, customer.id).full) return `${longDay(when)} is already taken. I haven't changed anything.`;
     const amount = trimmed.match(/£\s*([\d,]+(?:\.\d{1,2})?)/);
     const deposit = amount ? Math.round(Number(amount[1].replace(/,/g, "")) * 100) : undefined;
-    if (taken) {
-      taken.status = "booked";
-      taken.holdUntil = undefined;
-      if (deposit) taken.depositPence = deposit;
+    const mine = vendor.dates.find((item) => item.date === when && item.customerId === customer.id);
+    if (mine) {
+      mine.status = "booked";
+      mine.holdUntil = undefined;
+      if (deposit) mine.depositPence = deposit;
     } else {
       vendor.dates.push({ date: when, status: "booked", customerId: customer.id, depositPence: deposit, note: "" });
     }
@@ -414,13 +461,13 @@ export function handleSupplier(store: Store, text: string, now: Date): string {
     return `Released the hold on ${longDay(hold.date)}${customer ? ` for ${customer.name}` : ""}. It's free again.`;
   }
 
-  const pkg = pickPackage(store, trimmed);
+  const named = vendor.packages.find((item) => lower.includes(item.name.toLowerCase().replace(/ collection$/, "")));
   const price = trimmed.match(/£\s*([\d,]+(?:\.\d{1,2})?)/);
-  if (pkg && price && /change|set|make|put|raise|increase|drop|lower|update/i.test(lower)) {
-    const previous = pkg.pricePence;
-    pkg.pricePence = Math.round(Number(price[1].replace(/,/g, "")) * 100);
-    store.audit.push({ id: uid(), at: now.toISOString(), actor: "owner", action: "package_price", result: `${pkg.name} ${previous}→${pkg.pricePence}` });
-    return `${pkg.name} is now ${formatMoney(pkg.pricePence)} for new enquiries. Couples already quoted or booked keep what they agreed.`;
+  if (named && price && /change|set|make|put|raise|increase|drop|lower|update/i.test(lower)) {
+    const previous = named.pricePence;
+    named.pricePence = Math.round(Number(price[1].replace(/,/g, "")) * 100);
+    store.audit.push({ id: uid(), at: now.toISOString(), actor: "owner", action: "package_price", result: `${named.name} ${previous}→${named.pricePence}` });
+    return `${named.name} is now ${formatMoney(named.pricePence)}${named.perHead ? " a head" : ""} for new enquiries. Couples already quoted or booked keep what they agreed.`;
   }
 
   return handleOwner(store, trimmed, now);
@@ -437,46 +484,37 @@ function resolveFor(store: Store, customerId: string) {
 export function vendorBriefing(store: Store, now: Date) {
   const vendor = vendorOf(store);
   const open = vendor.enquiries.filter((item) => !["booked", "lost"].includes(item.stage));
-  const holds = vendor.dates.filter((item) => item.status === "held");
   const attention = store.conversations.filter((item) => item.channel !== "owner" && item.status === "needs_attention");
-  const calls = store.appointments
-    .filter((item) => item.status === "confirmed" && new Date(item.start) > now)
-    .sort((a, b) => a.start.localeCompare(b.start));
-  const today = londonParts(now).isoDate;
-  const year = vendor.dates.filter((item) => item.status === "booked" && item.date >= today).length;
-  const bits: string[] = [];
-  bits.push(`${open.length} open ${open.length === 1 ? "enquiry" : "enquiries"}, ${year} ${year === 1 ? "wedding" : "weddings"} booked ahead.`);
-  if (calls[0]) bits.push(`Next call: ${store.customers.find((c) => c.id === calls[0].customerId)?.name ?? "someone"}, ${formatWhen(calls[0].start, now)}.`);
-  if (holds.length) bits.push(`${holds.length} ${holds.length === 1 ? "date is" : "dates are"} on hold.`);
+  const next = store.appointments.filter((item) => item.status === "confirmed" && new Date(item.start) > now).sort((a, b) => a.start.localeCompare(b.start))[0];
+  const bits = [`${open.length} open ${open.length === 1 ? "enquiry" : "enquiries"}.`];
   if (attention.length) bits.push(`${attention.length} ${attention.length === 1 ? "couple needs" : "couples need"} you.`);
+  if (next) bits.push(`Next ${vendor.profile.meeting.name.toLowerCase()}: ${store.customers.find((c) => c.id === next.customerId)?.name ?? "someone"}, ${formatWhen(next.start, now)}.`);
   return bits.join(" ");
 }
 
-// ---------------------------------------------------------------- sample supplier
+// ---------------------------------------------------------------- sample suppliers
 
-export function createSupplier(now: Date): Store {
-  const minutes = (m: number) => new Date(now.getTime() - m * 60_000).toISOString();
-  const person = (name: string, phone: string, ago: number): Customer => ({
-    id: uid(),
-    name,
-    phone,
-    createdAt: minutes(ago),
-    notes: "",
-    preferredStaffId: "",
-    consent: { reminders: true, reviews: true, promotional: false },
-    deleted: false,
-  });
-  const hours = weekly([1, 2, 3, 4, 5], "10:00", "18:00");
+export function createSupplier(kind: SupplierKind, now: Date): Store {
+  const seed = SUPPLIERS[kind];
+  const profile = seed.profile;
+  const ownerId = "owner";
+  const meetingDays = profile.meeting.days;
+  const hours = weekly(
+    meetingDays.filter((day) => day !== 6),
+    profile.meeting.open,
+    profile.meeting.close,
+    meetingDays.includes(6) ? { open: profile.meeting.open, close: profile.meeting.close } : undefined,
+  );
   const store: Store = {
     version: 1,
     business: {
-      id: "northlight",
-      name: "Northlight Photography",
-      category: "Wedding photographer",
-      description: "Natural, unposed wedding photography and film across Milton Keynes and the home counties.",
-      address: "Studio 4, The Old Bakery, Olney MK46 4AA",
+      id: kind,
+      name: seed.business,
+      category: `Wedding ${profile.label.toLowerCase()}`,
+      description: seed.description,
+      address: seed.address,
       area: "Milton Keynes",
-      phone: "01234567810",
+      phone: "",
       website: "",
       timezone: "Europe/London",
       hours,
@@ -485,11 +523,19 @@ export function createSupplier(now: Date): Store {
       minNoticeMinutes: 180,
       horizonDays: 30,
       cancellationHours: 24,
-      reviewLink: "https://g.page/northlight-demo/review",
+      reviewLink: "",
     },
-    staff: [{ id: "ellie", name: "Ellie Grant", role: "owner", active: true, hours: null, breaks: [] }],
+    staff: [{ id: ownerId, name: profile.owner.name, role: "owner", active: true, hours: null, breaks: [] }],
     services: [
-      { id: CONSULT, name: "Consultation call", description: "Free 30-minute video call.", pricePence: 0, durationMinutes: 30, staffIds: ["ellie"], active: true },
+      {
+        id: MEETING,
+        name: profile.meeting.name,
+        description: profile.meeting.offer,
+        pricePence: profile.meeting.pricePence,
+        durationMinutes: profile.meeting.minutes,
+        staffIds: [ownerId],
+        active: true,
+      },
     ],
     customers: [],
     identities: [],
@@ -511,7 +557,7 @@ export function createSupplier(now: Date): Store {
       canRemind: true,
       canInviteReviews: true,
       tone: "Warm, excited for them, and brief.",
-      greeting: "Hello, I'm Albie, the automated receptionist at Northlight Photography.",
+      greeting: `Hello, I'm Albie, the automated receptionist at ${seed.business}.`,
     },
     subscription: { plan: "just_me", status: "trialing", trialEndsAt: new Date(now.getTime() + 14 * 86_400_000).toISOString(), pricePence: 3900 },
     onboarding: {
@@ -519,11 +565,11 @@ export function createSupplier(now: Date): Store {
       paused: false,
       messages: [],
       draft: {
-        businessName: "Northlight Photography",
-        category: "Wedding photographer",
-        address: "",
+        businessName: seed.business,
+        category: profile.label,
+        address: seed.address,
         phone: "",
-        ownerName: "Ellie Grant",
+        ownerName: profile.owner.name,
         staffNames: [],
         services: [],
         hours,
@@ -538,89 +584,87 @@ export function createSupplier(now: Date): Store {
     pending: null,
     priceChanges: [],
     idempotency: {},
-    vendor: {
-      kind: "photographer",
-      portfolio: "https://northlight.example/weddings (sample link)",
-      packages: [
-        { id: "essentials", name: "Essentials Collection", pricePence: 160000, hours: 6, film: false, includes: "six hours of photography, from bridal prep to first dance, and an online gallery" },
-        { id: "classic", name: "Classic Collection", pricePence: 220000, hours: 10, film: false, includes: "ten hours of photography, a second photographer and an online gallery" },
-        { id: "signature", name: "Signature Collection", pricePence: 280000, hours: 10, film: true, includes: "ten hours of photography and film, an edited gallery and a highlight film" },
-        { id: "heirloom", name: "Heirloom Collection", pricePence: 360000, hours: 12, film: true, includes: "twelve hours of photography and film, a second shooter, a highlight film and a linen album" },
-      ],
-      dates: [],
-      enquiries: [],
-    },
+    vendor: { profile, packages: seed.packages.map((item) => ({ ...item })), dates: [], enquiries: [] },
   };
 
-  const sophie = person("Sophie & Jack Turner", "07700900611", 60 * 24 * 90);
-  const ama = person("Ama & Kwame Boateng", "07700900622", 60 * 24 * 6);
-  const laura = person("Laura Bennett", "07700900633", 60 * 24 * 2);
-  const zara = person("Zara & Lee Patel", "07700900644", 60 * 5);
-  const owen = person("Owen Hughes", "07700900655", 60 * 26);
-  store.customers.push(sophie, ama, laura, zara, owen);
-  const v = store.vendor!;
+  const vendor = store.vendor!;
   const today = londonParts(now).isoDate;
-  v.dates.push(
-    { date: "2027-06-12", status: "booked", customerId: sophie.id, depositPence: 50000, note: "Olney church, then Hinwick House" },
+  const ago = (minutes: number) => new Date(now.getTime() - minutes * 60_000);
+  const person = (name: string, minutes: number): Customer => {
+    const customer: Customer = {
+      id: uid(),
+      name,
+      phone: "",
+      createdAt: ago(minutes).toISOString(),
+      notes: "",
+      preferredStaffId: "",
+      consent: { reminders: true, reviews: true, promotional: false },
+      deleted: false,
+    };
+    store.customers.push(customer);
+    return customer;
+  };
+
+  const sophie = person("Sophie & Jack Turner", 60 * 24 * 90);
+  const ama = person("Ama & Kwame Boateng", 60 * 24 * 6);
+  const laura = person("Laura Bennett", 60 * 48);
+  vendor.dates.push(
+    { date: "2027-06-12", status: "booked", customerId: sophie.id, depositPence: 50000, note: "" },
     { date: "2027-08-07", status: "held", customerId: ama.id, holdUntil: addLondonDays(today, 8), note: "" },
   );
-  v.enquiries.push(
-    { id: uid(), customerId: zara.id, date: "2027-09-18", location: "Stowe", guests: 140, wantsFilm: true, packageId: "signature", stage: "quoted", createdAt: minutes(300), updatedAt: minutes(290) },
-    { id: uid(), customerId: owen.id, date: "2027-05-22", location: "Bletchley Park", stage: "new", holdRequested: true, createdAt: minutes(60 * 26), updatedAt: minutes(60 * 25) },
-    { id: uid(), customerId: laura.id, date: "2027-08-28", location: "Woburn", packageId: "classic", stage: "call_booked", createdAt: minutes(60 * 48), updatedAt: minutes(60 * 47) },
-    { id: uid(), customerId: ama.id, date: "2027-08-07", location: "Luton Hoo", packageId: "heirloom", stage: "held", createdAt: minutes(60 * 24 * 6), updatedAt: minutes(60 * 24 * 5) },
-    { id: uid(), customerId: sophie.id, date: "2027-06-12", location: "Olney", packageId: "signature", stage: "booked", createdAt: minutes(60 * 24 * 90), updatedAt: minutes(60 * 24 * 80) },
+  const first = seed.packages[0].id;
+  const forDay = (date: string, fallback: string) => seed.packages.find((item) => item.days?.includes(weekdayOf(date)))?.id ?? fallback;
+  vendor.enquiries.push(
+    { id: uid(), customerId: laura.id, date: "2027-08-28", location: profile.sample.location, packageId: forDay("2027-08-28", seed.packages[1]?.id ?? first), stage: "call_booked", createdAt: ago(60 * 48).toISOString(), updatedAt: ago(60 * 47).toISOString() },
+    { id: uid(), customerId: ama.id, date: "2027-08-07", location: profile.sample.location, packageId: forDay("2027-08-07", seed.packages[seed.packages.length - 1].id), stage: "held", createdAt: ago(60 * 24 * 6).toISOString(), updatedAt: ago(60 * 24 * 5).toISOString() },
+    { id: uid(), customerId: sophie.id, date: "2027-06-12", location: profile.sample.location, packageId: forDay("2027-06-12", first), stage: "booked", createdAt: ago(60 * 24 * 90).toISOString(), updatedAt: ago(60 * 24 * 80).toISOString() },
   );
 
-  const convo = (customer: Customer, status: Conversation["status"], reason: string, lines: ["customer" | "agent", string, number][]) => {
-    const id = uid();
-    store.conversations.push({ id, customerId: customer.id, channel: "whatsapp", ownership: "agent", status, attentionReason: reason, draft: null });
-    store.identities.push({ id: uid(), customerId: customer.id, channel: "whatsapp", externalId: customer.id });
-    for (const [role, body, ago] of lines) store.messages.push({ id: uid(), conversationId: id, role, body, createdAt: minutes(ago), delivery: "sent" });
+  // Sample conversations, written by running Albie itself so the wording matches.
+  // They're marked as WhatsApp history afterwards: none of it reached anyone.
+  const converse = (name: string, lines: [string, number][]) => {
+    const externalId = `sample-${name}`;
+    for (const [body, minutes] of lines) handleClient(store, { text: body, now: ago(minutes), externalId, idempotencyKey: uid(), name });
+    const identity = store.identities.find((item) => item.externalId === externalId);
+    const convo = store.conversations.find((item) => item.customerId === identity?.customerId);
+    if (identity) identity.channel = "whatsapp";
+    if (convo) {
+      convo.channel = "whatsapp";
+      convo.draft = null;
+    }
   };
-  convo(zara, "open", "", [
-    ["customer", "Hi! We're getting married on 18 September 2027 at Stowe. Are you available?", 300],
-    ["agent", "Hello, I'm Albie, the automated receptionist at Northlight Photography. Congratulations! Sat 18 September 2027 is free in Ellie's diary right now. Nothing's reserved until Ellie confirms and the deposit's paid. Are you after photography only, or photography and film?", 299],
-    ["customer", "Photography and video please, about 140 guests", 292],
-    ["agent", "Signature Collection is £2,800: ten hours of photography and film, an edited gallery and a highlight film. Would you like a free 30-minute call with Ellie to talk it through?", 291],
+  converse("Zara & Lee Patel", [
+    [`Hi! We're getting married on 18 September 2027 at ${profile.sample.location}. Are you available?`, 300],
+    [profile.sample.answer, 290],
   ]);
-  convo(owen, "needs_attention", "Wants a hold on Sat 22 May 2027", [
-    ["customer", "Is 22nd May 2027 free? Bletchley Park.", 60 * 26],
-    ["agent", "Hello, I'm Albie, the automated receptionist at Northlight Photography. Congratulations! Sat 22 May 2027 is free in Ellie's diary right now. Nothing's reserved until Ellie confirms and the deposit's paid. Are you after photography only, or photography and film?", 60 * 26 - 1],
-    ["customer", "Can you hold the date for us while we visit the venue?", 60 * 25],
-    ["agent", "I can't reserve dates myself, but I've asked Ellie to put a provisional hold on Sat 22 May 2027. She'll confirm here. The date is yours once the contract's signed and the deposit's paid.", 60 * 25 - 1],
+  converse("Owen Hughes", [
+    ["Is 22nd May 2027 free?", 60 * 26],
+    ["Can you hold the date for us while we sort out the rest?", 60 * 25],
   ]);
-  convo(laura, "resolved", "", [
-    ["customer", "Could we book a call about the Classic Collection?", 60 * 48],
-    ["agent", "Of course. You're booked for a consultation call with Ellie. I'll send a reminder the day before.", 60 * 48 - 1],
-  ]);
+  // The morning note below replaces Albie's individual notes to the owner.
+  store.messages = store.messages.filter((message) => message.conversationId !== "owner");
 
-  // Laura's call, on the next weekday at 11am.
-  let callDay = addLondonDays(today, 1);
-  for (let i = 0; i < 7; i += 1) {
-    const weekday = new Date(`${callDay}T12:00:00Z`).getUTCDay();
-    if (weekday >= 1 && weekday <= 5) break;
-    callDay = addLondonDays(callDay, 1);
-  }
-  const start = atTime(callDay, "11:00");
-  if (start) createBooking(store, { customerId: laura.id, serviceId: CONSULT, staffId: "ellie", start: start.toISOString(), source: "agent", now, bypassNotice: true });
-
-  store.reviews.push(
-    { id: uid(), author: "Sophie Turner", rating: 5, body: "Ellie made us feel so relaxed. The photos are unreal.", createdAt: minutes(60 * 24 * 30), draft: "", response: "", respondedAt: "" },
-    { id: uid(), author: "Hannah Price", rating: 5, body: "Captured every moment without us noticing her. Highly recommend.", createdAt: minutes(60 * 24 * 70), draft: "", response: "Thank you Hannah — it was a joy.", respondedAt: minutes(60 * 24 * 69) },
+  // Laura's first meeting, on the next day it can happen, an hour after opening.
+  let day = addLondonDays(today, 1);
+  for (let i = 0; i < 10 && !meetingDays.includes(weekdayOf(day)); i += 1) day = addLondonDays(day, 1);
+  const [openHour] = profile.meeting.open.split(":").map(Number);
+  const start = atTime(day, `${String(openHour + 1).padStart(2, "0")}:00`);
+  if (start) createBooking(store, { customerId: laura.id, serviceId: MEETING, staffId: ownerId, start: start.toISOString(), source: "agent", now, bypassNotice: true });
+  const lauraConvo = uid();
+  store.conversations.push({ id: lauraConvo, customerId: laura.id, channel: "whatsapp", ownership: "agent", status: "resolved", attentionReason: "", draft: null });
+  store.messages.push(
+    { id: uid(), conversationId: lauraConvo, role: "customer", body: `Could we book a ${profile.meeting.name.toLowerCase()}?`, createdAt: ago(60 * 48).toISOString(), delivery: "sent" },
+    { id: uid(), conversationId: lauraConvo, role: "agent", body: `Of course — you're booked in for ${profile.meeting.offer} with ${firstName(profile.owner.name)}. I'll send a reminder the day before.`, createdAt: ago(60 * 48 - 1).toISOString(), delivery: "sent" },
   );
+
+  store.reviews.push({ id: uid(), author: "Sophie Turner", rating: 5, body: profile.sample.review, createdAt: ago(60 * 24 * 30).toISOString(), draft: "", response: "", respondedAt: "" });
   store.messages.push({
     id: uid(),
     conversationId: "owner",
     role: "agent",
-    body: "Morning, Ellie. Owen Hughes wants a hold on Sat 22 May 2027 while they visit Bletchley Park. Zara & Lee have the Signature prices for 18 September. I haven't promised anything.",
-    createdAt: minutes(30),
+    body: `Morning, ${firstName(profile.owner.name)}. Owen Hughes wants a hold on Sat 22 May 2027. Zara & Lee have your prices for 18 September. I haven't promised anything.`,
+    createdAt: ago(30).toISOString(),
     delivery: "sent",
   });
   return store;
 }
-
-export function isSupplier(store: Store) {
-  return Boolean(store.vendor);
-}
-

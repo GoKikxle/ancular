@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { update, useWorld } from "@/lib/albie/client-store";
+import { useEffect, useMemo, useState } from "react";
+import { supplierOf, update, useWorld } from "@/lib/albie/client-store";
 import { formatMoney, formatWhen, uid } from "@/lib/albie/format";
-import type { Enquiry, Store } from "@/lib/albie/types";
-import { dateStatus, eventDateFrom, handleClient, handleSupplier, longDay, vendorBriefing } from "@/lib/albie/vendor";
+import type { Enquiry, Store, SupplierKind } from "@/lib/albie/types";
+import { dateStatus, eventDateFrom, handleClient, handleSupplier, longDay, stageLabel, vendorBriefing } from "@/lib/albie/vendor";
+import { SUPPLIER_ORDER, SUPPLIERS } from "@/lib/albie/vendor-profiles";
 import { AgentPanel, AppFrame, Caption, Decision, HowItWorks, Loading, PageTitle, Phone, Thread, type ChatLine } from "./kit";
 
 const HOST_TABS = ["home", "enquiries", "dates", "packages"] as const;
@@ -23,7 +24,7 @@ const STAGE: Record<Enquiry["stage"], { label: string; tint: string }> = {
 function tellAlbie(text: string) {
   update((world) => {
     const now = new Date();
-    const store = world.supplier;
+    const store = supplierOf(world);
     store.messages.push({ id: uid(), conversationId: "owner", role: "owner", body: text, createdAt: now.toISOString(), delivery: "sent" });
     const reply = handleSupplier(store, text, now);
     store.messages.push({ id: uid(), conversationId: "owner", role: "agent", body: reply, createdAt: now.toISOString(), delivery: "sent" });
@@ -40,10 +41,37 @@ function firstOf(store: Store, customerId: string) {
   return nameOf(store, customerId).split(/[ &]/)[0];
 }
 
+const SHORT: Record<SupplierKind, string> = { venue: "Venue", photographer: "Photographer", caterer: "Caterer", mua: "Make-up", dj: "DJ", planner: "Planner" };
+
+function pickSupplier(kind: SupplierKind) {
+  update((world) => {
+    world.supplierKind = kind;
+  });
+}
+
+/** Which wedding supplier you're looking at. Same Albie, different business. */
+function SupplierStrip({ current }: { current: SupplierKind }) {
+  return (
+    <div className="flex items-center gap-2 overflow-x-auto" role="group" aria-label="Wedding supplier">
+      <span className="shrink-0 text-xs al-faint">Supplier</span>
+      {SUPPLIER_ORDER.map((kind) => (
+        <button key={kind} type="button" aria-pressed={kind === current} className="al-chip shrink-0 border al-hair text-[13px] aria-pressed:border-transparent aria-pressed:bg-white aria-pressed:shadow-[var(--al-shadow-soft)]" onClick={() => pickSupplier(kind)}>
+          {SHORT[kind]}
+          <span className="hidden al-faint sm:inline">· {SUPPLIERS[kind].business}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function SupplierApp({ tab }: { tab: string }) {
   const world = useWorld();
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get("k") as SupplierKind | null;
+    if (asked && SUPPLIER_ORDER.includes(asked)) pickSupplier(asked);
+  }, []);
   if (!world) return <Loading />;
-  const store = world.supplier;
+  const store = supplierOf(world);
   const coupleView = tab === "client";
   const current = (HOST_TABS as readonly string[]).includes(tab) ? tab : "home";
   const attention = store.conversations.filter((item) => item.channel !== "owner" && item.status === "needs_attention").length;
@@ -57,7 +85,7 @@ export function SupplierApp({ tab }: { tab: string }) {
         .filter((message) => message.conversationId === "owner")
         .map((message) => ({ id: message.id, mine: message.role === "owner", body: message.body, at: message.createdAt }))}
       quickReplies={store.pending?.kind === "block" ? ["Offer them other times", "Cancel them", "No"] : undefined}
-      suggestions={["Any new enquiries?", "What's booked?", "Am I free on 4 September 2027?", "What does tomorrow look like?", "Change the Signature Collection to £2,950"]}
+      suggestions={["Any new enquiries?", "Hold 22 May 2027 for Owen", "What's booked?", "Am I free on 4 September 2027?", `Change the ${store.vendor!.packages[0].name} to £${Math.round(store.vendor!.packages[0].pricePence / 100) + (store.vendor!.packages[0].perHead ? 4 : 100)}`]}
       onSend={tellAlbie}
     />
   );
@@ -67,7 +95,8 @@ export function SupplierApp({ tab }: { tab: string }) {
       base="/albie/supplier"
       title={store.business.name}
       view={coupleView ? "guest" : "host"}
-      hostLabel="Ellie"
+      hostLabel={store.vendor!.profile.owner.name.split(" ")[0]}
+      strip={<SupplierStrip current={world.supplierKind} />}
       guestLabel="A couple"
       guestPath="client"
       current={current}
@@ -80,10 +109,10 @@ export function SupplierApp({ tab }: { tab: string }) {
         { key: "packages", label: "Packages" },
       ]}
     >
-      {coupleView ? <CoupleSide store={store} /> : null}
+      {coupleView ? <CoupleSide key={world.supplierKind} store={store} /> : null}
       {!coupleView && current === "home" ? (
         <>
-          <div className="h-[calc(100dvh-150px)] min-h-[560px]">{agent}</div>
+          <div className="h-[calc(100dvh-190px)] min-h-[540px]">{agent}</div>
           <HostSide store={store} />
         </>
       ) : null}
@@ -119,7 +148,7 @@ function HostSide({ store }: { store: Store }) {
         </div>
         {next ? (
           <p className="mt-4 border-t al-hair pt-3 text-sm">
-            Next call: {nameOf(store, next.customerId)} <span className="al-muted">· {formatWhen(next.start)}</span>
+            Next {vendor.profile.meeting.name.toLowerCase()}: {nameOf(store, next.customerId)} <span className="al-muted">· {formatWhen(next.start)}</span>
           </p>
         ) : null}
       </section>
@@ -164,13 +193,15 @@ function CoupleSide({ store }: { store: Store }) {
     .filter((message) => message.conversationId === "owner" && message.role === "agent" && customerId && message.body.includes(name))
     .slice(-2);
 
+  const profile = store.vendor!.profile;
+  const owner = profile.owner.name.split(" ")[0];
   return (
     <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px_minmax(0,1fr)]">
       <HowItWorks
         steps={[
           ["A couple asks about their date", "On WhatsApp or Instagram, any time of day."],
-          ["Albie checks the diary and quotes", "Only your packages and prices. Then offers a free call with you."],
-          ["Holds and money stay with you", "Albie never reserves a date or takes a deposit. It asks you."],
+          ["Albie checks the diary and quotes", `Only ${owner}’s packages and prices. Then offers ${profile.meeting.offer}.`],
+          [`Holds and money stay with ${owner}`, "Albie never reserves a date or takes a deposit. It asks first."],
         ]}
       />
       <div>
@@ -189,16 +220,16 @@ function CoupleSide({ store }: { store: Store }) {
             placeholder="Message"
             suggestions={
               !enquiry
-                ? ["We're getting married on 17 July 2027 in London. Are you free?", "Is 12 June 2027 free?", "How much do you charge?"]
+                ? [profile.sample.opener, "Is 12 June 2027 free?", "How much do you charge?", profile.sample.question]
                 : !pkg
-                  ? ["Photography and video please", "Just photography", "Can we see your work?"]
+                  ? [profile.sample.answer, profile.sample.question, "How much do you charge?"]
                   : !call
-                    ? ["The first one", "Can you hold the date for us?", "Can we get a discount?"]
-                    : ["Can you hold the date for us?", "How do we pay the deposit?", "Can we get a discount?"]
+                    ? ["The first one", "Can you hold the date for us?", profile.sample.question, "Can we get a discount?"]
+                    : ["Can you hold the date for us?", "How do we pay the deposit?", profile.sample.question]
             }
             onSend={(text) =>
               update((world) => {
-                handleClient(world.supplier, { text, now: new Date(), externalId: who, idempotencyKey: uid() });
+                handleClient(supplierOf(world), { text, now: new Date(), externalId: who, idempotencyKey: uid() });
               })
             }
           />
@@ -206,21 +237,23 @@ function CoupleSide({ store }: { store: Store }) {
       </div>
 
       <aside className="space-y-5 lg:pt-12">
-        <Caption>What Ellie sees</Caption>
+        <Caption>What {owner} sees</Caption>
         {enquiry ? (
           <div className="al-card p-5">
             <div className="flex items-start justify-between gap-3">
               <p className="font-medium">{name}</p>
               <span className="al-chip" style={{ background: STAGE[enquiry.stage].tint }}>
-                {STAGE[enquiry.stage].label}
+                {stageLabel(store, enquiry.stage)}
               </span>
             </div>
             <dl className="mt-3 space-y-1.5 text-sm">
               <Row label="Date" value={enquiry.date ? longDay(enquiry.date) : "—"} />
               <Row label="Diary" value={!enquiry.date ? "—" : !date ? "Free" : date.customerId === customerId ? (date.status === "booked" ? "Booked for them" : "Held for them") : "Taken by someone else"} />
-              <Row label="Where" value={enquiry.location ?? "—"} />
+              {profile.kind === "venue" ? null : <Row label="Where" value={enquiry.location ?? "—"} />}
+              {profile.kind === "caterer" || profile.kind === "venue" ? <Row label="Guests" value={enquiry.guests ? String(enquiry.guests) : "—"} /> : null}
+              {profile.kind === "mua" ? <Row label="Getting ready" value={enquiry.party ? `${enquiry.party} people` : "—"} /> : null}
               <Row label="Package" value={pkg ? `${pkg.name.replace(" Collection", "")}, ${formatMoney(pkg.pricePence)}` : "—"} />
-              <Row label="Call" value={call ? formatWhen(call.start) : "—"} />
+              <Row label={profile.meeting.name} value={call ? formatWhen(call.start) : "—"} />
             </dl>
           </div>
         ) : (
@@ -228,16 +261,16 @@ function CoupleSide({ store }: { store: Store }) {
         )}
         {conversation?.status === "needs_attention" ? (
           <div className="rounded-[20px] bg-[var(--al-tint-cream)] p-4 text-sm">
-            <p className="font-medium">Waiting for Ellie</p>
+            <p className="font-medium">Waiting for {owner}</p>
             <p className="mt-0.5 al-muted">{conversation.attentionReason}. Albie hasn’t promised anything.</p>
             <Link href={`/albie/supplier/enquiries?c=${conversation.id}`} className="al-link mt-2 inline-block">
-              Answer as Ellie
+              Answer as {owner}
             </Link>
           </div>
         ) : null}
         {told.length ? (
           <div>
-            <p className="text-sm font-medium">Albie told Ellie</p>
+            <p className="text-sm font-medium">Albie told {owner}</p>
             <ul className="mt-2 space-y-2">
               {told.map((line) => (
                 <li key={line.id} className="al-bubble-agent px-3.5 py-2 text-sm">
@@ -301,7 +334,7 @@ function Enquiries({ store }: { store: Store }) {
   function act(fn: (convo: Store["conversations"][number]) => void) {
     if (!selected) return;
     update((world) => {
-      const convo = world.supplier.conversations.find((item) => item.id === selected.id);
+      const convo = supplierOf(world).conversations.find((item) => item.id === selected.id);
       if (convo) fn(convo);
     });
   }
@@ -326,7 +359,7 @@ function Enquiries({ store }: { store: Store }) {
                   </span>
                   <span className="mt-0.5 block truncate text-sm al-muted">
                     {row?.date ? longDay(row.date).replace(/^\w+ /, "") : "No date yet"}
-                    {row ? ` · ${STAGE[row.stage].label}` : ""}
+                    {row ? ` · ${stageLabel(store, row.stage)}` : ""}
                   </span>
                 </button>
               </li>
@@ -385,9 +418,9 @@ function Enquiries({ store }: { store: Store }) {
             disabledNote="Albie is answering. Choose “I’ll reply myself” to step in."
             onSend={(text) =>
               update((world) => {
-                const convo = world.supplier.conversations.find((item) => item.id === selected.id);
+                const convo = supplierOf(world).conversations.find((item) => item.id === selected.id);
                 if (!convo) return;
-                world.supplier.messages.push({
+                supplierOf(world).messages.push({
                   id: uid(),
                   conversationId: convo.id,
                   role: "owner",
@@ -418,7 +451,7 @@ function Diary({ store }: { store: Store }) {
   const calls = store.appointments.filter((item) => item.status === "confirmed" && new Date(item.end) > now).sort((a, b) => a.start.localeCompare(b.start));
   return (
     <div className="mx-auto max-w-[860px] space-y-6">
-      <PageTitle title="Diary" detail="One wedding a day. Dates are only held or booked when you say so." />
+      <PageTitle title="Diary" detail={`${vendor.profile.perDay === 1 ? "One wedding a day" : `Up to ${vendor.profile.perDay} weddings a day`}. Dates are only held or booked when you say so.`} />
       <div className="al-card flex flex-wrap items-center gap-3 p-4">
         <label htmlFor="check-date" className="text-sm font-medium">
           Is a date free?
@@ -456,7 +489,7 @@ function Diary({ store }: { store: Store }) {
       </section>
 
       <section className="al-card px-5 py-2">
-        <h2 className="pt-4 font-medium">Calls</h2>
+        <h2 className="pt-4 font-medium">{vendor.profile.meeting.name}s</h2>
         <ul className="divide-y al-hair">
           {calls.length === 0 ? <li className="py-3 al-muted">None booked.</li> : null}
           {calls.map((item) => (
@@ -466,7 +499,7 @@ function Diary({ store }: { store: Store }) {
             </li>
           ))}
         </ul>
-        <p className="pb-4 text-sm al-muted">Free 30-minute calls, weekdays 10am to 6pm. Albie offers these to couples.</p>
+        <p className="pb-4 text-sm al-muted">Albie offers couples {vendor.profile.meeting.offer}, in the times you’re free.</p>
       </section>
     </div>
   );
@@ -494,7 +527,7 @@ function Packages({ store }: { store: Store }) {
                 id={`price-${item.id}`}
                 type="number"
                 min={0}
-                step={50}
+                step={item.perHead ? 1 : 50}
                 className="al-field w-[120px] py-2"
                 defaultValue={item.pricePence / 100}
                 onBlur={(event) => {
@@ -503,6 +536,7 @@ function Packages({ store }: { store: Store }) {
                   tellAlbie(`Change the ${item.name} to £${pounds}`);
                 }}
               />
+              {item.perHead ? <span className="text-sm al-muted">a head</span> : null}
             </div>
           </li>
         ))}

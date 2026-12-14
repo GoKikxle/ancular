@@ -7,26 +7,31 @@
  */
 import { useSyncExternalStore } from "react";
 import { processDue } from "./booking";
-import type { Store } from "./types";
+import type { Store, SupplierKind } from "./types";
 import { createSupplier } from "./vendor";
+import { SUPPLIER_ORDER } from "./vendor-profiles";
 import { createWedding, type WeddingStore } from "./wedding";
 
 export type World = {
-  version: 3;
+  version: 4;
   createdAt: string;
   wedding: WeddingStore;
-  supplier: Store;
+  suppliers: Record<SupplierKind, Store>;
+  supplierKind: SupplierKind;
 };
 
-const KEY = "albie-demo-v3";
+const KEY = "albie-demo-v4";
 let world: World | null = null;
 const listeners = new Set<() => void>();
 
 function fresh(): World {
   const now = new Date();
-  const supplier = createSupplier(now);
-  processDue(supplier, now);
-  return { version: 3, createdAt: now.toISOString(), wedding: createWedding(now), supplier };
+  const suppliers = {} as Record<SupplierKind, Store>;
+  for (const kind of SUPPLIER_ORDER) {
+    suppliers[kind] = createSupplier(kind, now);
+    processDue(suppliers[kind], now);
+  }
+  return { version: 4, createdAt: now.toISOString(), wedding: createWedding(now), suppliers, supplierKind: "venue" };
 }
 
 function load(): World {
@@ -34,8 +39,8 @@ function load(): World {
     const raw = window.localStorage.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as World;
-      if (parsed?.version === 3 && parsed.wedding && parsed.supplier?.vendor) {
-        processDue(parsed.supplier, new Date());
+      if (parsed?.version === 4 && parsed.wedding && SUPPLIER_ORDER.every((kind) => parsed.suppliers?.[kind]?.vendor)) {
+        for (const kind of SUPPLIER_ORDER) processDue(parsed.suppliers[kind], new Date());
         return parsed;
       }
     }
@@ -98,4 +103,9 @@ function subscribe(listener: () => void) {
 /** The demo state, or null while the page is being rendered on the server. */
 export function useWorld(): World | null {
   return useSyncExternalStore(subscribe, getWorld, () => null);
+}
+
+/** The supplier currently shown in the supplier demo. */
+export function supplierOf(current: World) {
+  return current.suppliers[current.supplierKind];
 }

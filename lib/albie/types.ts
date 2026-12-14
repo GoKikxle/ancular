@@ -330,9 +330,34 @@ export type VendorPackage = {
   id: string;
   name: string;
   pricePence: number;
-  hours: number;
-  film: boolean;
   includes: string;
+  /** Price is per guest (caterers). */
+  perHead?: boolean;
+  /** Words in a couple's message that point to this package (a regex source). */
+  match?: string;
+  /** Weekdays this price applies to (venues price by day). */
+  days?: number[];
+  /** Most people included (make-up artists). */
+  party?: number;
+};
+
+export type SupplierKind = "photographer" | "venue" | "caterer" | "mua" | "dj" | "planner";
+
+export type VendorProfile = {
+  kind: SupplierKind;
+  label: string;
+  owner: { name: string; pronoun: "she" | "he" };
+  /** The meeting Albie books: a call, a viewing, a tasting, a trial. */
+  meeting: { name: string; offer: string; minutes: number; pricePence: number; days: number[]; open: string; close: string };
+  /** What Albie asks once the date is free, to work out which package fits. */
+  ask: string;
+  /** Weddings the supplier can take on one day. */
+  perDay: number;
+  capacity?: { seated: number; evening: number };
+  travel?: string;
+  faqs: { match: string; answer: string }[];
+  portfolio: { match: string; answer: string };
+  sample: { location: string; answer: string; review: string; question: string; opener: string };
 };
 
 export type EventDate = {
@@ -352,7 +377,8 @@ export type Enquiry = {
   location?: string;
   guests?: number;
   packageId?: string;
-  wantsFilm?: boolean;
+  /** People getting ready (make-up), when it matters. */
+  party?: number;
   holdRequested?: boolean;
   stage: "new" | "quoted" | "call_booked" | "held" | "booked" | "lost";
   createdAt: string;
@@ -360,8 +386,7 @@ export type Enquiry = {
 };
 
 export type VendorData = {
-  kind: string;
-  portfolio: string;
+  profile: VendorProfile;
   packages: VendorPackage[];
   dates: EventDate[];
   enquiries: Enquiry[];

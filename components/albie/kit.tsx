@@ -23,8 +23,10 @@ export function AppFrame({
   current,
   agent,
   layout,
+  strip,
   children,
 }: {
+  strip?: React.ReactNode;
   base: string;
   title: string;
   view: "host" | "guest";
@@ -60,6 +62,7 @@ export function AppFrame({
             <ResetButton />
           </div>
         </div>
+        {strip ? <div className="mx-auto max-w-[1240px] px-4 pb-2 md:px-6">{strip}</div> : null}
         {view === "host" ? (
           <div className="mx-auto max-w-[1240px] px-4 md:px-6">
             <nav aria-label="Workspace" className="-mx-1 flex gap-1 overflow-x-auto border-b al-hair px-1 pb-2">
