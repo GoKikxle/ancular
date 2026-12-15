@@ -3225,3 +3225,37 @@ body {
 /* Hero buttons share one width, set by the longer label. */
 .h5-hero-text .h5-ctas { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
 .h5-hero-text .h5-ctas .h5-btn { justify-content: center; }
+
+/* ===== Get started checklist ===== */
+.gs { border-radius: 4px; background: var(--fill); padding: 18px 20px 8px; }
+.gs-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px; }
+.gs-list { margin-top: 14px; border-top: 1px solid var(--hairline); }
+.gs-item { border-bottom: 1px solid var(--hairline); }
+.gs-item:last-child { border-bottom: 0; }
+.gs-row { display: flex; width: 100%; align-items: center; gap: 12px; padding: 12px 0; text-align: left; cursor: pointer; }
+.gs-tick {
+  display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 999px;
+  font: 600 11px/1 var(--font-sans); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--hairline-strong); background: var(--canvas, #fff);
+}
+.gs-item[data-done] .gs-tick { background: var(--ink); color: #fff; box-shadow: none; }
+.gs-title { font-size: 14px; font-weight: 550; color: var(--ink); }
+.gs-item[data-done] .gs-title { color: var(--ink-3, var(--ink-2)); text-decoration: line-through; text-decoration-color: var(--hairline-strong); }
+.gs-tag { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; color: #5b3fd0; background: rgba(123,85,234,.12); }
+.gs-chev { margin-left: auto; flex: none; color: var(--ink-2); transition: transform .2s; }
+.gs-row[aria-expanded="true"] .gs-chev { transform: rotate(180deg); }
+.gs-body { padding: 0 0 16px 34px; max-width: 60ch; }
+
+/* ===== Product tour ===== */
+.tour { position: fixed; inset: 0; z-index: 90; }
+.tour-catch { position: absolute; inset: 0; }
+.tour-spot {
+  position: fixed; border-radius: 8px; pointer-events: none;
+  box-shadow: 0 0 0 9999px rgba(20, 16, 26, .55), 0 0 0 2px rgba(123,85,234,.9);
+  transition: top .3s ease, left .3s ease, width .3s ease, height .3s ease;
+}
+.tour-card {
+  position: fixed; background: #fff; color: var(--ink); border-radius: 8px; padding: 16px 16px 14px; outline: none;
+  box-shadow: 0 0 0 1px rgba(20,10,40,.06), 0 24px 48px -16px rgba(20,10,40,.45);
+  transition: top .3s ease, left .3s ease;
+}
+@media (prefers-reduced-motion: reduce) { .tour-spot, .tour-card { transition: none; } }

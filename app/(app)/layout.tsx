@@ -6,6 +6,7 @@ import { confirmEmailHref } from "@/lib/auth";
 import { isAdmin } from "@/lib/admin";
 import { getUser } from "@/lib/supabase/server";
 import { signOut } from "./actions";
+import { Tour } from "@/components/onboarding/Tour";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, emailVerified } = await getUser();
@@ -27,9 +28,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         logoHref="/dashboard"
         nav={[
           { href: "/dashboard", label: "Events" },
-          { href: "/library", label: "Library", badge: <NewDot id="library" label="New" /> },
-          { href: "/profile", label: "Organisation" },
-          { href: "/settings", label: "Settings" },
+          { href: "/library", label: "Library", badge: <NewDot id="library" label="New" />, tour: "nav-library" },
+          { href: "/profile", label: "Organisation", tour: "nav-profile" },
+          { href: "/settings", label: "Settings", tour: "nav-settings" },
         ]}
         action={
           user ? (
@@ -47,6 +48,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         }
       />
       <main className="container-page pb-24 pt-10 md:pt-16">{children}</main>
+      <Tour />
     </div>
   );
 }

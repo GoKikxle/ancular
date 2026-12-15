@@ -13,7 +13,7 @@ export async function SiteHeader({
   action,
 }: {
   logoHref?: string;
-  nav?: { href: string; label: string; current?: boolean; badge?: React.ReactNode }[];
+  nav?: { href: string; label: string; current?: boolean; badge?: React.ReactNode; tour?: string }[];
   action?: React.ReactNode;
 }) {
   // Signed in, the logo takes you to your own home (dashboard or your photos); signed out, to the homepage.
@@ -28,7 +28,7 @@ export async function SiteHeader({
         {nav && nav.length > 0 && (
           <nav aria-label="Main" className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 md:flex">
             {nav.map((item) => (
-              <Link key={item.href} href={item.href} className="nav-link" aria-current={item.current ? "page" : undefined}>
+              <Link key={item.href} href={item.href} className="nav-link" aria-current={item.current ? "page" : undefined} data-tour={item.tour}>
                 {item.label}
                 {item.badge}
               </Link>

@@ -10,7 +10,9 @@ import { readHostPlanState } from "@/lib/plan-state";
 import { listPreviewEvents } from "@/lib/preview-events";
 import { listPreviewPhotos } from "@/lib/preview-photos";
 import { loadOrgProfile } from "@/lib/org-profile";
-import { ProfileBanner } from "@/components/profile/ProfileBanner";
+import { GetStartedList } from "@/components/onboarding/GetStartedList";
+import { TourAuto } from "@/components/onboarding/Tour";
+import { buildSteps, loadGetStarted } from "@/lib/get-started";
 
 export const metadata: Metadata = { title: "Your events" };
 
@@ -46,24 +48,35 @@ export default async function DashboardPage() {
   // Creating is always allowed: an event the plan doesn't cover can be unlocked with a pass.
   const canCreate = true;
   const org = user ? await loadOrgProfile(supabase, user.id) : null;
-  const showProfileBanner =
-    !!org && org.steps.done < org.steps.total && !org.profile?.banner_dismissed_at;
+  // Local preview has no account, so it shows a half-done list.
+  const getStarted =
+    user && org && host
+      ? await loadGetStarted(supabase, user.id, { profile: org.steps, paidPlan: host.plan !== "free" })
+      : buildSteps({
+          firstEventId: hosting[0]?.id ?? null,
+          hasEvent: true,
+          hasPhotos: true,
+          hasGuests: false,
+          profileDone: false,
+          verifyStarted: false,
+          hasLibrary: false,
+          paidPlan: true,
+        });
 
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-6">
         <h1 className="display">Your events</h1>
         {canCreate && (
-          <Link href="/events/new" className="btn btn-primary btn-lg">
+          <Link href="/events/new" className="btn btn-primary btn-lg" data-tour="create">
             Create an event
           </Link>
         )}
       </div>
-      {showProfileBanner && org && (
-        <div className="mt-8">
-          <ProfileBanner steps={org.steps} />
-        </div>
-      )}
+      <div className="mt-8 empty:hidden">
+        <GetStartedList data={getStarted} />
+      </div>
+      <TourAuto name="dashboard" />
       {host && (
         <div className="mt-8 empty:hidden">
           <UpgradeNudge host={host} currency={await visitorCurrency()} />
