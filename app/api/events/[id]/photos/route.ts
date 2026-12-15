@@ -1,3 +1,4 @@
+import { uploadBlock } from "@/lib/upload-block";
 import { NextResponse } from "next/server";
 import { isEmailVerified } from "@/lib/auth";
 import { getUser } from "@/lib/supabase/server";
@@ -118,6 +119,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const left = Math.max(0, state.uploadsLimit - state.uploadsUsed);
   return NextResponse.json({
     allowance: `${planLabel(state)} · ${n(left)} of ${n(state.uploadsLimit)} uploads left`,
+    blocked: uploadBlock(state),
     plan: state,
   });
 }
@@ -130,25 +132,3 @@ function planLabel(s: EventPlanState) {
   return "Not unlocked";
 }
 
-/** Why a host can't add another photo to this event right now, if they can't. */
-function uploadBlock(s: EventPlanState): { error: string; code: string } | null {
-  if (s.eventPlan === "free") {
-    return { error: "Unlock this event with an Event pass or a plan to add photos.", code: "event_locked" };
-  }
-  if (s.uploadsLimit === 0) {
-    if (s.eventPlan === "trial") {
-      return { error: "Your free trial has ended. Unlock this event to add more photos.", code: "trial_over" };
-    }
-    return { error: "Your plan has ended. Choose a plan in Settings to add photos.", code: "plan_ended" };
-  }
-  if (s.uploadsUsed >= s.uploadsLimit) {
-    return { error: `This event has used its ${n(s.uploadsLimit)} uploads.`, code: "event_limit" };
-  }
-  if (s.eventPlan === "sub" && s.scansLimit !== null && s.scansUsed >= Math.floor(s.scansLimit * 1.1)) {
-    return {
-      error: "This month's face scans are used up. Add 5,000 more in Settings, or upgrade your plan.",
-      code: "scan_limit",
-    };
-  }
-  return null;
-}

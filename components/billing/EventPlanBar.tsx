@@ -22,6 +22,8 @@ type Props = {
   extendPrice: string;
   passUploads: number;
   currency: Currency;
+  /** The owner's free trial is on a different event. */
+  trialEvent?: { id: string; name: string } | null;
 };
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
@@ -101,6 +103,15 @@ export function EventPlanBar(p: Props) {
           </p>
         ) : (
           guestLine && <p className="t-meta mt-2">{guestLine}</p>
+        )}
+        {p.eventPlan === "free" && p.trialEvent && (
+          <p className="t-meta mt-2">
+            Your free trial is on another event:{" "}
+            <Link href={`/events/${p.trialEvent.id}`} className="text-ink underline underline-offset-2">
+              {p.trialEvent.name}
+            </Link>
+            . Add your photos there, or unlock this one.
+          </p>
         )}
         {error && (
           <p role="alert" className="t-ui mt-2 !text-danger">

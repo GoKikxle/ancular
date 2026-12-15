@@ -14,6 +14,7 @@ import { PhotoGrid } from "@/components/events/PhotoGrid";
 import { SettingsPanel } from "@/components/events/SettingsPanel";
 import { NotifyGuestsCard } from "@/components/events/NotifyGuestsCard";
 import { TourAuto } from "@/components/onboarding/Tour";
+import { uploadBlock } from "@/lib/upload-block";
 import { emailEnabled } from "@/lib/email";
 import { NavArrowLeft } from "@/components/layout/BackLink";
 import { EventPlanBar } from "@/components/billing/EventPlanBar";
@@ -124,6 +125,17 @@ export default async function EventPage({
             ? "Beta event"
             : "Not unlocked";
   const pending = guests.filter((g) => g.status === "pending").length;
+  const uploadLock = plan ? (uploadBlock(plan)?.error ?? null) : null;
+  // A locked event whose owner still has a trial running on another event: point them to it.
+  let trialEvent: { id: string; name: string } | null = null;
+  if (user && plan?.eventPlan === "free") {
+    const { data: tb } = await supabase.from("host_billing").select("trial_event_id").eq("user_id", user.id).maybeSingle();
+    const tid = tb?.trial_event_id as string | null;
+    if (tid && tid !== id) {
+      const { data: te } = await supabase.from("events").select("id, name").eq("id", tid).maybeSingle();
+      if (te) trialEvent = { id: te.id as string, name: te.name as string };
+    }
+  }
 
   return (
     <div>
@@ -171,7 +183,7 @@ export default async function EventPage({
             {t.id === "guests" && pending > 0 && <span className="count">{pending}</span>}
           </Link>
         ))}
-        {tab === "photos" && (
+        {tab === "photos" && !uploadLock && (
           <div className="ml-auto flex shrink-0 items-center gap-1.5 pl-3">
             {event.face_model === "v3" && (
               <span data-tour="add-library" className="inline-flex">
@@ -211,9 +223,10 @@ export default async function EventPage({
                 extendPrice={formatMoney(PRICES[currency].extend, currency)}
                 passUploads={PASS_UPLOADS}
                 currency={currency}
+                trialEvent={trialEvent}
               />
             )}
-            <PhotoUploader eventId={id} faceModel={event.face_model ?? "v1"} />
+            <PhotoUploader eventId={id} faceModel={event.face_model ?? "v1"} locked={uploadLock} />
             <PhotoGrid eventId={id} photos={readyPhotos} />
           </div>
         )}
