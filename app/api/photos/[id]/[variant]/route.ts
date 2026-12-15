@@ -54,6 +54,17 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (!photo) return NextResponse.json({ error: "That photo isn't available." }, { status: 404 });
 
   const download = new URL(request.url).searchParams.has("download");
+  // A locked event (not unlocked, or its trial or plan is over): the host can still look at and
+  // delete its photos, but not download them or make share links.
+  if (download || wantLink || variant === "original") {
+    const { data: open } = await supabase.rpc("event_open_for_guests", { p_event: photo.event_id });
+    if (open === false) {
+      return NextResponse.json(
+        { error: "This event is locked. Unlock it to download or share its photos." },
+        { status: 403, headers: { "Cache-Control": "private, no-store" } }
+      );
+    }
+  }
   const eventName = (photo.events as unknown as { name: string } | null)?.name ?? "event";
   const filename = download
     ? `${eventName.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").toLowerCase() || "ancular"}-${id.slice(0, 6)}.jpg`

@@ -18,7 +18,7 @@ import {
 import { deletePreviewPhoto, deletePreviewPhotosForEvent } from "@/lib/preview-photos";
 import { plainError } from "@/lib/errors";
 
-export type FormState = { error?: string; saved?: boolean; atLiveLimit?: boolean } | undefined;
+export type FormState = { error?: string; saved?: boolean; atLiveLimit?: boolean; checkoutEventId?: string } | undefined;
 
 const KINDS: EventKind[] = ["wedding", "church", "party", "birthday", "corporate", "festival", "other"];
 
@@ -71,10 +71,12 @@ export async function createEvent(_: FormState, form: FormData): Promise<FormSta
       // New events match faces with Amazon Rekognition when it's set up.
       ...(rekognitionEnabled() ? { face_model: "v3" } : {}),
     })
-    .select("id")
+    .select("id, plan")
     .single();
 
   if (error || !data) return { error: plainError(error?.message, "Could not create the event. Try again.") };
+  // Nothing covers it (trial used, no plan or plan's events used): it needs an Event pass, paid now.
+  if (data.plan === "free") return { checkoutEventId: data.id as string };
   redirect(`/events/${data.id}?tab=photos`);
 }
 

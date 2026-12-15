@@ -45,14 +45,33 @@ async function put(target: UploadTarget, body: Blob) {
   if (!res.ok) throw new Error("Upload failed");
 }
 
-export function PhotoUploader({ eventId, faceModel = "v1" }: { eventId: string; faceModel?: FaceModel }) {
+export function PhotoUploader({
+  eventId,
+  faceModel = "v1",
+  locked: lockedAtLoad = null,
+}: {
+  eventId: string;
+  faceModel?: FaceModel;
+  /** Why photos can't be added right now (event not unlocked, trial or plan over). */
+  locked?: string | null;
+}) {
   const router = useRouter();
   const [items, setItems] = useState<Item[]>([]);
   const [modelState, setModelState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [dragging, setDragging] = useState(false);
   const [allowance, setAllowance] = useState<string | null>(null);
+  const [locked, setLocked] = useState<string | null>(lockedAtLoad);
   const running = useRef(0);
   const queue = useRef<Item[]>([]);
+  const ready = useRef<Prepared[]>([]);
+
+  /** The event can't take photos: drop everything still waiting and say why once. */
+  const stopForLock = useCallback((message: string) => {
+    queue.current = [];
+    ready.current = [];
+    setLocked(message);
+    setItems((list) => list.filter((i) => i.state === "done"));
+  }, []);
 
   const busy = items.some((i) => i.state === "waiting" || i.state === "working");
   const done = items.filter((i) => i.state === "done").length;
@@ -165,6 +184,11 @@ export function PhotoUploader({ eventId, faceModel = "v1" }: { eventId: string; 
           }),
         });
         const data = await res.json();
+        // The event can't take photos (not unlocked, trial or plan over): stop the whole batch, say why once.
+        if (res.status === 403 && data.code) {
+          stopForLock(data.error ?? "This event can't take photos right now.");
+          return;
+        }
         if (!res.ok) throw new Error(data.error ?? "Upload failed");
         photoId = data.photoId as string;
         const uploads = data.uploads as Record<"original" | "preview" | "thumb", UploadTarget>;
@@ -216,11 +240,10 @@ export function PhotoUploader({ eventId, faceModel = "v1" }: { eventId: string; 
         await markFailed(item, err, photoId);
       }
     },
-    [eventId, faceModel, markFailed]
+    [eventId, faceModel, markFailed, stopForLock]
   );
 
   const scanning = useRef(false);
-  const ready = useRef<Prepared[]>([]);
   const pumpRef = useRef<() => void>(() => undefined);
   useEffect(() => {
     pumpRef.current = () => {
@@ -251,6 +274,7 @@ export function PhotoUploader({ eventId, faceModel = "v1" }: { eventId: string; 
   const pump = () => pumpRef.current();
 
   async function addFiles(fileList: FileList | File[]) {
+    if (locked) return;
     const files = Array.from(fileList).filter((f) => f.type.startsWith("image/") || /\.(jpe?g|png|webp)$/i.test(f.name));
     if (!files.length) return;
     const newItems: Item[] = files.map((file) => ({
@@ -292,6 +316,12 @@ export function PhotoUploader({ eventId, faceModel = "v1" }: { eventId: string; 
 
   return (
     <div>
+      {locked ? (
+        <div className="flex flex-col items-center justify-center rounded-[4px] bg-fill px-6 py-12 text-center md:py-16" role="status">
+          <span className="t-item">You can&apos;t add photos to this event yet</span>
+          <span className="t-item-sub mt-2 max-w-md">{locked}</span>
+        </div>
+      ) : (
       <label
         onDragOver={(e) => {
           e.preventDefault();
@@ -322,6 +352,7 @@ export function PhotoUploader({ eventId, faceModel = "v1" }: { eventId: string; 
         <span className="t-item-sub mt-3">Drop JPEGs here or tap to choose. You can add hundreds at once.</span>
         {allowance && <span className="t-meta mt-1">{allowance}</span>}
       </label>
+      )}
 
       {modelState === "loading" && (
         <p className="t-meta mt-3">Getting the face finder ready. This downloads once (about 12 MB).</p>
