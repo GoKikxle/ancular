@@ -73,7 +73,7 @@ export default async function DashboardPage() {
           </Link>
         )}
       </div>
-      <div className="mt-8 hidden empty:hidden lg:block">
+      <div className="mt-8 hidden lg:block lg:empty:hidden">
         <GetStartedList data={getStarted} />
       </div>
       <TourAuto name="dashboard" />
