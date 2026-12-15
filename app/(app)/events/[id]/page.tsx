@@ -126,6 +126,15 @@ export default async function EventPage({
             : "Not unlocked";
   const pending = guests.filter((g) => g.status === "pending").length;
   const uploadLock = plan ? (uploadBlock(plan)?.error ?? null) : null;
+  // When guests can't open the event, its invite link and QR code are switched off too.
+  const shareLock =
+    !plan || plan.guestOpen || plan.eventPlan === "legacy"
+      ? null
+      : plan.eventPlan === "free"
+        ? "This event isn't unlocked yet, so its invite link and QR code are off. Unlock it with an Event pass or a plan to share it with guests."
+        : plan.eventPlan === "trial"
+          ? "Your free trial has ended, so guests can't open this event and its invite link and QR code are off. You can still see and delete your photos. Upgrade to share it again."
+          : "Photo finding has ended for this event, so guests can't open it and its invite link and QR code are off. Add a month or choose a plan to reopen it."
   // A locked event whose owner still has a trial running on another event: point them to it.
   let trialEvent: { id: string; name: string } | null = null;
   if (user && plan?.eventPlan === "free") {
@@ -227,11 +236,20 @@ export default async function EventPage({
               />
             )}
             <PhotoUploader eventId={id} faceModel={event.face_model ?? "v1"} locked={uploadLock} />
-            <PhotoGrid eventId={id} photos={readyPhotos} />
+            <PhotoGrid eventId={id} photos={readyPhotos} locked={!!shareLock} />
           </div>
         )}
         {tab === "guests" && <GuestList eventId={id} guests={guests} joinMode={event.join_mode} />}
-        {tab === "share" && (
+        {tab === "share" && shareLock && (
+          <div className="rounded-[4px] bg-fill px-6 py-12 text-center md:py-16" role="status">
+            <p className="t-item">Sharing is off for this event</p>
+            <p className="t-item-sub mx-auto mt-2 max-w-md">{shareLock}</p>
+            <Link href={`/events/${id}?tab=photos`} className="btn btn-primary btn-sm mt-5">
+              See how to unlock it
+            </Link>
+          </div>
+        )}
+        {tab === "share" && !shareLock && (
           <SharePanel
             url={inviteUrl(event.invite_code)}
             inviteCode={event.invite_code}

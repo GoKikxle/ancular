@@ -13,7 +13,8 @@ function plural(n: number) {
   return `${n.toLocaleString("en-GB")} ${n === 1 ? "photo" : "photos"}`;
 }
 
-export function PhotoGrid({ eventId, photos }: { eventId: string; photos: PhotoRow[] }) {
+/** locked: the event is locked, so photos can be looked at and removed but not downloaded. */
+export function PhotoGrid({ eventId, photos, locked = false }: { eventId: string; photos: PhotoRow[]; locked?: boolean }) {
   const [open, setOpen] = useState<string | null>(null);
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -236,9 +237,11 @@ export function PhotoGrid({ eventId, photos }: { eventId: string; photos: PhotoR
                     ) : null}
                   </div>
                   <div className="flex gap-2">
-                    <a href={`/api/photos/${id}/original?download`} className="btn btn-quiet">
-                      Download
-                    </a>
+                    {!locked && (
+                      <a href={`/api/photos/${id}/original?download`} className="btn btn-quiet">
+                        Download
+                      </a>
+                    )}
                     <form
                       action={async () => {
                         await deletePhoto(eventId, id);

@@ -1,12 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { goToCheckout } from "@/components/billing/checkout";
 import { EventFields } from "@/components/events/EventFields";
 import { createEvent, type FormState } from "../actions";
 
-export function NewEventForm() {
+/** needsPass: the host's trial is used and no plan covers a new event, so it's paid for as it's made. */
+export function NewEventForm({ needsPass = false, passPrice = "" }: { needsPass?: boolean; passPrice?: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(createEvent, undefined);
+  const [payError, setPayError] = useState<string | null>(null);
+  const paying = !!state?.checkoutEventId && !payError;
+
+  useEffect(() => {
+    const id = state?.checkoutEventId;
+    if (!id) return;
+    goToCheckout({ kind: "pass", eventId: id }).catch((e: unknown) =>
+      setPayError(e instanceof Error ? e.message : "Couldn't open checkout. Try again."),
+    );
+  }, [state]);
 
   return (
     <form action={action} className="mt-10 space-y-6">
@@ -37,9 +49,31 @@ export function NewEventForm() {
         </div>
       )}
 
-      <button type="submit" className="btn btn-primary btn-lg w-full sm:w-auto" disabled={pending}>
-        {pending ? "Creating…" : "Create event"}
-      </button>
+      {payError && state?.checkoutEventId && (
+        <p role="alert" className="t-ui rounded-[4px] bg-danger-soft px-3 py-2.5 !text-danger">
+          {payError}{" "}
+          <Link href={`/events/${state.checkoutEventId}?tab=photos`} className="font-semibold underline underline-offset-4">
+            Open the event
+          </Link>
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="submit" className="btn btn-primary btn-lg w-full sm:w-auto" disabled={pending || paying}>
+          {pending || paying
+            ? needsPass || paying
+              ? "Opening checkout…"
+              : "Creating…"
+            : needsPass
+              ? `Create and pay · ${passPrice}`
+              : "Create event"}
+        </button>
+        {needsPass && (
+          <Link href="/settings" className="btn btn-quiet btn-lg w-full sm:w-auto">
+            Choose a plan instead
+          </Link>
+        )}
+      </div>
     </form>
   );
 }

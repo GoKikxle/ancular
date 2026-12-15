@@ -33,7 +33,7 @@ export function UpgradeNudge({ host, currency }: { host: HostPlanState; currency
     <p className="t-ui max-w-xl rounded-[4px] bg-fill px-3 py-2.5">
       {host.plan === "free" ? (
         <>
-          Your free trial has been used. New events need an Event pass ({pass} each), or{" "}
+          Your free trial has been used, so a new event needs an Event pass ({pass}, paid when you create it), or{" "}
           <Link href="/settings" className={link}>
             choose a plan
           </Link>{" "}
