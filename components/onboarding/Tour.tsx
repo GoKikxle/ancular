@@ -66,6 +66,8 @@ const TOURS: Record<TourName, Step[]> = {
 
 const seenKey = (name: TourName) => `ancular-tour-${name}-v1`;
 const EVENT = "ancular-tour";
+/** The tour and checklist are for desktop only. */
+export const DESKTOP = "(min-width: 1024px)";
 
 /** Start a tour from anywhere, e.g. a "Take the tour" button. */
 export function startTour(name: TourName) {
@@ -121,6 +123,7 @@ export function Tour() {
 
   useEffect(() => {
     const onStart = (e: Event) => {
+      if (!window.matchMedia(DESKTOP).matches) return;
       const n = (e as CustomEvent<TourName>).detail;
       const live = (TOURS[n] ?? []).filter((s) => visibleTarget(s.target));
       if (!live.length) return;
