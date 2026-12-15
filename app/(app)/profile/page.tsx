@@ -8,9 +8,9 @@ import { VerificationSection } from "@/components/profile/VerificationSection";
 
 export const metadata: Metadata = { title: "Organisation profile" };
 
-function Section({ n, title, sub, done, children }: { n: number; title: string; sub: string; done: boolean; children: React.ReactNode }) {
+function Section({ id, n, title, sub, done, children }: { id?: string; n: number; title: string; sub: string; done: boolean; children: React.ReactNode }) {
   return (
-    <section className="grid gap-4 border-t border-hairline py-8 md:grid-cols-[1fr_2fr] md:gap-10 md:py-10">
+    <section id={id} className="scroll-mt-24 grid gap-4 border-t border-hairline py-8 md:grid-cols-[1fr_2fr] md:gap-10 md:py-10">
       <div>
         <p className="t-meta">
           {String(n).padStart(2, "0")} {done ? "· Done" : ""}
@@ -50,6 +50,7 @@ export default async function ProfilePage() {
           <ProfileForm userId={user.id} profile={profile} />
         </Section>
         <Section
+          id="verification"
           n={2}
           title="Get verified"
           sub="For organisations with their own website. Guests see a Verified badge with your name and website."

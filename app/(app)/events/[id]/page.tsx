@@ -13,6 +13,7 @@ import { GuestList } from "@/components/events/GuestList";
 import { PhotoGrid } from "@/components/events/PhotoGrid";
 import { SettingsPanel } from "@/components/events/SettingsPanel";
 import { NotifyGuestsCard } from "@/components/events/NotifyGuestsCard";
+import { TourAuto } from "@/components/onboarding/Tour";
 import { emailEnabled } from "@/lib/email";
 import { NavArrowLeft } from "@/components/layout/BackLink";
 import { EventPlanBar } from "@/components/billing/EventPlanBar";
@@ -164,6 +165,7 @@ export default async function EventPage({
             href={`/events/${id}?tab=${t.id}`}
             aria-current={tab === t.id ? "page" : undefined}
             className="pill"
+            data-tour={`tab-${t.id}`}
           >
             {t.label}
             {t.id === "guests" && pending > 0 && <span className="count">{pending}</span>}
@@ -171,8 +173,12 @@ export default async function EventPage({
         ))}
         {tab === "photos" && (
           <div className="ml-auto flex shrink-0 items-center gap-1.5 pl-3">
-            {event.face_model === "v3" && <AddFromLibrary eventId={id} eventName={event.name} />}
-            <label htmlFor="event-photo-input" className="btn btn-primary btn-sm cursor-pointer">
+            {event.face_model === "v3" && (
+              <span data-tour="add-library" className="inline-flex">
+                <AddFromLibrary eventId={id} eventName={event.name} />
+              </span>
+            )}
+            <label htmlFor="event-photo-input" className="btn btn-primary btn-sm cursor-pointer" data-tour="upload">
               Upload photos
             </label>
           </div>
@@ -224,6 +230,7 @@ export default async function EventPage({
         )}
         {tab === "settings" && <SettingsPanel event={event} isOwner={!user || event.owner_id === user.id} />}
       </div>
+      {tab === "photos" && (!user || event.owner_id === user.id) && <TourAuto name="event" />}
     </div>
   );
 }
