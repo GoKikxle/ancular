@@ -11,6 +11,7 @@ import {
   setMemberRole,
   type TeamState,
 } from "@/app/(app)/profile/team-actions";
+import { Modal } from "@/components/library/ui";
 import { ROLE_HELP, ROLE_LABEL, TEAM_ROLES, type MyTeam, type TeamInvite, type TeamMember, type TeamRole } from "@/lib/team";
 
 const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
@@ -55,40 +56,79 @@ function CopyLink({ link }: { link: string }) {
 
 function MemberRow({ m }: { m: TeamMember }) {
   const [role, setRole] = useState<TeamRole>(m.role);
+  const [asking, setAsking] = useState<{ kind: "role"; to: TeamRole } | { kind: "remove" } | null>(null);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const who = m.name || m.email;
+
+  function confirmRole(to: TeamRole) {
+    start(async () => {
+      const res = await setMemberRole(m.userId, to);
+      if (res?.error) setError(res.error);
+      else {
+        setRole(to);
+        setError(null);
+      }
+      setAsking(null);
+    });
+  }
+
   return (
     <li className="flex flex-wrap items-center gap-3 py-3">
       <div className="min-w-0 flex-1">
-        <p className="t-item truncate">{m.name || m.email}</p>
+        <p className="t-item truncate">{who}</p>
         <p className="t-item-sub truncate">{m.name ? m.email : `Joined ${dateFmt.format(new Date(m.joinedAt))}`}</p>
         {error && <p className="t-meta !text-danger">{error}</p>}
       </div>
-      <RoleSelect
-        value={role}
-        disabled={pending}
-        onChange={(r) => {
-          const before = role;
-          setRole(r);
-          start(async () => {
-            const res = await setMemberRole(m.userId, r);
-            if (res?.error) {
-              setRole(before);
-              setError(res.error);
-            } else setError(null);
-          });
-        }}
-      />
-      <button
-        type="button"
-        className="btn btn-quiet btn-sm hover:!text-danger"
-        disabled={pending}
-        onClick={() => {
-          if (confirm(`Remove ${m.email} from your team? They'll lose access straight away.`)) start(() => removeMember(m.userId));
-        }}
-      >
+      {/* Choosing a role only asks; nothing changes until it's confirmed. */}
+      <RoleSelect value={role} disabled={pending} onChange={(to) => to !== role && setAsking({ kind: "role", to })} />
+      <button type="button" className="btn btn-quiet btn-sm hover:!text-danger" disabled={pending} onClick={() => setAsking({ kind: "remove" })}>
         Remove
       </button>
+
+      {asking?.kind === "role" && (
+        <Modal
+          title={`Make ${who} ${ROLE_LABEL[asking.to] === "Event admin" ? "an" : "a"} ${ROLE_LABEL[asking.to]}?`}
+          sub={`They're ${ROLE_LABEL[role] === "Event admin" ? "an" : "a"} ${ROLE_LABEL[role]} now. This takes effect straight away.`}
+          onClose={() => !pending && setAsking(null)}
+        >
+          <div className="mt-5 grid gap-2">
+            <div className="rounded-[4px] bg-fill p-3">
+              <p className="t-meta">Now · {ROLE_LABEL[role]}</p>
+              <p className="t-item-sub mt-1">{ROLE_HELP[role]}</p>
+            </div>
+            <div className="rounded-[4px] p-3 shadow-[inset_0_0_0_1.5px_var(--ink)]">
+              <p className="t-meta">New · {ROLE_LABEL[asking.to]}</p>
+              <p className="t-item-sub mt-1">{ROLE_HELP[asking.to]}</p>
+            </div>
+          </div>
+          <div className="mt-6 flex justify-end gap-2">
+            <button type="button" className="btn btn-quiet" disabled={pending} onClick={() => setAsking(null)}>
+              Cancel
+            </button>
+            <button type="button" className="btn btn-primary" disabled={pending} onClick={() => confirmRole(asking.to)}>
+              {pending ? "Changing…" : `Change to ${ROLE_LABEL[asking.to]}`}
+            </button>
+          </div>
+        </Modal>
+      )}
+
+      {asking?.kind === "remove" && (
+        <Modal
+          title={`Remove ${who} from your team?`}
+          sub="They lose access to your events and Library straight away. Photos they uploaded stay."
+          onClose={() => !pending && setAsking(null)}
+        >
+          <div className="mt-6 flex justify-end gap-2">
+            <button type="button" className="btn btn-quiet" disabled={pending} onClick={() => setAsking(null)}>
+              Cancel
+            </button>
+            <button type="button" className="btn btn-danger" disabled={pending} onClick={() => start(() => removeMember(m.userId))}>
+              {pending ? "Removing…" : "Remove"}
+            </button>
+          </div>
+        </Modal>
+      )}
     </li>
   );
 }
