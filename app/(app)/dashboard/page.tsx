@@ -4,7 +4,8 @@ import { UpgradeNudge } from "@/components/billing/UpgradeNudge";
 import { visitorCurrency } from "@/lib/currency";
 import { getUser } from "@/lib/supabase/server";
 import { PendingInvites } from "@/components/team/PendingInvites";
-import { loadPendingInvites } from "@/lib/team";
+import { ROLE_LABEL, loadPendingInvites } from "@/lib/team";
+import { loadWorkspaces, type Workspace } from "@/lib/workspace";
 import { EventsBoard } from "@/components/dashboard/EventsBoard";
 import { loadBoard, type BoardRow } from "@/lib/dashboard";
 import { KIND_LABELS, formatEventDate } from "@/lib/events";
@@ -23,6 +24,8 @@ export default async function DashboardPage() {
 
   let hosting: BoardRow[] = [];
   let joined: BoardRow[] = [];
+  // A team account picked in the header switcher, or null for your own.
+  let team: Workspace | null = null;
 
   if (!user) {
     const counts = new Map<string, number>();
@@ -43,12 +46,15 @@ export default async function DashboardPage() {
       action: null,
     }));
   } else {
-    ({ hosting, joined } = await loadBoard(supabase, user.id));
+    const ws = await loadWorkspaces(supabase, user);
+    team = ws.current.own ? null : ws.current;
+    ({ hosting, joined } = await loadBoard(supabase, user.id, team ? { team: { id: team.id, name: team.name } } : {}));
   }
 
   const host = user ? await readHostPlanState(supabase) : null;
   // Creating is always allowed: an event the plan doesn't cover can be unlocked with a pass.
-  const canCreate = true;
+  // In a team's account only its event admins create events (on the team's plan).
+  const canCreate = !team || team.role === "event_admin";
   const org = user ? await loadOrgProfile(supabase, user.id) : null;
   // Local preview has no account, so it shows a half-done list.
   const getStarted =
@@ -70,7 +76,14 @@ export default async function DashboardPage() {
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-6">
-        <h1 className="display">Your events</h1>
+        <div>
+          <h1 className="display">{team ? team.name : "Your events"}</h1>
+          {team && (
+            <p className="t-meta mt-3">
+              Team events · You&apos;re {team.role === "event_admin" ? "an" : "a"} {ROLE_LABEL[team.role]}
+            </p>
+          )}
+        </div>
         {canCreate && (
           <Link href="/events/new" className="btn btn-primary btn-lg" data-tour="create">
             Create an event
@@ -82,11 +95,13 @@ export default async function DashboardPage() {
           <PendingInvites invites={invites} />
         </div>
       )}
-      <div className="mt-8 hidden lg:block lg:empty:hidden">
-        <GetStartedList data={getStarted} />
-      </div>
-      <TourAuto name="dashboard" />
-      {host && (
+      {!team && (
+        <div className="mt-8 hidden lg:block lg:empty:hidden">
+          <GetStartedList data={getStarted} />
+        </div>
+      )}
+      {!team && <TourAuto name="dashboard" />}
+      {host && !team && (
         <div className="mt-8 empty:hidden">
           <UpgradeNudge host={host} currency={await visitorCurrency()} />
         </div>
@@ -96,9 +111,9 @@ export default async function DashboardPage() {
         <section className="mt-10 border-t border-hairline pt-8 md:mt-16">
           <h2 className="t-title">No events yet</h2>
           <p className="t-item-sub mt-2 max-w-md">
-            Create an event to upload photos and get an invite link for your
-            guests. If someone sent you an invite link, open it and you&apos;ll
-            find the event here afterwards.
+            {team
+              ? `${team.name} hasn't created any events yet. They'll appear here as soon as they do.`
+              : "Create an event to upload photos and get an invite link for your guests. If someone sent you an invite link, open it and you'll find the event here afterwards."}
           </p>
           {canCreate && (
             <Link href="/events/new" className="btn btn-quiet btn-lg mt-6">

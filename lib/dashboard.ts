@@ -47,7 +47,8 @@ function faceDataLine(e: EventRow) {
 }
 
 /** Everything the dashboard and the guest home need, in one pass. */
-export async function loadBoard(supabase: SupabaseClient, userId: string) {
+/** team: show only that team's events (the account switcher picked it); otherwise the user's own. */
+export async function loadBoard(supabase: SupabaseClient, userId: string, opts: { team?: { id: string; name: string } } = {}) {
   const { data } = await supabase
     .from("event_members")
     .select("role, status, events(*)")
@@ -56,23 +57,22 @@ export async function loadBoard(supabase: SupabaseClient, userId: string) {
   const memberships = ((data ?? []) as unknown as Membership[]).filter(
     (m) => m.events,
   );
-  // Events of teams the user is on show with their own, marked with the team's name.
-  const { data: teams } = await supabase.rpc("my_teams");
-  const teamNames = new Map(((teams ?? []) as { owner_id: string; owner_name: string }[]).map((t) => [t.owner_id, t.owner_name]));
-  let teamM: Membership[] = [];
-  if (teamNames.size) {
+  let hostingM: Membership[];
+  let joinedM: Membership[];
+  if (opts.team) {
+    // Working in a team's account: just that team's events. Your own and your guest events stay in your account.
     const { data: teamEvents } = await supabase
       .from("events")
       .select("*")
-      .in("owner_id", [...teamNames.keys()])
+      .eq("owner_id", opts.team.id)
       .order("created_at", { ascending: false });
-    const own = new Set(memberships.filter((m) => m.role === "host").map((m) => m.events!.id));
-    teamM = ((teamEvents ?? []) as EventRow[])
-      .filter((e) => !own.has(e.id))
-      .map((e) => ({ role: "host", status: "approved", events: e, team: teamNames.get(e.owner_id) }));
+    hostingM = ((teamEvents ?? []) as EventRow[]).map((e) => ({ role: "host", status: "approved", events: e }));
+    joinedM = [];
+  } else {
+    // Your own account: events you own (or co-host), and events you joined as a guest.
+    hostingM = memberships.filter((m) => m.role === "host");
+    joinedM = memberships.filter((m) => m.role === "guest");
   }
-  const hostingM = [...memberships.filter((m) => m.role === "host"), ...teamM];
-  const joinedM = memberships.filter((m) => m.role === "guest");
   const hostedIds = hostingM.map((m) => m.events!.id);
   const joinedIds = joinedM.map((m) => m.events!.id);
 
@@ -174,7 +174,7 @@ export async function loadBoard(supabase: SupabaseClient, userId: string) {
       past,
       tags,
       meta: meta.join(" · "),
-      action: past && !team
+      action: past && !team && !opts.team
         ? { kind: "delete", href: `/events/${ev.id}?tab=settings` }
         : null,
     };

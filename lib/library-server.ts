@@ -72,11 +72,12 @@ export async function loadLibrary(supabase: SupabaseClient, userId: string): Pro
   };
 }
 
-export const LIBRARY_OWNER_COOKIE = "ancular-library-owner";
+/** The library follows the account picked in the header switcher. */
+export const LIBRARY_OWNER_COOKIE = "ancular-workspace";
 
 /**
- * Which account's library to show: the one asked for (if the user is on that team), else the
- * remembered choice, else their own, or their first team's when their own plan has no library.
+ * Which account's library to show: the one picked in the header switcher (if the user is on that
+ * team), else their own.
  */
 export async function pickLibraryOwner(supabase: SupabaseClient, userId: string, asked: string | null) {
   const { data: teams } = await supabase.rpc("my_teams");
@@ -87,8 +88,5 @@ export async function pickLibraryOwner(supabase: SupabaseClient, userId: string,
   }));
   const team = asked && asked !== userId ? list.find((t) => t.id === asked) : null;
   if (team) return { owner: team, teams: list };
-  if (asked === userId || !list.length) return { owner: { id: userId, name: null, role: "owner" as const }, teams: list };
-  const { data: quota } = await supabase.rpc("library_quota_for", { p_owner: userId });
-  if (!Number(quota)) return { owner: list[0], teams: list };
   return { owner: { id: userId, name: null, role: "owner" as const }, teams: list };
 }

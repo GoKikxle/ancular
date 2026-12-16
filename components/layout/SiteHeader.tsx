@@ -11,8 +11,11 @@ export async function SiteHeader({
   logoHref,
   nav,
   action,
+  account,
 }: {
   logoHref?: string;
+  /** Shown after the logo: which account you're working in. */
+  account?: React.ReactNode;
   nav?: { href: string; label: string; current?: boolean; badge?: React.ReactNode; tour?: string }[];
   action?: React.ReactNode;
 }) {
@@ -24,6 +27,12 @@ export async function SiteHeader({
         <div className="flex items-center gap-2">
           <Logo href={href} />
           <span className="rounded-full bg-fill px-[7px] py-[3px] text-[11px] font-semibold leading-none text-ink-2">Beta</span>
+          {account && (
+            <>
+              <span aria-hidden="true" className="ml-1 text-[18px] font-light text-hairline-strong">/</span>
+              {account}
+            </>
+          )}
         </div>
         {nav && nav.length > 0 && (
           <nav aria-label="Main" className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 md:flex">

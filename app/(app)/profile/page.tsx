@@ -10,7 +10,7 @@ import Link from "next/link";
 import { TEAM_SEATS, loadMyTeams, loadPendingInvites, loadTeam } from "@/lib/team";
 import { PendingInvites } from "@/components/team/PendingInvites";
 
-export const metadata: Metadata = { title: "Organisation profile" };
+export const metadata: Metadata = { title: "Organisation" };
 
 function Section({ id, n, title, sub, done, children }: { id?: string; n: number; title: string; sub: string; done: boolean; children: React.ReactNode }) {
   return (
@@ -81,13 +81,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
 
   return (
     <div>
-      <h1 className="display">Organisation profile</h1>
-      <p className="t-lead mt-4 max-w-2xl">
-        Set this up once. Every event you create uses it, so guests opening your links see who it&apos;s from.
-      </p>
-      <p className="t-meta mt-3">
-        {steps.done} of {steps.total} done
-      </p>
+      <h1 className="display">Organisation</h1>
       {tabs}
       <div className="mt-10 md:mt-14">
         <Section
