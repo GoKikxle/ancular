@@ -2,8 +2,6 @@ import Link from "next/link";
 import { MarketingFooter } from "@/components/landing/MarketingFooter";
 import { MarketingHeader } from "@/components/landing/MarketingHeader";
 import { FaqList } from "@/components/marketing/FaqList";
-import { Drift } from "./Drift";
-import { PixelArt } from "@/components/landing/PixelArt";
 import { HOME_FAQS } from "@/components/marketing/faqs";
 import { LIMITS, PASS_UPLOADS, PRICES, TRIAL_DAYS, TRIAL_PHOTOS, formatMoney, n, type Currency } from "@/lib/plans";
 
@@ -14,14 +12,15 @@ import { LIMITS, PASS_UPLOADS, PRICES, TRIAL_DAYS, TRIAL_PHOTOS, formatMoney, n,
  * "/" is in pounds; Nigerian visitors get naira at /ng (see proxy.ts).
  */
 
-const P = "/landing/p";
+const V6 = "/landing/v6";
+const WHO_IMG = { small: `${V6}/weddings-700.webp`, room: `${V6}/conferences-700.webp`, field: `${V6}/festivals-700.webp` } as const;
 const THUMBS = ["/landing/hero/32333369.webp", "/landing/hero/32333364.webp", "/landing/hero/32333376.webp", "/landing/hero/32333372.webp"];
 
 function Check() {
   return (
     <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-      <circle cx="8" cy="8" r="8" fill="#e6e0fb" />
-      <path d="m4.8 8.2 2.1 2.1 4.3-4.6" fill="none" stroke="#5a3dc9" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="8" cy="8" r="8" fill="#ededed" />
+      <path d="m4.8 8.2 2.1 2.1 4.3-4.6" fill="none" stroke="#000" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -67,7 +66,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
           </div>
 
           <div className="h5-wrap">
-            <div className="h5-canvas h5-canvas-hero" style={{ backgroundImage: `url(${P}/sky-dusk.webp)` }}>
+            <div className="h5-canvas h5-canvas-hero h5-canvas-photo" style={{ backgroundImage: `url(${V6}/wedding-hero-1600.webp)` }}>
               <div className="h5-hero-ui">
                 <div className="h5-card h5-invite h5-rise" style={{ animationDelay: ".2s" }}>
                   <p className="h5-k">
@@ -123,7 +122,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
 
           <div className="h5-steps">
             <article className="h5-step">
-              <div className="h5-canvas h5-canvas-step" style={{ backgroundImage: `url(${P}/surf-paper.webp)` }}>
+              <div className="h5-canvas h5-canvas-step">
                 <div className="h5-card h5-upload">
                   <div className="flex items-baseline justify-between">
                     <p className="h5-card-sm">Uploading · Main stage</p>
@@ -146,7 +145,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
             </article>
 
             <article className="h5-step">
-              <div className="h5-canvas h5-canvas-step" style={{ backgroundImage: `url(${P}/surf-arcs.webp)`, backgroundSize: "125%" }}>
+              <div className="h5-canvas h5-canvas-step">
                 <div className="h5-card h5-qr">
                   <svg viewBox="0 0 25 25" className="h5-qr-svg" aria-hidden="true" shapeRendering="crispEdges"><path fill="#16141a" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM11 0h1v1h-1zM14 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM21 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM16 1h1v1h-1zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM13 2h1v1h-1zM14 2h1v1h-1zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM13 3h1v1h-1zM16 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM16 5h1v1h-1zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM0 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM0 9h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM7 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM10 10h1v1h-1zM13 10h1v1h-1zM15 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM24 10h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM0 12h1v1h-1zM1 12h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM15 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM24 12h1v1h-1zM0 13h1v1h-1zM2 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM20 13h1v1h-1zM23 13h1v1h-1zM0 14h1v1h-1zM1 14h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM9 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM15 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM22 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM0 15h1v1h-1zM5 15h1v1h-1zM7 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM19 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM24 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM22 16h1v1h-1zM23 16h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM10 17h1v1h-1zM11 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM0 18h1v1h-1zM1 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM11 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM24 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM8 19h1v1h-1zM9 19h1v1h-1zM10 19h1v1h-1zM12 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM23 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM24 20h1v1h-1zM0 21h1v1h-1zM2 21h1v1h-1zM3 21h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM14 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM9 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM16 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM22 22h1v1h-1zM23 22h1v1h-1zM24 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM9 23h1v1h-1zM14 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM22 23h1v1h-1zM23 23h1v1h-1zM24 23h1v1h-1zM0 24h1v1h-1zM1 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM18 24h1v1h-1zM21 24h1v1h-1zM24 24h1v1h-1z" /></svg>
                   <div>
@@ -166,7 +165,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
             </article>
 
             <article className="h5-step">
-              <div className="h5-canvas h5-canvas-step" style={{ backgroundImage: `url(${P}/surf-flutes.webp)`, backgroundSize: "130%" }}>
+              <div className="h5-canvas h5-canvas-step">
                 <div className="h5-card h5-match">
                   <div className="h5-match-face" aria-hidden="true" />
                   <div className="flex-1">
@@ -187,7 +186,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
             </article>
 
             <article className="h5-step">
-              <div className="h5-canvas h5-canvas-step" style={{ backgroundImage: `url(${P}/surf-terraces.webp)` }}>
+              <div className="h5-canvas h5-canvas-step">
                 <div className="h5-card h5-shares">
                   {[
                     ["Amaka", "saved 12"],
@@ -228,7 +227,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
             </p>
           </div>
 
-          <div className="h5-ripple" style={{ backgroundImage: `url(${P}/surf-blur.webp)` }}>
+          <div className="h5-ripple">
             <div className="h5-ripple-grid">
               <div className="h5-card h5-post" style={{ gridArea: "a" }}>
                 <div className="h5-post-head">
@@ -343,7 +342,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
                 <li>Approve guests yourself for private events</li>
               </ul>
             </div>
-            <div className="h5-canvas h5-canvas-tall" style={{ backgroundImage: `url(${P}/flow-cream.webp)` }}>
+            <div className="h5-canvas h5-canvas-tall">
               <div className="h5-card h5-dash">
                 <div className="flex items-start justify-between">
                   <div>
@@ -373,7 +372,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
         </section>
 
         {/* ---------- Big crowds ---------- */}
-        <section id="crowds" className="h5-dark scroll-mt-24" style={{ backgroundImage: `url(${P}/flow-plum.webp)` }}>
+        <section id="crowds" className="h5-dark scroll-mt-24" style={{ backgroundImage: `url(/landing/uc/festivals-1400.webp)` }}>
           <div className="h5-wrap h5-dark-in">
             <div className="h5-dark-head">
               <div>
@@ -412,7 +411,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
               re-uploading.
             </p>
           </div>
-          <div className="h5-canvas h5-canvas-wide" style={{ backgroundImage: `url(${P}/surf-lace.webp)` }}>
+          <div className="h5-canvas h5-canvas-wide">
             <div className="h5-card h5-lib">
               <aside className="h5-lib-side">
                 <p className="h5-k uppercase tracking-wide">Collections</p>
@@ -439,10 +438,10 @@ export function HomeV5({ currency }: { currency: Currency }) {
                 <p className="h5-card-title">Foreverland Rave</p>
                 <div className="h5-albums">
                   {[
-                    ["Main stage", "1,240", `${P}/sky-night.webp`],
-                    ["Photo booth", "386", `${P}/sky-dusk.webp`],
-                    ["Backstage", "212", `${P}/flow-plum.webp`],
-                    ["Day 2", "954", `${P}/sky-day.webp`],
+                    ["Main stage", "1,240", `${V6}/festivals-700.webp`],
+                    ["Photo booth", "386", `${V6}/party-700.webp`],
+                    ["Backstage", "212", `/landing/uc/raves-600.webp`],
+                    ["Day 2", "954", `/landing/v3/31236825.webp`],
                   ].map(([name, count, img]) => (
                     <div key={name}>
                       <div className="h5-album" style={{ backgroundImage: `url(${img})` }} />
@@ -491,9 +490,10 @@ export function HomeV5({ currency }: { currency: Currency }) {
                 ["Hundreds to thousands", "Brands, organisations and conferences", "Launches, summits and staff events. A full room, every attendee with their own photos and your name on the page.", "room", "Rows of squares facing a stage, a few in purple"],
                 ["Tens of thousands", "Festivals and big crowds", "Concerts, block parties and city-wide celebrations. One QR code on the big screen, and every face in the crowd is found.", "field", "A field of tiny squares stretching to the edges, with purple ones scattered through it"],
               ] as const
-            ).map(([size, t, d, v, label]) => (
+            ).map(([size, t, d, v]) => (
               <div key={t} className="h5-who-item">
-                <PixelArt variant={v} height={220} label={label} />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={WHO_IMG[v]} alt={t} className="h5-who-img" loading="lazy" />
                 <p className="h5-who-size">{size}</p>
                 <h3 className="h5-who-t">{t}</h3>
                 <p className="h5-p">{d}</p>
@@ -504,9 +504,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
 
         {/* ---------- Privacy ---------- */}
         <section id="privacy" className="h5-wrap h5-sec scroll-mt-24">
-          <div className="h5-privacy">
-            <div className="h5-seed" aria-hidden style={{ backgroundImage: `url(${P}/stip-seed.webp)` }} />
-            <Drift />
+          <div className="h5-privacy h5-privacy-photo" style={{ backgroundImage: `url(${V6}/selfie-guest-1400.webp)` }}>
             <div className="h5-privacy-in">
               <p className="h5-eyebrow">Privacy</p>
               <h2 className="h5-h2 h5-left">Private by default, not by setting.</h2>
@@ -538,7 +536,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
               </p>
               <p className="h5-p">One event, up to {n(PASS_UPLOADS)} photos. No subscription.</p>
             </div>
-            <div className="h5-price h5-price-hi" style={{ backgroundImage: `linear-gradient(rgba(26,22,33,.55), rgba(26,22,33,.55)), url(${P}/flow-plum.webp)` }}>
+            <div className="h5-price h5-price-hi">
               <p className="h5-card-sm">Pro</p>
               <p className="h5-price-amt">
                 {money(price.pro.month)}
@@ -589,7 +587,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
 
         {/* ---------- Closing ---------- */}
         <section className="h5-wrap h5-sec">
-          <div className="h5-close" style={{ backgroundImage: `url(${P}/sky-day.webp)` }}>
+          <div className="h5-close">
             <h2 className="h5-display h5-display-sm">Give every guest their photos tonight.</h2>
             <div className="h5-ctas justify-center">
               <Link href="/signup" className="h5-btn h5-btn-ink">
