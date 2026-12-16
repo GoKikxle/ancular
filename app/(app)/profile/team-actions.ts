@@ -136,3 +136,28 @@ export async function setMemberAccess(userId: string, eventIds: string[], collec
   revalidatePath("/profile");
   return {};
 }
+
+/** Add someone to an event (owner), or take them off it (owner, or an event admin for Viewers and Contributors). */
+export async function setEventMember(eventId: string, userId: string, on: boolean): Promise<TeamState> {
+  const { supabase } = await getUser();
+  const { error } = await supabase.rpc("event_set_member", { p_event: eventId, p_user: userId, p_on: on });
+  if (error) return { error: plainError(error.message, "Couldn't change who's on this event. Try again.") };
+  revalidatePath(`/events/${eventId}`);
+  revalidatePath("/profile");
+  return {};
+}
+
+export async function setCollectionMember(folderId: string, userId: string, on: boolean): Promise<TeamState> {
+  const { supabase } = await getUser();
+  const { error } = await supabase.rpc("collection_set_member", { p_folder: folderId, p_user: userId, p_on: on });
+  if (error) return { error: plainError(error.message, "Couldn't change who's on this collection. Try again.") };
+  revalidatePath("/profile");
+  return {};
+}
+
+/** People for a Library collection, read on demand from the Library. */
+export async function getCollectionPeople(folderId: string) {
+  const { supabase } = await getUser();
+  const { loadCollectionPeople } = await import("@/lib/team");
+  return loadCollectionPeople(supabase, folderId);
+}

@@ -136,3 +136,29 @@ export async function loadAccessOptions(supabase: SupabaseClient, ownerId: strin
     collections: ((folders ?? []) as { id: string; name: string }[]).map<AccessOption>((f) => ({ id: f.id, name: f.name, sub: null })),
   };
 }
+
+export type Person = { userId: string; email: string; name: string | null; role: TeamRole; onIt: boolean; createdIt: boolean };
+
+function toPeople(data: unknown): Person[] {
+  return ((data ?? []) as Record<string, unknown>[])
+    .filter((r) => isTeamRole(r.role))
+    .map((r) => ({
+      userId: r.user_id as string,
+      email: r.email as string,
+      name: (r.name as string | null) || null,
+      role: r.role as TeamRole,
+      onIt: !!r.has_access,
+      createdIt: !!r.created_it,
+    }));
+}
+
+/** The owner's team, and who's on this event. Only the owner and event admins on it get a list. */
+export async function loadEventPeople(supabase: SupabaseClient, eventId: string) {
+  const { data } = await supabase.rpc("event_people", { p_event: eventId });
+  return toPeople(data);
+}
+
+export async function loadCollectionPeople(supabase: SupabaseClient, folderId: string) {
+  const { data } = await supabase.rpc("collection_people", { p_folder: folderId });
+  return toPeople(data);
+}

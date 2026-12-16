@@ -15,7 +15,8 @@ import { SettingsPanel } from "@/components/events/SettingsPanel";
 import { NotifyGuestsCard } from "@/components/events/NotifyGuestsCard";
 import { TourAuto } from "@/components/onboarding/Tour";
 import { uploadBlock } from "@/lib/upload-block";
-import { can, type AccountRole } from "@/lib/team";
+import { can, loadEventPeople, type AccountRole } from "@/lib/team";
+import { PeoplePanel } from "@/components/team/PeoplePanel";
 import { RoleBadge } from "@/components/team/RoleBadge";
 import { emailEnabled } from "@/lib/email";
 import { NavArrowLeft } from "@/components/layout/BackLink";
@@ -24,11 +25,12 @@ import { readEventPlanState, type EventPlanState } from "@/lib/plan-state";
 import { visitorCurrency } from "@/lib/currency";
 import { PASS_UPLOADS, PLAN_NAMES, PRICES, formatMoney } from "@/lib/plans";
 
-type Tab = "photos" | "guests" | "share" | "settings";
+type Tab = "photos" | "guests" | "share" | "team" | "settings";
 const TABS: { id: Tab; label: string }[] = [
   { id: "photos", label: "Photos" },
   { id: "guests", label: "Guests" },
   { id: "share", label: "Share" },
+  { id: "team", label: "Team" },
   { id: "settings", label: "Settings" },
 ];
 
@@ -133,7 +135,11 @@ export default async function EventPage({
             : "Not unlocked";
   const pending = guests.filter((g) => g.status === "pending").length;
   const may = can(role);
-  const visibleTabs = TABS.filter((t) => t.id !== "settings" || may.manageEvent);
+  // Team tab: who on the owner's team can see this event. For the owner and event admins, once there's a team.
+  const people = user && may.manageEvent ? await loadEventPeople(supabase, id) : [];
+  const visibleTabs = TABS.filter(
+    (t) => (t.id !== "settings" || may.manageEvent) && (t.id !== "team" || (may.manageEvent && people.length > 0)),
+  );
   const uploadLock = plan ? (uploadBlock(plan)?.error ?? null) : null;
   // When guests can't open the event, its invite link and QR code are switched off too.
   const shareLock =
@@ -275,6 +281,11 @@ export default async function EventPage({
             eventId={id}
             bigEvent={isBigEvent(event.expected_guests)}
           />
+        )}
+        {tab === "team" && may.manageEvent && role && (
+          <div className="max-w-2xl">
+            <PeoplePanel kind="event" targetId={id} people={people} me={role} />
+          </div>
         )}
         {tab === "settings" && may.manageEvent && <SettingsPanel event={event} isOwner={may.manageEvent} />}
       </div>
