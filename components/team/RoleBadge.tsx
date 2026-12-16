@@ -4,8 +4,8 @@ import { ROLE_HELP, ROLE_LABEL, type AccountRole } from "@/lib/team";
 export function RoleBadge({ role, className = "" }: { role: AccountRole; className?: string }) {
   if (role === "owner") return null;
   return (
-    <span className={`group relative inline-flex items-center gap-1.5 ${className}`}>
-      <span className="rounded-full bg-fill px-2.5 py-1 text-[12px] font-semibold text-ink-2">{ROLE_LABEL[role]}</span>
+    <span className={`group relative inline-flex items-center gap-1 ${className}`}>
+      <span className="t-meta">{ROLE_LABEL[role]}</span>
       <button
         type="button"
         aria-label={`What a ${ROLE_LABEL[role]} can do`}
