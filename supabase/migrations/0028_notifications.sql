@@ -54,11 +54,12 @@ revoke execute on function public.account_name(uuid) from public, anon;
 
 -- The signed-in user: their notifications, and marking them read.
 create or replace function public.my_notifications(p_limit integer default 30)
-returns table (id uuid, kind text, title text, body text, href text, created_at timestamptz, read boolean, account_name text, own boolean)
+returns table (id uuid, kind text, title text, body text, href text, created_at timestamptz, read boolean, account_name text, own boolean, account_id uuid)
 language sql stable security definer set search_path = public as $$
   select n.id, n.kind, n.title, n.body, n.href, n.created_at, n.read_at is not null,
          case when n.account_id is null or n.account_id = auth.uid() then null else account_name(n.account_id) end,
-         n.account_id is null or n.account_id = auth.uid()
+         n.account_id is null or n.account_id = auth.uid(),
+         n.account_id
   from notifications n
   where n.user_id = auth.uid()
   order by n.created_at desc
@@ -149,8 +150,8 @@ begin
     if auth.uid() = old.user_id then
       perform notify(old.owner_id, old.owner_id, 'team_left', account_name(old.user_id) || ' left your team', null, '/profile?tab=team', null);
     else
-      perform notify(old.user_id, old.owner_id, 'team_removed', 'You were removed from ' || account_name(old.owner_id) || '''s team',
-        'You no longer see their events or Library.', null, null);
+      perform notify(old.user_id, old.user_id, 'team_removed', 'You were removed from ' || account_name(old.owner_id) || '''s team',
+        'You no longer see their events or Library.', '/dashboard', null);
     end if;
   end if;
   return coalesce(new, old);

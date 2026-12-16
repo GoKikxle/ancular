@@ -10,6 +10,7 @@ export type Notification = {
   read: boolean;
   /** Set when it's about a team you're on, not your own account. */
   account_name: string | null;
+  account_id: string | null;
 };
 
 export async function loadNotifications(supabase: SupabaseClient, limit = 30): Promise<Notification[]> {

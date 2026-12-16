@@ -1,15 +1,15 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchNotifications, markNotificationsRead } from "@/app/(app)/notification-actions";
+import { switchWorkspace } from "@/app/(app)/workspace-actions";
 import { ago, type Notification } from "@/lib/notifications";
 
 const REFRESH_MS = 120_000;
 
 /** The bell left of the avatar: unread count, and a list of what happened, newest first. */
 export function NotificationBell({ initialUnread }: { initialUnread: number }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Notification[] | null>(null);
   const [unread, setUnread] = useState(initialUnread);
@@ -55,14 +55,19 @@ export function NotificationBell({ initialUnread }: { initialUnread: number }) {
     await markNotificationsRead();
   };
 
-  const openItem = async (n: Notification) => {
+  // Every notification opens the page it's about. Clicking also marks it read.
+  const openItem = (n: Notification, e: React.MouseEvent) => {
     setOpen(false);
     if (!n.read) {
       setItems((l) => l?.map((x) => (x.id === n.id ? { ...x, read: true } : x)) ?? l);
       setUnread((c) => Math.max(0, c - 1));
       markNotificationsRead([n.id]);
     }
-    if (n.href) router.push(n.href);
+    // A new role on someone's team: open their workspace, not yours.
+    if (n.kind === "team_role" && n.account_id) {
+      e.preventDefault();
+      switchWorkspace(n.account_id, n.href ?? "/dashboard");
+    }
   };
 
   return (
@@ -117,10 +122,11 @@ export function NotificationBell({ initialUnread }: { initialUnread: number }) {
               <ul>
                 {items.map((n) => (
                   <li key={n.id}>
-                    <button
-                      type="button"
-                      onClick={() => openItem(n)}
-                      className="flex w-full gap-3 rounded-[4px] px-2.5 py-2.5 text-left hover:bg-fill"
+                    <Link
+                      href={n.href ?? "/dashboard"}
+                      prefetch={false}
+                      onClick={(e) => openItem(n, e)}
+                      className="group flex w-full gap-3 rounded-[4px] px-2.5 py-2.5 text-left hover:bg-fill"
                     >
                       <span
                         aria-hidden="true"
@@ -136,7 +142,16 @@ export function NotificationBell({ initialUnread }: { initialUnread: number }) {
                           {n.account_name ? ` · ${n.account_name}` : ""}
                         </span>
                       </span>
-                    </button>
+                      <svg
+                        viewBox="0 0 16 16"
+                        width="14"
+                        height="14"
+                        aria-hidden="true"
+                        className="mt-[3px] shrink-0 text-ink-3 transition-opacity sm:opacity-0 sm:group-hover:opacity-100"
+                      >
+                        <path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </Link>
                   </li>
                 ))}
               </ul>
