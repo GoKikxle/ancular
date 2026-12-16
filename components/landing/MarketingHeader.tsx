@@ -3,7 +3,7 @@ import { Logo } from "@/components/brand/Logo";
 
 const NAV = [
   { href: "#how-it-works", label: "How it works" },
-  { href: "#ripple", label: "Why it works" },
+  { href: "#crowds", label: "Big events" },
   { href: "/pricing", label: "Pricing" },
 ];
 

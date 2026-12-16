@@ -1,5 +1,5 @@
-import { HomeV5 } from "@/components/landing/HomeV5";
+import { HomeV6 } from "@/components/landing/HomeV6";
 
 export default function Home() {
-  return <HomeV5 currency="GBP" />;
+  return <HomeV6 currency="GBP" />;
 }
