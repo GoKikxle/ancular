@@ -52,6 +52,7 @@ export function AccountSwitcher({ current, all }: { current: W; all: W[] }) {
         aria-label={`Account: ${current.name}`}
         aria-haspopup="menu"
         aria-expanded={open}
+        data-tour="account-switcher"
         onClick={() => setOpen((v) => !v)}
         disabled={pending}
       >

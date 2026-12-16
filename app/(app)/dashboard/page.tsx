@@ -20,6 +20,9 @@ import { buildSteps, loadGetStarted } from "@/lib/get-started";
 
 export const metadata: Metadata = { title: "Your events" };
 
+/** Accounts made before teams shipped saw the old menu; they get the "what moved" tour instead. */
+const TEAMS_RELEASED = new Date("2026-12-17T00:00:00Z");
+
 export default async function DashboardPage() {
   const { supabase, user } = await getUser();
 
@@ -97,7 +100,12 @@ export default async function DashboardPage() {
           <GetStartedList data={getStarted} />
         </div>
       )}
-      {!team && <TourAuto name="dashboard" />}
+      {/* New hosts get the full tour; people who used Ancular before teams get a short "what moved" tour once. */}
+      {user && new Date(user.created_at) < TEAMS_RELEASED ? (
+        <TourAuto name="whats-new" />
+      ) : (
+        !team && <TourAuto name="dashboard" />
+      )}
       {host && !team && (
         <div className="mt-8 empty:hidden">
           <UpgradeNudge host={host} currency={await visitorCurrency()} />
