@@ -147,7 +147,17 @@ function InviteForm({ seatsLeft }: { seatsLeft: number }) {
           {pending ? "Sending…" : "Send invite"}
         </button>
       </div>
-      <p className="t-item-sub">{ROLE_HELP[role]}</p>
+      {seatsLeft <= 0 ? (
+        <p className="t-item-sub">
+          All seats are used. Remove someone to invite another person, or{" "}
+          <Link href="/settings#plan" className="font-semibold text-ink underline underline-offset-4">
+            upgrade for more
+          </Link>
+          .
+        </p>
+      ) : (
+        <p className="t-item-sub">{ROLE_HELP[role]}</p>
+      )}
       {state?.error && (
         <p role="alert" className="t-ui rounded-[4px] bg-danger-soft px-3 py-2.5 !text-danger">
           {state.error}
