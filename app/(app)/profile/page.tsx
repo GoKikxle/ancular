@@ -7,7 +7,8 @@ import { ProfileForm } from "@/components/profile/ProfileForm";
 import { VerificationSection } from "@/components/profile/VerificationSection";
 import { TeamPanel } from "@/components/team/TeamPanel";
 import Link from "next/link";
-import { TEAM_SEATS, loadMyTeams, loadTeam } from "@/lib/team";
+import { TEAM_SEATS, loadMyTeams, loadPendingInvites, loadTeam } from "@/lib/team";
+import { PendingInvites } from "@/components/team/PendingInvites";
 
 export const metadata: Metadata = { title: "Organisation profile" };
 
@@ -51,14 +52,20 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   );
 
   if (tab === "team") {
-    const [team, myTeams] = await Promise.all([
+    const [team, myTeams, forMe] = await Promise.all([
       seats > 0 ? loadTeam(supabase, user.id) : Promise.resolve({ members: [], invites: [] }),
       loadMyTeams(supabase),
+      loadPendingInvites(supabase),
     ]);
     return (
       <div>
         <h1 className="display">Organisation</h1>
         {tabs}
+        {forMe.length > 0 && (
+          <div className="mt-10">
+            <PendingInvites invites={forMe} />
+          </div>
+        )}
         <div className="mt-10">
           <TeamPanel
             canHaveTeam={seats > 0}

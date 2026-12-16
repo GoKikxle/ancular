@@ -91,3 +91,13 @@ export function can(role: AccountRole | null) {
     billing: role === "owner",
   };
 }
+
+export type PendingInvite = { token: string; ownerName: string; role: TeamRole };
+
+/** Open invites sent to the signed-in user's email, so someone who signs in without the link still sees them. */
+export async function loadPendingInvites(supabase: SupabaseClient): Promise<PendingInvite[]> {
+  const { data } = await supabase.rpc("my_invites");
+  return ((data ?? []) as { token: string; owner_name: string; role: string }[])
+    .filter((r) => isTeamRole(r.role))
+    .map((r) => ({ token: r.token, ownerName: r.owner_name, role: r.role as TeamRole }));
+}

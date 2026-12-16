@@ -3,6 +3,8 @@ import Link from "next/link";
 import { UpgradeNudge } from "@/components/billing/UpgradeNudge";
 import { visitorCurrency } from "@/lib/currency";
 import { getUser } from "@/lib/supabase/server";
+import { PendingInvites } from "@/components/team/PendingInvites";
+import { loadPendingInvites } from "@/lib/team";
 import { EventsBoard } from "@/components/dashboard/EventsBoard";
 import { loadBoard, type BoardRow } from "@/lib/dashboard";
 import { KIND_LABELS, formatEventDate } from "@/lib/events";
@@ -63,6 +65,8 @@ export default async function DashboardPage() {
           paidPlan: true,
         });
 
+  const invites = user ? await loadPendingInvites(supabase) : [];
+
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-6">
@@ -73,6 +77,11 @@ export default async function DashboardPage() {
           </Link>
         )}
       </div>
+      {invites.length > 0 && (
+        <div className="mt-8">
+          <PendingInvites invites={invites} />
+        </div>
+      )}
       <div className="mt-8 hidden lg:block lg:empty:hidden">
         <GetStartedList data={getStarted} />
       </div>

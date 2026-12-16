@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createAdminClient, getUser } from "@/lib/supabase/server";
+import { getUser } from "@/lib/supabase/server";
 import { ROLE_HELP, ROLE_LABEL, isTeamRole } from "@/lib/team";
 import { JoinButton } from "./JoinButton";
 
@@ -12,9 +12,10 @@ export default async function JoinTeamPage({ searchParams }: { searchParams: Pro
   const { token = "" } = await searchParams;
   const here = `/team/join?token=${encodeURIComponent(token)}`;
 
+  const { supabase, user } = await getUser();
   let info: Info | null = null;
   if (/^[a-f0-9]{32,80}$/.test(token)) {
-    const { data } = await createAdminClient().rpc("team_invite_info", { p_token: token });
+    const { data } = await supabase.rpc("team_invite_info", { p_token: token });
     info = ((Array.isArray(data) ? data[0] : data) as Info | undefined) ?? null;
   }
 
@@ -27,7 +28,6 @@ export default async function JoinTeamPage({ searchParams }: { searchParams: Pro
     );
   }
 
-  const { user } = await getUser();
   const signedInAs = user?.email?.toLowerCase() ?? null;
   const rightAccount = signedInAs === info.email.toLowerCase();
 
