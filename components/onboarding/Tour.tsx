@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 export type TourName = "dashboard" | "event" | "whats-new";
@@ -116,6 +117,17 @@ export function Tour() {
   const [rect, setRect] = useState<Rect | null>(null);
   const [cardH, setCardH] = useState(180);
   const cardRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+
+  // "Take the tour again" from another page lands on /dashboard?tour=1.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("tour") !== "1") return;
+    url.searchParams.delete("tour");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    const t = setTimeout(() => startTour("dashboard"), 600);
+    return () => clearTimeout(t);
+  }, [pathname]);
 
   const finish = useCallback(() => {
     if (name) {
