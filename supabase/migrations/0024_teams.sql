@@ -173,6 +173,7 @@ create policy "event admins delete team events" on public.events
 -- One rule for hosts and members, so owners' photo lists don't run a team lookup per photo.
 drop policy if exists "hosts view photos" on public.photos;
 drop policy if exists "team members view photos" on public.photos;
+drop policy if exists "hosts and team view photos" on public.photos;
 create policy "hosts and team view photos" on public.photos
   for select using (can_view_event(event_id));
 
@@ -202,11 +203,13 @@ create policy "contributors manage faces of own photos" on public.faces
 -- Guests: every member can see who joined; approving and removing stays with hosts.
 drop policy if exists "see own membership or as host" on public.event_members;
 drop policy if exists "team members see guests" on public.event_members;
+drop policy if exists "see own membership, as host or team" on public.event_members;
 create policy "see own membership, as host or team" on public.event_members
   for select using (user_id = auth.uid() or can_view_event(event_id));
 
 drop policy if exists "see own consents" on public.consents;
 drop policy if exists "team members see consents" on public.consents;
+drop policy if exists "see own consents, as host or team" on public.consents;
 create policy "see own consents, as host or team" on public.consents
   for select using (user_id = auth.uid() or can_view_event(event_id));
 
@@ -370,7 +373,7 @@ $$;
 create or replace function public.team_list()
 returns table (user_id uuid, email text, name text, role text, joined_at timestamptz)
 language sql stable security definer set search_path = public as $$
-  select m.user_id, u.email, u.raw_user_meta_data ->> 'full_name', m.role, m.created_at
+  select m.user_id, u.email::text, u.raw_user_meta_data ->> 'full_name', m.role, m.created_at
   from team_members m join auth.users u on u.id = m.user_id
   where m.owner_id = auth.uid()
   order by m.created_at;
