@@ -21,15 +21,27 @@ export async function POST(request: Request) {
     height?: number;
     bytes?: number;
     originalType?: string;
+    owner?: string;
   };
   const bytes = Math.max(0, Number(body.bytes) || 0);
   const fileError = bytes ? photoFileError(bytes) : null;
   if (fileError) return NextResponse.json({ error: fileError }, { status: 413 });
 
-  const { data: album } = await supabase.from("library_folders").select("id, parent_id").eq("id", body.albumId ?? "").maybeSingle();
+  const { data: album } = await supabase.from("library_folders").select("id, parent_id, owner_id").eq("id", body.albumId ?? "").maybeSingle();
   if (!album || !album.parent_id) return NextResponse.json({ error: "Choose an album to upload into." }, { status: 400 });
+  // The album decides whose library this goes into: the user's own, or their team's.
+  const ownerId = album.owner_id as string;
+  if (ownerId !== user.id) {
+    const { data: role } = await supabase.rpc("team_role", { p_owner: ownerId });
+    if (role !== "contributor" && role !== "event_admin") {
+      return NextResponse.json({ error: "You can't upload to this library." }, { status: 403 });
+    }
+  }
 
-  const [{ data: used }, { data: quota }] = await Promise.all([supabase.rpc("library_usage"), supabase.rpc("library_quota")]);
+  const [{ data: used }, { data: quota }] = await Promise.all([
+    supabase.rpc("library_usage_for", { p_owner: ownerId }),
+    supabase.rpc("library_quota_for", { p_owner: ownerId }),
+  ]);
   if (!Number(quota)) {
     return NextResponse.json(
       { error: "The photo library comes with Pro, Premium and Enterprise. Choose a plan in Settings to upload.", code: "library_plan" },
@@ -46,7 +58,7 @@ export async function POST(request: Request) {
   const { data: photo, error } = await supabase
     .from("library_photos")
     .insert({
-      owner_id: user.id,
+      owner_id: ownerId,
       folder_id: album.id,
       original_name: body.name?.slice(0, 200) ?? null,
       width: body.width ?? null,
@@ -62,7 +74,7 @@ export async function POST(request: Request) {
       await Promise.all(
         LIBRARY_VARIANTS.map(async (v) => {
           const type = v === "original" && body.originalType ? body.originalType : "image/jpeg";
-          return [v, await signUpload(libraryKey(user.id, photo.id, v), type)] as const;
+          return [v, await signUpload(libraryKey(ownerId, photo.id, v), type)] as const;
         })
       )
     );

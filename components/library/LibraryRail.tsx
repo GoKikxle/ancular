@@ -8,7 +8,7 @@ import { useLibrary } from "./store";
 
 /** Library sidebar: home, trash, collections with their albums, and storage used. */
 export function LibraryRail() {
-  const { state } = useLibrary();
+  const { state, actions } = useLibrary();
   const path = usePathname();
   const { used, quota } = state.usage;
   const share = quota ? Math.min(1, used / quota) : 0;
@@ -18,6 +18,23 @@ export function LibraryRail() {
 
   return (
     <nav className="lib-rail" aria-label="Library">
+      {!!state.teams?.length && state.owner && (
+        <label className="mb-4 block px-2.5">
+          <span className="t-meta">Library</span>
+          <select
+            className="field mt-1 h-9 w-full py-0 text-[14px]"
+            value={state.owner.id}
+            onChange={(e) => actions.switchLibrary(e.target.value)}
+          >
+            <option value={state.owner.role === "owner" ? state.owner.id : "self"}>Your library</option>
+            {state.teams.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <div className="grid gap-0.5">
         <Link href="/library" className="lib-nav" aria-current={path === "/library" ? "page" : undefined}>
           <IconHome />

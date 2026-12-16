@@ -13,8 +13,23 @@ function plural(n: number) {
   return `${n.toLocaleString("en-GB")} ${n === 1 ? "photo" : "photos"}`;
 }
 
-/** locked: the event is locked, so photos can be looked at and removed but not downloaded. */
-export function PhotoGrid({ eventId, photos, locked = false }: { eventId: string; photos: PhotoRow[]; locked?: boolean }) {
+/**
+ * locked: the event is locked, so photos can be looked at and removed but not downloaded.
+ * removeScope: who may remove what. "own" (contributors) can remove only photos uploaded by userId.
+ */
+export function PhotoGrid({
+  eventId,
+  photos,
+  locked = false,
+  removeScope = "all",
+  userId = null,
+}: {
+  eventId: string;
+  photos: PhotoRow[];
+  locked?: boolean;
+  removeScope?: "all" | "own" | "none";
+  userId?: string | null;
+}) {
   const [open, setOpen] = useState<string | null>(null);
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -30,9 +45,11 @@ export function PhotoGrid({ eventId, photos, locked = false }: { eventId: string
   }
 
   const ids = photos.map((p) => p.id);
+  const removable = (p: PhotoRow) => removeScope === "all" || (removeScope === "own" && !!userId && p.uploaded_by === userId);
+  const removableIds = photos.filter(removable).map((p) => p.id);
   const byId = new Map(photos.map((p) => [p.id, p]));
   const count = selected.size;
-  const allSelected = count === photos.length;
+  const allSelected = count > 0 && count === removableIds.length;
 
   function stopSelecting() {
     setSelecting(false);
@@ -89,16 +106,18 @@ export function PhotoGrid({ eventId, photos, locked = false }: { eventId: string
             <p className="t-meta" aria-live="polite">
               {notice ?? plural(photos.length)}
             </p>
-            <button
-              type="button"
-              className="btn btn-quiet btn-sm"
-              onClick={() => {
-                setNotice(null);
-                setSelecting(true);
-              }}
-            >
-              Select
-            </button>
+            {removableIds.length > 0 && (
+              <button
+                type="button"
+                className="btn btn-quiet btn-sm"
+                onClick={() => {
+                  setNotice(null);
+                  setSelecting(true);
+                }}
+              >
+                {removeScope === "own" ? "Select yours" : "Select"}
+              </button>
+            )}
           </>
         ) : confirming ? (
           <>
@@ -123,7 +142,7 @@ export function PhotoGrid({ eventId, photos, locked = false }: { eventId: string
               <button
                 type="button"
                 className="nav-link"
-                onClick={() => setSelected(allSelected ? new Set() : new Set(ids))}
+                onClick={() => setSelected(allSelected ? new Set() : new Set(removableIds))}
               >
                 {allSelected ? "Clear" : "Select all"}
               </button>
@@ -148,6 +167,7 @@ export function PhotoGrid({ eventId, photos, locked = false }: { eventId: string
       <ul className="columns-2 gap-2 sm:columns-3 md:columns-4 md:gap-4 lg:columns-5">
         {photos.map((p, i) => {
           const isSelected = selected.has(p.id);
+          const canRemove = removable(p);
           return (
             <li
               key={p.id}
@@ -158,7 +178,11 @@ export function PhotoGrid({ eventId, photos, locked = false }: { eventId: string
                 ["--i" as string]: i,
               }}
             >
-              {selecting ? (
+              {selecting && !canRemove ? (
+                <span className="block h-full w-full opacity-40" aria-hidden="true">
+                  <PhotoImg src={links.src(p.id, "thumb")} />
+                </span>
+              ) : selecting ? (
                 <button
                   type="button"
                   onClick={(e) => toggle(i, e.shiftKey)}
@@ -191,6 +215,7 @@ export function PhotoGrid({ eventId, photos, locked = false }: { eventId: string
                   >
                     <PhotoImg src={links.src(p.id, "thumb")} />
                   </button>
+                  {canRemove && (
                   <form
                     action={async () => {
                       setLeaving((s) => new Set(s).add(p.id));
@@ -206,6 +231,7 @@ export function PhotoGrid({ eventId, photos, locked = false }: { eventId: string
                       ×
                     </SubmitButton>
                   </form>
+                  )}
                 </>
               )}
             </li>
@@ -242,16 +268,18 @@ export function PhotoGrid({ eventId, photos, locked = false }: { eventId: string
                         Download
                       </a>
                     )}
-                    <form
-                      action={async () => {
-                        await deletePhoto(eventId, id);
-                        setOpen(after);
-                      }}
-                    >
-                      <SubmitButton className="btn btn-quiet hover:!text-danger" pendingLabel="Removing…">
-                        Remove
-                      </SubmitButton>
-                    </form>
+                    {photo && removable(photo) && (
+                      <form
+                        action={async () => {
+                          await deletePhoto(eventId, id);
+                          setOpen(after);
+                        }}
+                      >
+                        <SubmitButton className="btn btn-quiet hover:!text-danger" pendingLabel="Removing…">
+                          Remove
+                        </SubmitButton>
+                      </form>
+                    )}
                   </div>
                 </div>
               </div>

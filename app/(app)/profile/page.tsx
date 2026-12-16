@@ -5,6 +5,10 @@ import { loadOrgProfile } from "@/lib/org-profile";
 import { readHostPlanState } from "@/lib/plan-state";
 import { ProfileForm } from "@/components/profile/ProfileForm";
 import { VerificationSection } from "@/components/profile/VerificationSection";
+import { TeamPanel } from "@/components/team/TeamPanel";
+import Link from "next/link";
+import { siteUrl } from "@/lib/events";
+import { TEAM_SEATS, loadMyTeams, loadTeam } from "@/lib/team";
 
 export const metadata: Metadata = { title: "Organisation profile" };
 
@@ -23,13 +27,52 @@ function Section({ id, n, title, sub, done, children }: { id?: string; n: number
   );
 }
 
-export default async function ProfilePage() {
+export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const { tab: tabParam } = await searchParams;
+  const tab = tabParam === "team" ? "team" : "profile";
   const { supabase, user } = await getUser();
   if (!user) redirect("/login?next=/profile");
   const [{ profile, verification, steps }, host] = await Promise.all([
     loadOrgProfile(supabase, user.id),
     readHostPlanState(supabase),
   ]);
+
+  const seats = TEAM_SEATS[host.plan] ?? 0;
+  const tabs = (
+    <nav className="mt-8 flex gap-1.5" aria-label="Organisation">
+      {[
+        { id: "profile", label: "Profile", href: "/profile" },
+        { id: "team", label: "Team", href: "/profile?tab=team" },
+      ].map((t) => (
+        <Link key={t.id} href={t.href} aria-current={tab === t.id ? "page" : undefined} className="pill">
+          {t.label}
+        </Link>
+      ))}
+    </nav>
+  );
+
+  if (tab === "team") {
+    const [team, myTeams] = await Promise.all([
+      seats > 0 ? loadTeam(supabase, user.id) : Promise.resolve({ members: [], invites: [] }),
+      loadMyTeams(supabase),
+    ]);
+    return (
+      <div>
+        <h1 className="display">Organisation</h1>
+        {tabs}
+        <div className="mt-10">
+          <TeamPanel
+            canHaveTeam={seats > 0}
+            seats={seats}
+            members={team.members}
+            invites={team.invites}
+            myTeams={myTeams}
+            base={siteUrl()}
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -40,6 +83,7 @@ export default async function ProfilePage() {
       <p className="t-meta mt-3">
         {steps.done} of {steps.total} done
       </p>
+      {tabs}
       <div className="mt-10 md:mt-14">
         <Section
           n={1}

@@ -4,6 +4,7 @@ import { visitorCurrency } from "@/lib/currency";
 import { nextEventCoverage, readHostPlanState } from "@/lib/plan-state";
 import { PRICES, formatMoney } from "@/lib/plans";
 import { getUser } from "@/lib/supabase/server";
+import { loadMyTeams } from "@/lib/team";
 import { NewEventForm } from "./NewEventForm";
 
 export const metadata: Metadata = { title: "Create an event" };
@@ -13,6 +14,8 @@ export default async function NewEventPage() {
   const host = user ? await readHostPlanState(supabase) : null;
   const currency = await visitorCurrency();
   const needsPass = !!host && nextEventCoverage(host) === "needs-pass";
+  // Event admins can create events on their team's account (and its plan).
+  const teams = user ? (await loadMyTeams(supabase)).filter((t) => t.role === "event_admin") : [];
 
   return (
     <div className="max-w-xl">
@@ -25,7 +28,12 @@ export default async function NewEventPage() {
           <UpgradeNudge host={host} currency={currency} />
         </div>
       )}
-      <NewEventForm needsPass={needsPass} passPrice={formatMoney(PRICES[currency].pass, currency)} />
+      <NewEventForm
+        needsPass={needsPass}
+        passPrice={formatMoney(PRICES[currency].pass, currency)}
+        teams={teams.map((t) => ({ id: t.ownerId, name: t.ownerName }))}
+        defaultTeam={needsPass && teams.length ? teams[0].ownerId : null}
+      />
     </div>
   );
 }

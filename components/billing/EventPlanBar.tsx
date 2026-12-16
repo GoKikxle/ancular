@@ -24,6 +24,8 @@ type Props = {
   currency: Currency;
   /** The owner's free trial is on a different event. */
   trialEvent?: { id: string; name: string } | null;
+  /** Only the account owner pays. Team members see the plan without the buttons. */
+  canPay?: boolean;
 };
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
@@ -113,13 +115,16 @@ export function EventPlanBar(p: Props) {
             . Add your photos there, or unlock this one.
           </p>
         )}
+        {p.canPay === false && unpaid && (
+          <p className="t-meta mt-2">Only the account owner can unlock this event.</p>
+        )}
         {error && (
           <p role="alert" className="t-ui mt-2 !text-danger">
             {error}
           </p>
         )}
       </div>
-      {!waiting && unpaid && (
+      {!waiting && unpaid && p.canPay !== false && (
         <div className="flex flex-wrap gap-2">
           <button type="button" className="btn btn-primary" onClick={() => buy("pass")} disabled={busy !== null}>
             {busy === "pass" ? "Opening checkout…" : `Event pass · ${p.passPrice}`}
@@ -130,7 +135,7 @@ export function EventPlanBar(p: Props) {
           <CardsNote currency={p.currency} className="basis-full" />
         </div>
       )}
-      {!waiting && p.eventPlan === "pass" && (
+      {!waiting && p.eventPlan === "pass" && p.canPay !== false && (
         <div className="flex flex-wrap gap-2">
           <button type="button" className="btn btn-quiet" onClick={() => buy("extend")} disabled={busy !== null}>
             {busy === "extend" ? "Opening checkout…" : `Add a month · ${p.extendPrice}`}

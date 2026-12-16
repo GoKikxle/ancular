@@ -47,6 +47,10 @@ export type LibraryState = {
   /** The host's events that can take library photos. */
   events: LibraryEvent[];
   usage: { used: number; quota: number };
+  /** Whose library this is, and what the signed-in user may do in it. */
+  owner?: { id: string; name: string | null; role: "owner" | "viewer" | "contributor" | "event_admin" };
+  /** Teams the user is on, whose libraries they can switch to. */
+  teams?: { id: string; name: string; role: "viewer" | "contributor" | "event_admin" }[];
 };
 
 export const EMPTY: LibraryState = { folders: [], photos: [], events: [], usage: { used: 0, quota: 0 } };

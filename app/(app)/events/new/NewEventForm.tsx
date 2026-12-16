@@ -7,8 +7,22 @@ import { EventFields } from "@/components/events/EventFields";
 import { createEvent, type FormState } from "../actions";
 
 /** needsPass: the host's trial is used and no plan covers a new event, so it's paid for as it's made. */
-export function NewEventForm({ needsPass = false, passPrice = "" }: { needsPass?: boolean; passPrice?: string }) {
+export function NewEventForm({
+  needsPass: ownNeedsPass = false,
+  passPrice = "",
+  teams = [],
+  defaultTeam = null,
+}: {
+  needsPass?: boolean;
+  passPrice?: string;
+  /** Teams where the user is an event admin: they can create the event on that account instead. */
+  teams?: { id: string; name: string }[];
+  defaultTeam?: string | null;
+}) {
   const [state, action, pending] = useActionState<FormState, FormData>(createEvent, undefined);
+  const [owner, setOwner] = useState<string>(defaultTeam ?? "");
+  // Events made for a team use the team's plan; only your own events may need a pass.
+  const needsPass = ownNeedsPass && !owner;
   const [payError, setPayError] = useState<string | null>(null);
   const paying = !!state?.checkoutEventId && !payError;
 
@@ -22,6 +36,22 @@ export function NewEventForm({ needsPass = false, passPrice = "" }: { needsPass?
 
   return (
     <form action={action} className="mt-10 space-y-6">
+      {teams.length > 0 && (
+        <div>
+          <label htmlFor="owner" className="label">
+            Create for
+          </label>
+          <select id="owner" name="owner" className="field" value={owner} onChange={(e) => setOwner(e.target.value)}>
+            <option value="">Your own account</option>
+            {teams.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name} (team)
+              </option>
+            ))}
+          </select>
+          {owner && <p className="hint mt-1.5">The event belongs to the team and uses its plan.</p>}
+        </div>
+      )}
       <EventFields />
 
       <label className="flex cursor-pointer items-start gap-3 choice-card p-4">

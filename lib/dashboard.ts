@@ -24,6 +24,8 @@ type Membership = {
   role: "host" | "guest";
   status: string;
   events: EventRow | null;
+  /** Set for events of a team the user is on (the team's name). */
+  team?: string;
 };
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -54,7 +56,22 @@ export async function loadBoard(supabase: SupabaseClient, userId: string) {
   const memberships = ((data ?? []) as unknown as Membership[]).filter(
     (m) => m.events,
   );
-  const hostingM = memberships.filter((m) => m.role === "host");
+  // Events of teams the user is on show with their own, marked with the team's name.
+  const { data: teams } = await supabase.rpc("my_teams");
+  const teamNames = new Map(((teams ?? []) as { owner_id: string; owner_name: string }[]).map((t) => [t.owner_id, t.owner_name]));
+  let teamM: Membership[] = [];
+  if (teamNames.size) {
+    const { data: teamEvents } = await supabase
+      .from("events")
+      .select("*")
+      .in("owner_id", [...teamNames.keys()])
+      .order("created_at", { ascending: false });
+    const own = new Set(memberships.filter((m) => m.role === "host").map((m) => m.events!.id));
+    teamM = ((teamEvents ?? []) as EventRow[])
+      .filter((e) => !own.has(e.id))
+      .map((e) => ({ role: "host", status: "approved", events: e, team: teamNames.get(e.owner_id) }));
+  }
+  const hostingM = [...memberships.filter((m) => m.role === "host"), ...teamM];
   const joinedM = memberships.filter((m) => m.role === "guest");
   const hostedIds = hostingM.map((m) => m.events!.id);
   const joinedIds = joinedM.map((m) => m.events!.id);
@@ -127,11 +144,12 @@ export async function loadBoard(supabase: SupabaseClient, userId: string) {
       : null,
   ]);
 
-  const hosting: BoardRow[] = hostingM.map(({ events: e }) => {
+  const hosting: BoardRow[] = hostingM.map(({ events: e, team }) => {
     const ev = e!;
     const past = isPast(ev);
     const pending = pendingCounts.get(ev.id) ?? 0;
     const tags: BoardRow["tags"] = [];
+    if (team) tags.push({ label: team, tone: "quiet" });
     if (pending > 0)
       tags.push({ label: `${pending} waiting`, tone: "attention" });
     tags.push(
@@ -156,7 +174,7 @@ export async function loadBoard(supabase: SupabaseClient, userId: string) {
       past,
       tags,
       meta: meta.join(" · "),
-      action: past
+      action: past && !team
         ? { kind: "delete", href: `/events/${ev.id}?tab=settings` }
         : null,
     };

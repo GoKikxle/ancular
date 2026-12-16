@@ -15,6 +15,7 @@ import { SettingsPanel } from "@/components/events/SettingsPanel";
 import { NotifyGuestsCard } from "@/components/events/NotifyGuestsCard";
 import { TourAuto } from "@/components/onboarding/Tour";
 import { uploadBlock } from "@/lib/upload-block";
+import { ROLE_LABEL, can, type AccountRole } from "@/lib/team";
 import { emailEnabled } from "@/lib/email";
 import { NavArrowLeft } from "@/components/layout/BackLink";
 import { EventPlanBar } from "@/components/billing/EventPlanBar";
@@ -59,6 +60,8 @@ export default async function EventPage({
   let readyPhotos: PhotoRow[] = [];
   let guests: MemberRow[] = [];
   let consentCount = 0;
+  // Local preview: the visitor is the owner.
+  let role: AccountRole | null = user ? null : "owner";
 
   if (user) {
     const { data } = await supabase.from("events").select("*").eq("id", id).maybeSingle<EventRow>();
@@ -71,12 +74,15 @@ export default async function EventPage({
       .eq("event_id", id)
       .eq("user_id", user.id)
       .maybeSingle();
-    if (me?.role !== "host") notFound();
+    // The owner and legacy co-hosts are hosts; team members get their team role on the owner's account.
+    const { data: teamRole } = await supabase.rpc("event_team_role", { p_event: id });
+    role = (teamRole as AccountRole | null) ?? (me?.role === "host" ? "event_admin" : null);
+    if (!role) notFound();
 
     const [{ data: photos }, { data: members }, { count }] = await Promise.all([
       supabase
         .from("photos")
-        .select("id, event_id, original_name, width, height, face_count, status, created_at")
+        .select("id, event_id, original_name, width, height, face_count, status, created_at, uploaded_by")
         .eq("event_id", id)
         .order("created_at", { ascending: false })
         .limit(500),
@@ -125,6 +131,8 @@ export default async function EventPage({
             ? "Beta event"
             : "Not unlocked";
   const pending = guests.filter((g) => g.status === "pending").length;
+  const may = can(role);
+  const visibleTabs = TABS.filter((t) => t.id !== "settings" || may.manageEvent);
   const uploadLock = plan ? (uploadBlock(plan)?.error ?? null) : null;
   // When guests can't open the event, its invite link and QR code are switched off too.
   const shareLock =
@@ -137,7 +145,7 @@ export default async function EventPage({
           : "Photo finding has ended for this event, so guests can't open it and its invite link and QR code are off. Add a month or choose a plan to reopen it."
   // A locked event whose owner still has a trial running on another event: point them to it.
   let trialEvent: { id: string; name: string } | null = null;
-  if (user && plan?.eventPlan === "free") {
+  if (user && plan?.eventPlan === "free" && role === "owner") {
     const { data: tb } = await supabase.from("host_billing").select("trial_event_id").eq("user_id", user.id).maybeSingle();
     const tid = tb?.trial_event_id as string | null;
     if (tid && tid !== id) {
@@ -153,6 +161,12 @@ export default async function EventPage({
         Your events
       </Link>
       <h1 className="display mt-4">{event.name}</h1>
+      {role && role !== "owner" && (
+        <p className="t-meta mt-3">
+          You&apos;re on this team as {ROLE_LABEL[role]}.
+          {role === "viewer" ? " You can look, but not change anything." : role === "contributor" ? " You can upload and remove your own photos." : ""}
+        </p>
+      )}
       <p className="t-lead t-muted mt-4">
         {[KIND_LABELS[event.kind], event.host_name, formatEventDate(event.event_date), event.venue]
           .filter(Boolean)
@@ -171,7 +185,7 @@ export default async function EventPage({
         ))}
       </dl>
 
-      {emailEnabled() && readyPhotos.length > 0 && event.photos_live !== false && (
+      {may.manageEvent && emailEnabled() && readyPhotos.length > 0 && event.photos_live !== false && (
         <NotifyGuestsCard
           eventId={id}
           guests={guests.filter((g) => g.status === "approved" && g.role !== "host").length}
@@ -180,7 +194,7 @@ export default async function EventPage({
       )}
 
       <nav className="-mx-4 mt-10 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:mt-12 md:px-0" aria-label="Event sections">
-        {TABS.map((t) => (
+        {visibleTabs.map((t) => (
           <Link
             key={t.id}
             href={`/events/${id}?tab=${t.id}`}
@@ -192,11 +206,11 @@ export default async function EventPage({
             {t.id === "guests" && pending > 0 && <span className="count">{pending}</span>}
           </Link>
         ))}
-        {tab === "photos" && !uploadLock && (
+        {tab === "photos" && !uploadLock && may.upload && (
           <div className="ml-auto flex shrink-0 items-center gap-1.5 pl-3">
             {event.face_model === "v3" && (
               <span data-tour="add-library" className="inline-flex">
-                <AddFromLibrary eventId={id} eventName={event.name} />
+                <AddFromLibrary eventId={id} eventName={event.name} ownerId={event.owner_id} />
               </span>
             )}
             <label htmlFor="event-photo-input" className="btn btn-primary btn-sm cursor-pointer" data-tour="upload">
@@ -233,13 +247,20 @@ export default async function EventPage({
                 passUploads={PASS_UPLOADS}
                 currency={currency}
                 trialEvent={trialEvent}
+                canPay={role === "owner"}
               />
             )}
-            <PhotoUploader eventId={id} faceModel={event.face_model ?? "v1"} locked={uploadLock} />
-            <PhotoGrid eventId={id} photos={readyPhotos} locked={!!shareLock} />
+            {may.upload && <PhotoUploader eventId={id} faceModel={event.face_model ?? "v1"} locked={uploadLock} />}
+            <PhotoGrid
+              eventId={id}
+              photos={readyPhotos}
+              locked={!!shareLock}
+              removeScope={may.manageEvent ? "all" : may.upload ? "own" : "none"}
+              userId={user?.id ?? null}
+            />
           </div>
         )}
-        {tab === "guests" && <GuestList eventId={id} guests={guests} joinMode={event.join_mode} />}
+        {tab === "guests" && <GuestList eventId={id} guests={guests} joinMode={event.join_mode} readOnly={!may.manageEvent} />}
         {tab === "share" && shareLock && (
           <div className="rounded-[4px] bg-fill px-6 py-12 text-center md:py-16" role="status">
             <p className="t-item">Sharing is off for this event</p>
@@ -259,9 +280,9 @@ export default async function EventPage({
             bigEvent={isBigEvent(event.expected_guests)}
           />
         )}
-        {tab === "settings" && <SettingsPanel event={event} isOwner={!user || event.owner_id === user.id} />}
+        {tab === "settings" && may.manageEvent && <SettingsPanel event={event} isOwner={may.manageEvent} />}
       </div>
-      {tab === "photos" && (!user || event.owner_id === user.id) && <TourAuto name="event" />}
+      {tab === "photos" && role === "owner" && <TourAuto name="event" />}
     </div>
   );
 }

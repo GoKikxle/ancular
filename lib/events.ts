@@ -76,6 +76,7 @@ export type PhotoRow = {
   face_count: number;
   status: "uploading" | "ready" | "failed";
   created_at: string;
+  uploaded_by?: string | null;
 };
 
 export const KIND_LABELS: Record<EventKind, string> = {

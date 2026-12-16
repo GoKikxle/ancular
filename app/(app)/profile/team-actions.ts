@@ -1,0 +1,113 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { emailEnabled, esc, sendBatch } from "@/lib/email";
+import { plainError } from "@/lib/errors";
+import { siteUrl } from "@/lib/events";
+import { getUser } from "@/lib/supabase/server";
+import { ROLE_HELP, ROLE_LABEL, isTeamRole, teamJoinUrl, type TeamRole } from "@/lib/team";
+
+export type TeamState = { error?: string; sent?: string; link?: string } | undefined;
+
+async function orgName(supabase: Awaited<ReturnType<typeof getUser>>["supabase"], userId: string, fallback: string) {
+  const { data } = await supabase.from("organisation_profiles").select("org_name").eq("user_id", userId).maybeSingle();
+  return (data?.org_name as string | null)?.trim() || fallback;
+}
+
+function inviteEmail(to: string, from: string, role: TeamRole, link: string) {
+  const subject = `${from} invited you to their team on Ancular`;
+  const text = [
+    `${from} invited you to join their team on Ancular as ${ROLE_LABEL[role]}.`,
+    ROLE_HELP[role],
+    "",
+    `Accept the invite: ${link}`,
+    "",
+    "Sign up or sign in with this email address. The link works for 14 days.",
+  ].join("\n");
+  const html = `<!doctype html><html><body style="margin:0;background:#f5f4f2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Arial,sans-serif;color:#1e1e1e">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#fff;border-radius:8px"><tr><td style="padding:32px">
+<p style="margin:0 0 20px;font-size:14px;font-weight:600">ancular</p>
+<h1 style="margin:0 0 12px;font-size:22px;line-height:1.25;font-weight:500">${esc(from)} invited you to their team</h1>
+<p style="margin:0 0 8px;font-size:15px;line-height:1.5">You&rsquo;ll join as <strong>${esc(ROLE_LABEL[role])}</strong>. ${esc(ROLE_HELP[role])}</p>
+<p style="margin:24px 0"><a href="${esc(link)}" style="display:inline-block;background:#1e1e1e;color:#fff;text-decoration:none;padding:12px 20px;border-radius:4px;font-size:15px;font-weight:500">Accept the invite</a></p>
+<p style="margin:0;font-size:13px;line-height:1.5;color:#6b6662">Sign up or sign in with ${esc(to)}. The link works for 14 days. If you weren&rsquo;t expecting this, you can ignore it.</p>
+</td></tr></table></td></tr></table></body></html>`;
+  return { to, subject, html, text };
+}
+
+/** Owner invites someone by email. Sends the email; if email isn't available, returns the link to share. */
+export async function inviteMember(_: TeamState, form: FormData): Promise<TeamState> {
+  const { supabase, user } = await getUser();
+  if (!user) return { error: "Sign in again." };
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const role = String(form.get("role") ?? "");
+  if (!isTeamRole(role)) return { error: "Choose a role." };
+
+  const { data: token, error } = await supabase.rpc("team_invite", { p_email: email, p_role: role });
+  if (error || !token) return { error: plainError(error?.message, "Couldn't create the invite. Try again.") };
+
+  const link = teamJoinUrl(siteUrl(), token as string);
+  revalidatePath("/profile");
+  if (!emailEnabled()) return { sent: email, link };
+  const from = await orgName(supabase, user.id, user.email ?? "Your colleague");
+  const res = await sendBatch([inviteEmail(email, from, role, link)]);
+  if (res.error || !res.sent) return { sent: email, link, error: "The invite is ready, but the email didn't send. Share the link below instead." };
+  return { sent: email };
+}
+
+/** Send the invite email again. */
+export async function resendInvite(inviteId: string): Promise<TeamState> {
+  const { supabase, user } = await getUser();
+  if (!user) return { error: "Sign in again." };
+  const { data: inv } = await supabase.from("team_invites").select("email, role, token").eq("id", inviteId).maybeSingle();
+  if (!inv) return { error: "That invite is gone." };
+  const link = teamJoinUrl(siteUrl(), inv.token as string);
+  if (!emailEnabled()) return { link };
+  const from = await orgName(supabase, user.id, user.email ?? "Your colleague");
+  const res = await sendBatch([inviteEmail(inv.email as string, from, inv.role as TeamRole, link)]);
+  return res.sent ? { sent: inv.email as string } : { error: "The email didn't send. Copy the link instead.", link };
+}
+
+export async function cancelInvite(inviteId: string) {
+  const { supabase } = await getUser();
+  await supabase.rpc("team_cancel_invite", { p_id: inviteId });
+  revalidatePath("/profile");
+}
+
+export async function setMemberRole(userId: string, role: string): Promise<TeamState> {
+  if (!isTeamRole(role)) return { error: "Choose a role." };
+  const { supabase } = await getUser();
+  const { error } = await supabase.rpc("team_set_role", { p_user: userId, p_role: role });
+  if (error) return { error: plainError(error.message, "Couldn't change the role. Try again.") };
+  revalidatePath("/profile");
+  return {};
+}
+
+export async function removeMember(userId: string) {
+  const { supabase, user } = await getUser();
+  if (!user) return;
+  await supabase.rpc("team_remove", { p_owner: user.id, p_user: userId });
+  revalidatePath("/profile");
+}
+
+/** A member leaves someone else's team. */
+export async function leaveTeam(ownerId: string) {
+  const { supabase, user } = await getUser();
+  if (!user) return;
+  await supabase.rpc("team_remove", { p_owner: ownerId, p_user: user.id });
+  revalidatePath("/profile");
+  revalidatePath("/dashboard");
+}
+
+/** The signed-in user accepts an invite link. */
+export async function acceptInvite(_: TeamState, form: FormData): Promise<TeamState> {
+  const token = String(form.get("token") ?? "");
+  const { supabase, user } = await getUser();
+  if (!user) return { error: "Sign in first." };
+  const { error } = await supabase.rpc("team_accept", { p_token: token });
+  if (error) return { error: plainError(error.message, "Couldn't join the team. Try again.") };
+  revalidatePath("/dashboard");
+  redirect("/dashboard?joined=1");
+}

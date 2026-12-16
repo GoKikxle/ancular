@@ -5,13 +5,14 @@ import { EMPTY, type FolderCover, type LibraryFolder, type LibraryPhoto, type Li
 type FolderRow = { id: string; parent_id: string | null; name: string; cover: FolderCover | null; shoot_date: string | null; updated_at: string };
 type PhotoRow = { id: string; folder_id: string | null; original_name: string | null; bytes: number; starred: boolean; deleted_at: string | null };
 
-/** Everything the Library pages need for one host, read with their own permissions. */
+/** Everything the Library pages need for one account (the user's own, or a team they're on), read with their own permissions. */
 export async function loadLibrary(supabase: SupabaseClient, userId: string): Promise<LibraryState> {
   const [folders, photos, links, events, used, quota] = await Promise.all([
-    supabase.from("library_folders").select("id, parent_id, name, cover, shoot_date, updated_at").order("created_at"),
+    supabase.from("library_folders").select("id, parent_id, name, cover, shoot_date, updated_at").eq("owner_id", userId).order("created_at"),
     supabase
       .from("library_photos")
       .select("id, folder_id, original_name, bytes, starred, deleted_at")
+      .eq("owner_id", userId)
       .eq("status", "ready")
       .order("created_at")
       .limit(20000),
@@ -27,8 +28,8 @@ export async function loadLibrary(supabase: SupabaseClient, userId: string): Pro
       .eq("owner_id", userId)
       .eq("face_model", "v3")
       .order("created_at", { ascending: false }),
-    supabase.rpc("library_usage"),
-    supabase.rpc("library_quota"),
+    supabase.rpc("library_usage_for", { p_owner: userId }),
+    supabase.rpc("library_quota_for", { p_owner: userId }),
   ]);
   if (folders.error || photos.error) return EMPTY;
 
@@ -69,4 +70,25 @@ export async function loadLibrary(supabase: SupabaseClient, userId: string): Pro
       .map((e) => ({ id: e.id, name: e.name, date: e.event_date })),
     usage: { used: Number(used.data) || 0, quota: Number(quota.data) || 0 },
   };
+}
+
+export const LIBRARY_OWNER_COOKIE = "ancular-library-owner";
+
+/**
+ * Which account's library to show: the one asked for (if the user is on that team), else the
+ * remembered choice, else their own, or their first team's when their own plan has no library.
+ */
+export async function pickLibraryOwner(supabase: SupabaseClient, userId: string, asked: string | null) {
+  const { data: teams } = await supabase.rpc("my_teams");
+  const list = ((teams ?? []) as { owner_id: string; owner_name: string; role: string }[]).map((t) => ({
+    id: t.owner_id,
+    name: t.owner_name,
+    role: t.role as "viewer" | "contributor" | "event_admin",
+  }));
+  const team = asked && asked !== userId ? list.find((t) => t.id === asked) : null;
+  if (team) return { owner: team, teams: list };
+  if (asked === userId || !list.length) return { owner: { id: userId, name: null, role: "owner" as const }, teams: list };
+  const { data: quota } = await supabase.rpc("library_quota_for", { p_owner: userId });
+  if (!Number(quota)) return { owner: list[0], teams: list };
+  return { owner: { id: userId, name: null, role: "owner" as const }, teams: list };
 }
