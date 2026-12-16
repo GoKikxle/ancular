@@ -41,9 +41,20 @@ export function AccountMenu({ name, email }: { name: string; email: string | nul
         aria-expanded={open}
         data-tour="account-menu"
         onClick={() => setOpen((v) => !v)}
-        className="grid h-8 w-8 place-items-center rounded-full bg-fill text-[11px] font-semibold text-ink-2 hover:bg-[var(--fill-hover)]"
+        className="group flex h-8 items-center gap-1 rounded-full py-0 pl-0 pr-1.5 hover:bg-fill"
       >
-        {initials}
+        <span className="grid h-8 w-8 place-items-center rounded-full bg-fill text-[11px] font-semibold text-ink-2 group-hover:bg-[var(--fill-hover)]">
+          {initials}
+        </span>
+        <svg
+          viewBox="0 0 16 16"
+          width="12"
+          height="12"
+          aria-hidden="true"
+          className={`text-ink-2 transition-transform ${open ? "rotate-180" : ""}`}
+        >
+          <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </button>
       {open && (
         <div
