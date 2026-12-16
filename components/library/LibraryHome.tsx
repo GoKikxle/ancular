@@ -27,6 +27,9 @@ export function LibraryHome() {
     };
   }, [term, state.folders, state.photos]);
   const collections = childrenOf(state, null);
+  // Team members see only the collections the owner added them to, and can't make new ones.
+  const member = !!state.owner && state.owner.role !== "owner";
+  const canMakeCollection = canAdd && !member;
   const live = state.photos.filter((p) => !p.deletedAt);
   const inEvents = live.filter((p) => p.events.length).length;
   const recent = state.folders.filter((f) => f.parentId).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 5);
@@ -35,7 +38,7 @@ export function LibraryHome() {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="lib-title">Library</h1>
+          <h1 className="lib-title">{member ? `${state.owner?.name ?? "Team"} library` : "Library"}</h1>
           <p className="t-meta mt-1.5">
             {live.length.toLocaleString()} photos in {collections.length} {collections.length === 1 ? "collection" : "collections"} · {inEvents} in events
           </p>
@@ -43,10 +46,12 @@ export function LibraryHome() {
         <div className="flex gap-2">
           {canAdd && (
             <>
-              <button type="button" className="btn btn-quiet" onClick={() => setCreating(true)}>
-                New collection
-              </button>
-              <UploadTo />
+              {canMakeCollection && (
+                <button type="button" className="btn btn-quiet" onClick={() => setCreating(true)}>
+                  New collection
+                </button>
+              )}
+              {collections.length > 0 && <UploadTo />}
             </>
           )}
         </div>
@@ -99,6 +104,14 @@ export function LibraryHome() {
         </section>
       ) : (
         <>
+        {member && ready && collections.length === 0 ? (
+          <div className="lib-empty mt-10">
+            <p className="t-item">You haven&apos;t been added to any collections yet</p>
+            <p className="t-item-sub mt-1">
+              Collections the account owner adds you to appear here, with every album inside them.
+            </p>
+          </div>
+        ) : (
         <section className="mt-10" aria-labelledby="collections">
           <h2 id="collections" className="t-title">
             Collections
@@ -107,7 +120,7 @@ export function LibraryHome() {
             {collections.map((c) => (
               <FolderCard key={c.id} folder={c} />
             ))}
-  {canAdd && (
+  {canMakeCollection && (
           <button type="button" className="lib-new" onClick={() => setCreating(true)}>
               <span aria-hidden="true" className="text-[28px] leading-none">
                 +
@@ -117,6 +130,7 @@ export function LibraryHome() {
 )}
           </div>
         </section>
+        )}
 
         {recent.length > 0 && (
           <section className="mt-12" aria-labelledby="recent">

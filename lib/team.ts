@@ -23,7 +23,17 @@ export const ROLE_HELP: Record<TeamRole, string> = {
 /** Team members allowed on each plan (matches team_seats() in the database). */
 export const TEAM_SEATS: Record<HostPlan, number> = { free: 0, pro: 0, premium: 5, enterprise: 10 };
 
-export type TeamMember = { userId: string; email: string; name: string | null; role: TeamRole; joinedAt: string };
+export type TeamMember = {
+  userId: string;
+  email: string;
+  name: string | null;
+  role: TeamRole;
+  joinedAt: string;
+  /** Events and Library collections the owner added them to. */
+  events: string[];
+  collections: string[];
+};
+export type AccessOption = { id: string; name: string; sub: string | null };
 export type TeamInvite = { id: string; email: string; role: TeamRole; createdAt: string; expiresAt: string; token: string };
 export type MyTeam = { ownerId: string; ownerName: string; role: TeamRole };
 
@@ -35,7 +45,7 @@ export function teamJoinUrl(base: string, token: string) {
 
 /** The owner's team: members and open invites. */
 export async function loadTeam(supabase: SupabaseClient, ownerId: string) {
-  const [{ data: members }, { data: invites }] = await Promise.all([
+  const [{ data: members }, { data: invites }, { data: ev }, { data: col }] = await Promise.all([
     supabase.rpc("team_list"),
     supabase
       .from("team_invites")
@@ -43,7 +53,13 @@ export async function loadTeam(supabase: SupabaseClient, ownerId: string) {
       .eq("owner_id", ownerId)
       .is("accepted_at", null)
       .order("created_at", { ascending: false }),
+    supabase.from("team_event_access").select("user_id, event_id").eq("owner_id", ownerId),
+    supabase.from("team_collection_access").select("user_id, folder_id").eq("owner_id", ownerId),
   ]);
+  const evBy = new Map<string, string[]>();
+  for (const r of (ev ?? []) as { user_id: string; event_id: string }[]) evBy.set(r.user_id, [...(evBy.get(r.user_id) ?? []), r.event_id]);
+  const colBy = new Map<string, string[]>();
+  for (const r of (col ?? []) as { user_id: string; folder_id: string }[]) colBy.set(r.user_id, [...(colBy.get(r.user_id) ?? []), r.folder_id]);
   return {
     members: ((members ?? []) as Record<string, string>[]).map<TeamMember>((m) => ({
       userId: m.user_id,
@@ -51,6 +67,8 @@ export async function loadTeam(supabase: SupabaseClient, ownerId: string) {
       name: m.name || null,
       role: m.role as TeamRole,
       joinedAt: m.joined_at,
+      events: evBy.get(m.user_id) ?? [],
+      collections: colBy.get(m.user_id) ?? [],
     })),
     invites: ((invites ?? []) as Record<string, string>[]).map<TeamInvite>((i) => ({
       id: i.id,
@@ -100,4 +118,21 @@ export async function loadPendingInvites(supabase: SupabaseClient): Promise<Pend
   return ((data ?? []) as { token: string; owner_name: string; role: string }[])
     .filter((r) => isTeamRole(r.role))
     .map((r) => ({ token: r.token, ownerName: r.owner_name, role: r.role as TeamRole }));
+}
+
+/** What the owner can give members access to: their events and their Library collections. */
+export async function loadAccessOptions(supabase: SupabaseClient, ownerId: string) {
+  const [{ data: events }, { data: folders }] = await Promise.all([
+    supabase.from("events").select("id, name, event_date").eq("owner_id", ownerId).order("created_at", { ascending: false }),
+    supabase.from("library_folders").select("id, name").eq("owner_id", ownerId).is("parent_id", null).order("name"),
+  ]);
+  const fmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  return {
+    events: ((events ?? []) as { id: string; name: string; event_date: string | null }[]).map<AccessOption>((e) => ({
+      id: e.id,
+      name: e.name,
+      sub: e.event_date ? fmt.format(new Date(e.event_date)) : null,
+    })),
+    collections: ((folders ?? []) as { id: string; name: string }[]).map<AccessOption>((f) => ({ id: f.id, name: f.name, sub: null })),
+  };
 }

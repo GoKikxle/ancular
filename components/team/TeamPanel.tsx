@@ -8,12 +8,13 @@ import {
   leaveTeam,
   removeMember,
   resendInvite,
+  setMemberAccess,
   setMemberRole,
   type TeamState,
 } from "@/app/(app)/profile/team-actions";
 import { Modal } from "@/components/library/ui";
 import { RoleBadge } from "./RoleBadge";
-import { ROLE_HELP, ROLE_LABEL, TEAM_ROLES, type MyTeam, type TeamInvite, type TeamMember, type TeamRole } from "@/lib/team";
+import { ROLE_HELP, ROLE_LABEL, TEAM_ROLES, type AccessOption, type MyTeam, type TeamInvite, type TeamMember, type TeamRole } from "@/lib/team";
 
 const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
 
@@ -37,9 +38,103 @@ function RoleSelect({ name, value, onChange, disabled }: { name?: string; value:
   );
 }
 
-function MemberRow({ m }: { m: TeamMember }) {
+type Options = { events: AccessOption[]; collections: AccessOption[] };
+
+function plural(n: number, one: string, many: string) {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+function AccessList({
+  title,
+  items,
+  chosen,
+  save,
+  empty,
+}: {
+  title: string;
+  items: AccessOption[];
+  chosen: Set<string>;
+  save: (s: Set<string>) => void;
+  empty: string;
+}) {
+  const toggle = (id: string) => {
+    const next = new Set(chosen);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    save(next);
+  };
+  return (
+    <section>
+      <div className="flex items-center justify-between">
+        <h3 className="t-item">{title}</h3>
+        {items.length > 1 && (
+          <button
+            type="button"
+            className="nav-link"
+            onClick={() => save(chosen.size === items.length ? new Set() : new Set(items.map((i) => i.id)))}
+          >
+            {chosen.size === items.length ? "Clear" : "Select all"}
+          </button>
+        )}
+      </div>
+      {items.length === 0 ? (
+        <p className="t-item-sub mt-2">{empty}</p>
+      ) : (
+        <ul className="mt-2 max-h-56 overflow-y-auto rounded-[4px] border border-hairline">
+          {items.map((i) => (
+            <li key={i.id} className="border-b border-hairline last:border-0">
+              <label className="flex cursor-pointer items-center gap-3 px-3 py-2.5 hover:bg-fill">
+                <input type="checkbox" className="h-4 w-4 shrink-0" checked={chosen.has(i.id)} onChange={() => toggle(i.id)} />
+                <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{i.name}</span>
+                {i.sub && <span className="t-meta shrink-0">{i.sub}</span>}
+              </label>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** Ticks for the events and collections a member can see. Nothing is shared until saved. */
+function AccessModal({ m, who, options, onClose }: { m: TeamMember; who: string; options: Options; onClose: () => void }) {
+  const [events, setEvents] = useState(new Set(m.events));
+  const [cols, setCols] = useState(new Set(m.collections));
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <Modal title={`What can ${who} see?`} sub={`They see only what you tick, as ${ROLE_LABEL[m.role]}. Albums inside a collection come with it.`} onClose={() => !pending && onClose()} wide>
+      <div className="mt-5 grid gap-6">
+        <AccessList title="Events" items={options.events} chosen={events} save={setEvents} empty="You haven't created any events yet." />
+        <AccessList title="Library collections" items={options.collections} chosen={cols} save={setCols} empty="You haven't made any collections yet." />
+      </div>
+      {error && <p className="t-meta mt-3 !text-danger">{error}</p>}
+      <div className="mt-6 flex justify-end gap-2">
+        <button type="button" className="btn btn-quiet" disabled={pending} onClick={onClose}>
+          Cancel
+        </button>
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={pending}
+          onClick={() =>
+            start(async () => {
+              const res = await setMemberAccess(m.userId, [...events], [...cols]);
+              if (res?.error) setError(res.error);
+              else onClose();
+            })
+          }
+        >
+          {pending ? "Saving…" : "Save access"}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+function MemberRow({ m, options }: { m: TeamMember; options: Options }) {
   const [role, setRole] = useState<TeamRole>(m.role);
-  const [asking, setAsking] = useState<{ kind: "role"; to: TeamRole } | { kind: "remove" } | null>(null);
+  const [asking, setAsking] = useState<{ kind: "role"; to: TeamRole } | { kind: "remove" } | { kind: "access" } | null>(null);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const who = m.name || m.email;
@@ -61,9 +156,17 @@ function MemberRow({ m }: { m: TeamMember }) {
       <div className="min-w-0 flex-1">
         <p className="t-item truncate">{who}</p>
         <p className="t-item-sub truncate">{m.name ? m.email : `Joined ${dateFmt.format(new Date(m.joinedAt))}`}</p>
+        <p className="t-meta mt-0.5">
+          {m.events.length || m.collections.length
+            ? `${plural(m.events.length, "event", "events")} · ${plural(m.collections.length, "collection", "collections")}`
+            : "Not added to anything yet"}
+        </p>
         {error && <p className="t-meta !text-danger">{error}</p>}
       </div>
       {/* Choosing a role only asks; nothing changes until it's confirmed. */}
+      <button type="button" className="btn btn-quiet btn-sm" disabled={pending} onClick={() => setAsking({ kind: "access" })}>
+        Access
+      </button>
       <RoleSelect value={role} disabled={pending} onChange={(to) => to !== role && setAsking({ kind: "role", to })} />
       <button type="button" className="btn btn-quiet btn-sm hover:!text-danger" disabled={pending} onClick={() => setAsking({ kind: "remove" })}>
         Remove
@@ -95,6 +198,8 @@ function MemberRow({ m }: { m: TeamMember }) {
           </div>
         </Modal>
       )}
+
+      {asking?.kind === "access" && <AccessModal m={m} who={who} options={options} onClose={() => setAsking(null)} />}
 
       {asking?.kind === "remove" && (
         <Modal
@@ -199,12 +304,14 @@ export function TeamPanel({
   members,
   invites,
   myTeams,
+  options,
 }: {
   canHaveTeam: boolean;
   seats: number;
   members: TeamMember[];
   invites: TeamInvite[];
   myTeams: MyTeam[];
+  options: Options;
 }) {
   const used = members.length + invites.filter((i) => new Date(i.expiresAt) > new Date()).length;
   const [leaving, startLeave] = useTransition();
@@ -253,7 +360,7 @@ export function TeamPanel({
         ) : (
           <>
             <p className="t-item-sub mt-2">
-              Members see all your events and your Library. Everything they do counts on your plan. {used} of {seats} seats used.
+              Members see only the events and collections you add them to, using Access. Everything they do counts on your plan. {used} of {seats} seats used.
             </p>
             <div className="mt-5">
               <InviteForm seatsLeft={seats - used} />
@@ -262,7 +369,7 @@ export function TeamPanel({
             {(members.length > 0 || invites.length > 0) && (
               <ul className="mt-8 divide-y divide-hairline border-y border-hairline">
                 {members.map((m) => (
-                  <MemberRow key={m.userId} m={m} />
+                  <MemberRow key={m.userId} m={m} options={options} />
                 ))}
                 {invites.map((i) => (
                   <InviteRow key={i.id} inv={i} />

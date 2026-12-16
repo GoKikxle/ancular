@@ -123,3 +123,16 @@ export async function acceptInvite(_: TeamState, form: FormData): Promise<TeamSt
   revalidatePath("/dashboard");
   redirect("/dashboard?joined=1");
 }
+
+/** Owner picks which events and Library collections a member can see. */
+export async function setMemberAccess(userId: string, eventIds: string[], collectionIds: string[]): Promise<TeamState> {
+  const { supabase } = await getUser();
+  const { error } = await supabase.rpc("team_set_access", {
+    p_user: userId,
+    p_events: eventIds.slice(0, 2000),
+    p_collections: collectionIds.slice(0, 2000),
+  });
+  if (error) return { error: plainError(error.message, "Couldn't save their access. Try again.") };
+  revalidatePath("/profile");
+  return {};
+}

@@ -61,12 +61,15 @@ export async function loadBoard(supabase: SupabaseClient, userId: string, opts: 
   let joinedM: Membership[];
   if (opts.team) {
     // Working in a team's account: just that team's events. Your own and your guest events stay in your account.
-    const { data: teamEvents } = await supabase
-      .from("events")
-      .select("*")
-      .eq("owner_id", opts.team.id)
-      .order("created_at", { ascending: false });
-    hostingM = ((teamEvents ?? []) as EventRow[]).map((e) => ({ role: "host", status: "approved", events: e }));
+    // Only events the owner added you to, or that you created; not ones you joined as a guest.
+    const [{ data: teamEvents }, { data: access }] = await Promise.all([
+      supabase.from("events").select("*").eq("owner_id", opts.team.id).order("created_at", { ascending: false }),
+      supabase.from("team_event_access").select("event_id").eq("user_id", userId).eq("owner_id", opts.team.id),
+    ]);
+    const allowed = new Set(((access ?? []) as { event_id: string }[]).map((a) => a.event_id));
+    hostingM = ((teamEvents ?? []) as (EventRow & { created_by?: string | null })[])
+      .filter((e) => allowed.has(e.id) || e.created_by === userId)
+      .map((e) => ({ role: "host", status: "approved", events: e }));
     joinedM = [];
   } else {
     // Your own account: events you own (or co-host), and events you joined as a guest.

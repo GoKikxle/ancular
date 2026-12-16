@@ -7,7 +7,7 @@ import { ProfileForm } from "@/components/profile/ProfileForm";
 import { VerificationSection } from "@/components/profile/VerificationSection";
 import { TeamPanel } from "@/components/team/TeamPanel";
 import Link from "next/link";
-import { TEAM_SEATS, loadMyTeams, loadPendingInvites, loadTeam } from "@/lib/team";
+import { TEAM_SEATS, loadAccessOptions, loadMyTeams, loadPendingInvites, loadTeam } from "@/lib/team";
 import { PendingInvites } from "@/components/team/PendingInvites";
 
 export const metadata: Metadata = { title: "Organisation" };
@@ -52,10 +52,11 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   );
 
   if (tab === "team") {
-    const [team, myTeams, forMe] = await Promise.all([
+    const [team, myTeams, forMe, options] = await Promise.all([
       seats > 0 ? loadTeam(supabase, user.id) : Promise.resolve({ members: [], invites: [] }),
       loadMyTeams(supabase),
       loadPendingInvites(supabase),
+      seats > 0 ? loadAccessOptions(supabase, user.id) : Promise.resolve({ events: [], collections: [] }),
     ]);
     return (
       <div>
@@ -73,6 +74,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
             members={team.members}
             invites={team.invites}
             myTeams={myTeams}
+            options={options}
           />
         </div>
       </div>

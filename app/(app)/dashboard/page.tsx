@@ -117,7 +117,7 @@ export default async function DashboardPage() {
           <h2 className="t-title">No events yet</h2>
           <p className="t-item-sub mt-2 max-w-md">
             {team
-              ? `${team.name} hasn't created any events yet. They'll appear here as soon as they do.`
+              ? `You haven't been added to any of ${team.name}'s events yet. They'll appear here as soon as the account owner adds you.`
               : "Create an event to upload photos and get an invite link for your guests. If someone sent you an invite link, open it and you'll find the event here afterwards."}
           </p>
           {canCreate && (
