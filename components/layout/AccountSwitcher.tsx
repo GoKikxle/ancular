@@ -48,14 +48,15 @@ export function AccountSwitcher({ current, all }: { current: W; all: W[] }) {
     <div ref={ref} className="relative">
       <button
         type="button"
-        className="flex h-8 max-w-[220px] items-center gap-2 rounded-[4px] px-1.5 hover:bg-fill"
+        className="flex h-8 items-center gap-2 rounded-[4px] px-1.5 hover:bg-fill disabled:opacity-60"
+        aria-label={`Account: ${current.name}`}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         disabled={pending}
       >
         <Initials name={current.name} dark={!current.own} />
-        <span className="truncate text-[14px] font-medium text-ink">{current.name}</span>
+        <span className="hidden max-w-[180px] truncate text-[14px] font-medium text-ink lg:inline">{current.name}</span>
         <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" className="shrink-0 text-ink-2">
           <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
