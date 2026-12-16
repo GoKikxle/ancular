@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { getCollectionPeople } from "@/app/(app)/profile/team-actions";
+import { PeoplePanel } from "@/components/team/PeoplePanel";
+import type { Person } from "@/lib/team";
 import { coverStyle, folderCover } from "@/lib/folder-cover";
 import { childrenOf, formatBytes, formatShootDate, photosIn, photosUnder, trail } from "@/lib/library";
 import { CoverDialog } from "./CoverDialog";
@@ -10,13 +13,27 @@ import { FolderCard } from "./FolderCard";
 import { PhotoBrowser } from "./PhotoBrowser";
 import { useLibrary } from "./store";
 import { UploadTo } from "./UploadTo";
-import { ConfirmDialog, EditableTitle, NameDialog, ToastBar, type Toast } from "./ui";
+import { ConfirmDialog, EditableTitle, Modal, NameDialog, ToastBar, type Toast } from "./ui";
 
 /** A collection (its albums, then all their photos) or an album (its photos). */
 export function FolderView({ id }: { id: string }) {
   const { state, actions, ready, canAdd } = useLibrary();
   const router = useRouter();
-  const [dialog, setDialog] = useState<"album" | "cover" | "delete" | null>(null);
+  const [dialog, setDialog] = useState<"album" | "cover" | "delete" | "people" | null>(null);
+  // Who on the team can see this collection: the owner and event admins manage it.
+  const myRole = state.owner?.role ?? "owner";
+  const [people, setPeople] = useState<Person[] | null>(null);
+  const isCollection = state.folders.find((f) => f.id === id)?.parentId === null;
+  useEffect(() => {
+    if (!isCollection || (myRole !== "owner" && myRole !== "event_admin")) return;
+    let live = true;
+    getCollectionPeople(id)
+      .then((p) => live && setPeople(p))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [id, isCollection, myRole, dialog]);
   const [toast, setToast] = useState<Toast>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -92,6 +109,11 @@ export function FolderView({ id }: { id: string }) {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {collection && people && people.length > 0 && (
+            <button type="button" className="btn btn-quiet btn-sm" onClick={() => setDialog("people")}>
+              People · {people.filter((p) => p.onIt).length}
+            </button>
+          )}
           <IconButton label={`Delete ${kind}`} onClick={() => setDialog("delete")}>
             <path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
           </IconButton>
@@ -168,6 +190,13 @@ export function FolderView({ id }: { id: string }) {
         />
       )}
       {dialog === "cover" && <CoverDialog album={folder} onClose={() => setDialog(null)} />}
+      {dialog === "people" && people && (
+        <Modal title={`Who can see ${folder.name}?`} sub="Everyone here sees every album in this collection." onClose={() => setDialog(null)} wide>
+          <div className="mt-5">
+            <PeoplePanel kind="collection" targetId={id} people={people} me={myRole} />
+          </div>
+        </Modal>
+      )}
       {dialog === "delete" && (
         <ConfirmDialog
           title={`Delete ${folder.name}?`}

@@ -58,7 +58,7 @@ export function buildSteps(f: Facts): GetStarted {
     {
       id: "profile",
       title: "Add your logo and website",
-      how: "On Organisation, add your name, website and logo. Guests see them on every invite.",
+      how: "Open your avatar (top right), then Organisation. Add your name, website and logo; guests see them on every invite.",
       href: "/profile",
       cta: "Open Organisation",
       done: f.profileDone,
@@ -66,7 +66,7 @@ export function buildSteps(f: Facts): GetStarted {
     {
       id: "verify",
       title: "Get verified",
-      how: "On Organisation, scroll to Verification and send a request. Once approved, a Verified badge shows on your invites.",
+      how: "Open your avatar, then Organisation, and send a verification request. Once approved, a Verified badge shows on your invites.",
       href: "/profile#verification",
       cta: "Request verification",
       done: f.verifyStarted,

@@ -25,6 +25,8 @@ export type AddResult = { added: number; already: number; failed: number; error?
 
 type Actions = {
   reload: () => Promise<void>;
+  /** Show another library: the user's own (their id) or a team's. */
+  switchLibrary: (ownerId: string) => void;
   createCollection: (name: string) => string;
   createAlbum: (collectionId: string, name: string, date: string | null) => string;
   rename: (id: string, name: string) => void;
@@ -54,8 +56,10 @@ async function put(target: { url: string; headers: Record<string, string> }, bod
   if (!res.ok) throw new Error("Upload failed");
 }
 
-export function LibraryProvider({ children }: { children: React.ReactNode }) {
+/** owner: show this account's library (an event's owner, from Add from library); else the remembered choice. */
+export function LibraryProvider({ children, owner = null }: { children: React.ReactNode; owner?: string | null }) {
   const [state, setState] = useState<LibraryState>(EMPTY);
+  const ownerRef = useRef<string | null>(owner);
   const [ready, setReady] = useState(false);
   const [uploads, setUploads] = useState<UploadItem[]>([]);
   const [toast, setToast] = useState<Toast>(null);
@@ -68,11 +72,13 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
   const stateRef = useRef(state);
   useEffect(() => {
     stateRef.current = state;
+    if (state.owner) ownerRef.current = state.owner.id;
   }, [state]);
 
   const reload = useCallback(async () => {
     try {
-      const res = await fetch("/api/library", { cache: "no-store" });
+      const owner = ownerRef.current;
+      const res = await fetch(owner ? `/api/library?owner=${encodeURIComponent(owner)}` : "/api/library", { cache: "no-store" });
       if (res.ok) setState((await res.json()) as LibraryState);
     } finally {
       setReady(true);
@@ -206,13 +212,24 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
       s.folders.map((f) => (ids.includes(f.id) ? { ...f, updatedAt: today() } : f));
     const now = () => new Date().toISOString();
 
+    const ownerId = () => stateRef.current.owner?.id;
     return {
       reload,
+      switchLibrary(id) {
+        ownerRef.current = id;
+        try {
+          document.cookie = `ancular-library-owner=${encodeURIComponent(id)}; path=/; max-age=31536000; samesite=lax`;
+        } catch {
+          /* cookies blocked: the choice lasts for this page only */
+        }
+        setReady(false);
+        void reload();
+      },
       createCollection(name) {
         const id = crypto.randomUUID();
         apply(
           (s) => ({ ...s, folders: [...s.folders, { id, parentId: null, name, date: null, updatedAt: today() }] }),
-          () => db.from("library_folders").insert({ id, name }),
+          () => db.from("library_folders").insert({ id, name, ...(ownerId() ? { owner_id: ownerId() } : {}) }),
           "Couldn't create that collection. Try again."
         );
         return id;
@@ -224,7 +241,10 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
             ...s,
             folders: [...touch(s, [collectionId]), { id, parentId: collectionId, name, date, updatedAt: today(), cover: { kind: "auto" } }],
           }),
-          () => db.from("library_folders").insert({ id, parent_id: collectionId, name, shoot_date: date }),
+          () =>
+            db
+              .from("library_folders")
+              .insert({ id, parent_id: collectionId, name, shoot_date: date, ...(ownerId() ? { owner_id: ownerId() } : {}) }),
           "Couldn't create that album. Try again."
         );
         return id;
@@ -310,7 +330,9 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
           }),
           async () => {
             if (createRestored) {
-              const c = await db.from("library_folders").insert({ ...createRestored, name: "Restored" });
+              const c = await db
+                .from("library_folders")
+                .insert({ ...createRestored, name: "Restored", ...(ownerId() ? { owner_id: ownerId() } : {}) });
               if (c.error) return c;
             }
             if (back.length) {
@@ -432,7 +454,9 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
   }, [apply, db, pump, reload]);
 
   return (
-    <LibraryCtx.Provider value={{ state, actions, ready, uploads, canAdd: !ready || state.usage.quota > 0 }}>
+    <LibraryCtx.Provider
+      value={{ state, actions, ready, uploads, canAdd: !ready || (state.usage.quota > 0 && state.owner?.role !== "viewer") }}
+    >
       {children}
       <ToastBar toast={toast} onDone={() => setToast(null)} />
     </LibraryCtx.Provider>

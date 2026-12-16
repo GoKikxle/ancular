@@ -5,8 +5,12 @@ import { loadOrgProfile } from "@/lib/org-profile";
 import { readHostPlanState } from "@/lib/plan-state";
 import { ProfileForm } from "@/components/profile/ProfileForm";
 import { VerificationSection } from "@/components/profile/VerificationSection";
+import { TeamPanel } from "@/components/team/TeamPanel";
+import Link from "next/link";
+import { TEAM_SEATS, loadAccessOptions, loadMyTeams, loadPendingInvites, loadTeam } from "@/lib/team";
+import { PendingInvites } from "@/components/team/PendingInvites";
 
-export const metadata: Metadata = { title: "Organisation profile" };
+export const metadata: Metadata = { title: "Organisation" };
 
 function Section({ id, n, title, sub, done, children }: { id?: string; n: number; title: string; sub: string; done: boolean; children: React.ReactNode }) {
   return (
@@ -23,7 +27,9 @@ function Section({ id, n, title, sub, done, children }: { id?: string; n: number
   );
 }
 
-export default async function ProfilePage() {
+export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const { tab: tabParam } = await searchParams;
+  const tab = tabParam === "team" ? "team" : "profile";
   const { supabase, user } = await getUser();
   if (!user) redirect("/login?next=/profile");
   const [{ profile, verification, steps }, host] = await Promise.all([
@@ -31,15 +37,54 @@ export default async function ProfilePage() {
     readHostPlanState(supabase),
   ]);
 
+  const seats = TEAM_SEATS[host.plan] ?? 0;
+  const tabs = (
+    <nav className="mt-8 flex gap-1.5" aria-label="Organisation">
+      {[
+        { id: "profile", label: "Profile", href: "/profile" },
+        { id: "team", label: "Team", href: "/profile?tab=team" },
+      ].map((t) => (
+        <Link key={t.id} href={t.href} aria-current={tab === t.id ? "page" : undefined} className="pill">
+          {t.label}
+        </Link>
+      ))}
+    </nav>
+  );
+
+  if (tab === "team") {
+    const [team, myTeams, forMe, options] = await Promise.all([
+      seats > 0 ? loadTeam(supabase, user.id) : Promise.resolve({ members: [], invites: [] }),
+      loadMyTeams(supabase),
+      loadPendingInvites(supabase),
+      seats > 0 ? loadAccessOptions(supabase, user.id) : Promise.resolve({ events: [], collections: [] }),
+    ]);
+    return (
+      <div>
+        <h1 className="display">Organisation</h1>
+        {tabs}
+        {forMe.length > 0 && (
+          <div className="mt-10">
+            <PendingInvites invites={forMe} />
+          </div>
+        )}
+        <div className="mt-10">
+          <TeamPanel
+            canHaveTeam={seats > 0}
+            seats={seats}
+            members={team.members}
+            invites={team.invites}
+            myTeams={myTeams}
+            options={options}
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div>
-      <h1 className="display">Organisation profile</h1>
-      <p className="t-lead mt-4 max-w-2xl">
-        Set this up once. Every event you create uses it, so guests opening your links see who it&apos;s from.
-      </p>
-      <p className="t-meta mt-3">
-        {steps.done} of {steps.total} done
-      </p>
+      <h1 className="display">Organisation</h1>
+      {tabs}
       <div className="mt-10 md:mt-14">
         <Section
           n={1}

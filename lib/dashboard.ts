@@ -24,6 +24,8 @@ type Membership = {
   role: "host" | "guest";
   status: string;
   events: EventRow | null;
+  /** Set for events of a team the user is on (the team's name). */
+  team?: string;
 };
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -45,7 +47,8 @@ function faceDataLine(e: EventRow) {
 }
 
 /** Everything the dashboard and the guest home need, in one pass. */
-export async function loadBoard(supabase: SupabaseClient, userId: string) {
+/** team: show only that team's events (the account switcher picked it); otherwise the user's own. */
+export async function loadBoard(supabase: SupabaseClient, userId: string, opts: { team?: { id: string; name: string } } = {}) {
   const { data } = await supabase
     .from("event_members")
     .select("role, status, events(*)")
@@ -54,8 +57,25 @@ export async function loadBoard(supabase: SupabaseClient, userId: string) {
   const memberships = ((data ?? []) as unknown as Membership[]).filter(
     (m) => m.events,
   );
-  const hostingM = memberships.filter((m) => m.role === "host");
-  const joinedM = memberships.filter((m) => m.role === "guest");
+  let hostingM: Membership[];
+  let joinedM: Membership[];
+  if (opts.team) {
+    // Working in a team's account: just that team's events. Your own and your guest events stay in your account.
+    // Only events the owner added you to, or that you created; not ones you joined as a guest.
+    const [{ data: teamEvents }, { data: access }] = await Promise.all([
+      supabase.from("events").select("*").eq("owner_id", opts.team.id).order("created_at", { ascending: false }),
+      supabase.from("team_event_access").select("event_id").eq("user_id", userId).eq("owner_id", opts.team.id),
+    ]);
+    const allowed = new Set(((access ?? []) as { event_id: string }[]).map((a) => a.event_id));
+    hostingM = ((teamEvents ?? []) as (EventRow & { created_by?: string | null })[])
+      .filter((e) => allowed.has(e.id) || e.created_by === userId)
+      .map((e) => ({ role: "host", status: "approved", events: e }));
+    joinedM = [];
+  } else {
+    // Your own account: events you own (or co-host), and events you joined as a guest.
+    hostingM = memberships.filter((m) => m.role === "host");
+    joinedM = memberships.filter((m) => m.role === "guest");
+  }
   const hostedIds = hostingM.map((m) => m.events!.id);
   const joinedIds = joinedM.map((m) => m.events!.id);
 
@@ -127,11 +147,12 @@ export async function loadBoard(supabase: SupabaseClient, userId: string) {
       : null,
   ]);
 
-  const hosting: BoardRow[] = hostingM.map(({ events: e }) => {
+  const hosting: BoardRow[] = hostingM.map(({ events: e, team }) => {
     const ev = e!;
     const past = isPast(ev);
     const pending = pendingCounts.get(ev.id) ?? 0;
     const tags: BoardRow["tags"] = [];
+    if (team) tags.push({ label: team, tone: "quiet" });
     if (pending > 0)
       tags.push({ label: `${pending} waiting`, tone: "attention" });
     tags.push(
@@ -156,7 +177,7 @@ export async function loadBoard(supabase: SupabaseClient, userId: string) {
       past,
       tags,
       meta: meta.join(" · "),
-      action: past
+      action: past && !team && !opts.team
         ? { kind: "delete", href: `/events/${ev.id}?tab=settings` }
         : null,
     };

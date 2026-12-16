@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { hostOrAdmin } from "@/lib/event-access";
+import { uploaderOrAdmin } from "@/lib/event-access";
 import { deleteFaces, indexPhotoFaces, rekognitionEnabled } from "@/lib/rekognition";
 import { createAdminClient } from "@/lib/supabase/server";
 
@@ -14,12 +14,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { id: eventId, photoId } = await params;
   if (!rekognitionEnabled()) return NextResponse.json({ error: "Face matching isn't set up." }, { status: 503 });
 
-  const { allowed, admin: isAdminUser } = await hostOrAdmin(eventId);
-  if (!allowed) return NextResponse.json({ error: "Only the event's host can do this." }, { status: 403 });
-
   const admin = createAdminClient();
-  const { data: photo } = await admin.from("photos").select("id, event_id").eq("id", photoId).maybeSingle();
+  const { data: photo } = await admin.from("photos").select("id, event_id, uploaded_by").eq("id", photoId).maybeSingle();
   if (!photo || photo.event_id !== eventId) return NextResponse.json({ error: "Photo not found." }, { status: 404 });
+
+  // Hosts and event admins scan any photo; contributors only their own uploads.
+  const { allowed, admin: isAdminUser } = await uploaderOrAdmin(eventId, photo.uploaded_by as string | null);
+  if (!allowed) return NextResponse.json({ error: "You can't change this photo." }, { status: 403 });
 
   const bytes = new Uint8Array(await request.arrayBuffer());
   if (bytes.length < 1000 || bytes.length > 5 * 1024 * 1024) {

@@ -12,9 +12,9 @@ import { InEventMark, ToastBar, type Toast } from "./ui";
  * On an event's Photos tab: add photos you already have in your library, without
  * uploading them again. Opens a picker: albums on the left, photos on the right.
  */
-export function AddFromLibrary({ eventId, eventName }: { eventId: string; eventName: string }) {
+export function AddFromLibrary({ eventId, eventName, ownerId }: { eventId: string; eventName: string; ownerId?: string }) {
   return (
-    <LibraryProvider>
+    <LibraryProvider owner={ownerId ?? null}>
       <Picker eventId={eventId} eventName={eventName} />
     </LibraryProvider>
   );

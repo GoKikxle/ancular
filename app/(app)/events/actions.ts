@@ -54,12 +54,22 @@ export async function createEvent(_: FormState, form: FormData): Promise<FormSta
     return { error: "Confirm your email before creating an event. Check your inbox for the Ancular link." };
   }
 
+  // An event admin can create the event on the account of the team they're on.
+  const ownerRaw = String(form.get("owner") ?? "");
+  let ownerId = user.id;
+  if (ownerRaw && ownerRaw !== user.id) {
+    const { data: role } = await supabase.rpc("team_role", { p_owner: ownerRaw });
+    if (role !== "event_admin") return { error: "You can't create events for that team." };
+    ownerId = ownerRaw;
+  }
+
   // The database decides what covers the event: the free trial, the host's plan,
   // or nothing yet (then the host unlocks it with an Event pass).
   const { data, error } = await supabase
     .from("events")
     .insert({
-      owner_id: user.id,
+      owner_id: ownerId,
+      created_by: user.id,
       name: f.name,
       host_name: f.hostName || null,
       kind: f.kind,
@@ -76,7 +86,14 @@ export async function createEvent(_: FormState, form: FormData): Promise<FormSta
 
   if (error || !data) return { error: plainError(error?.message, "Could not create the event. Try again.") };
   // Nothing covers it (trial used, no plan or plan's events used): it needs an Event pass, paid now.
-  if (data.plan === "free") return { checkoutEventId: data.id as string };
+  if (data.plan === "free") {
+    // A team's plan with this month's events used up: the owner decides, not the member.
+    if (ownerId !== user.id) {
+      await supabase.from("events").delete().eq("id", data.id);
+      return { error: "Your team has used this month's events on its plan. Ask the account owner to upgrade or buy an Event pass." };
+    }
+    return { checkoutEventId: data.id as string };
+  }
   redirect(`/events/${data.id}?tab=photos`);
 }
 
@@ -93,7 +110,7 @@ export async function updateEvent(eventId: string, _: FormState, form: FormData)
     return { saved: true };
   }
 
-  const { error } = await supabase
+  const { data: saved, error } = await supabase
     .from("events")
     .update({
       name: f.name,
@@ -105,9 +122,11 @@ export async function updateEvent(eventId: string, _: FormState, form: FormData)
       face_retention_days: f.retention,
       ...(f.expectedGuests ? { expected_guests: f.expectedGuests } : {}),
     })
-    .eq("id", eventId);
+    .eq("id", eventId)
+    .select("id");
 
   if (error) return { error: plainError(error.message, "Could not save this event. Try again.") };
+  if (!saved?.length) return { error: "Only the account owner or an event admin can change this event." };
   revalidatePath(`/events/${eventId}`);
   return { saved: true };
 }
@@ -147,8 +166,13 @@ export async function deleteEvent(eventId: string, _: FormState, form: FormData)
     ? await supabase.from("events").select("id, name, owner_id").eq("id", eventId).single()
     : { data: null };
   const event = preview ?? remote;
-  if (!event || (user && event.owner_id !== user.id) || (!user && !preview)) {
-    return { error: "Only the person who created the event can delete it." };
+  let mayDelete = !!preview;
+  if (user && remote) {
+    const { data: role } = await supabase.rpc("team_role", { p_owner: remote.owner_id });
+    mayDelete = role === "owner" || role === "event_admin";
+  }
+  if (!event || !mayDelete) {
+    return { error: "Only the account owner or an event admin can delete this event." };
   }
   if (String(form.get("confirm_name") ?? "").trim() !== event.name) {
     return { error: "Type the event name exactly to confirm." };
@@ -182,9 +206,19 @@ export async function deleteEvent(eventId: string, _: FormState, form: FormData)
 /** AWS face ids for these photos, read before the rows cascade away. */
 async function rekognitionFaceIds(supabase: Awaited<ReturnType<typeof getUser>>["supabase"], photoIds: string[]) {
   if (!rekognitionEnabled() || photoIds.length === 0) return [];
-  const { data } = await supabase.from("faces").select("rk_face_id").in("photo_id", photoIds).not("rk_face_id", "is", null);
-  return (data ?? []).map((f) => f.rk_face_id as string);
+  const { data } = await supabase
+    .from("faces")
+    .select("photo_id, rk_face_id")
+    .in("photo_id", photoIds)
+    .not("rk_face_id", "is", null);
+  return (data ?? []).map((f) => ({ photoId: f.photo_id as string, faceId: f.rk_face_id as string }));
 }
+
+/** Only the faces of photos that were actually deleted (row level security may refuse some). */
+const facesOf = (faces: { photoId: string; faceId: string }[], gone: string[]) => {
+  const set = new Set(gone);
+  return faces.filter((f) => set.has(f.photoId)).map((f) => f.faceId);
+};
 
 /** Delete many photos at once (host only; row level security refuses anyone else). */
 export async function deletePhotos(eventId: string, photoIds: string[]): Promise<{ deleted: number; error?: string }> {
@@ -204,9 +238,10 @@ export async function deletePhotos(eventId: string, photoIds: string[]): Promise
     .eq("event_id", eventId)
     .in("id", ids)
     .select("id");
-  if (!error && rkIds.length) await deleteFaces(eventId, rkIds).catch(() => undefined);
   if (error) return { deleted: 0, error: "Couldn't delete those photos. Try again." };
   const gone = (data ?? []).map((row) => row.id as string);
+  const goneFaces = facesOf(rkIds, gone);
+  if (goneFaces.length) await deleteFaces(eventId, goneFaces).catch(() => undefined);
   // Remove the files in small batches so one slow request doesn't hold up the rest.
   for (let i = 0; i < gone.length; i += 10) {
     await Promise.all(
@@ -225,9 +260,11 @@ export async function deletePhoto(eventId: string, photoId: string) {
     return;
   }
   const rkIds = await rekognitionFaceIds(supabase, [photoId]);
-  const { error } = await supabase.from("photos").delete().eq("id", photoId).eq("event_id", eventId);
-  if (!error && rkIds.length) await deleteFaces(eventId, rkIds).catch(() => undefined);
-  if (!error) {
+  const { data } = await supabase.from("photos").delete().eq("id", photoId).eq("event_id", eventId).select("id");
+  // Only clean up files and faces if the row was really ours to delete.
+  if (data?.length) {
+    const faces = facesOf(rkIds, [photoId]);
+    if (faces.length) await deleteFaces(eventId, faces).catch(() => undefined);
     await deletePrefix(`${eventPrefix(eventId)}${photoId}/`).catch(() => undefined);
   }
   revalidatePath(`/events/${eventId}`);

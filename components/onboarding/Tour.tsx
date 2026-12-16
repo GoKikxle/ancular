@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
-export type TourName = "dashboard" | "event";
+export type TourName = "dashboard" | "event" | "whats-new";
 
 type Step = { target: string; title: string; body: string };
 
@@ -25,14 +25,22 @@ const TOURS: Record<TourName, Step[]> = {
       body: "Keep all your photos here, outside events, in collections and albums. Add the best ones to any event in a few clicks.",
     },
     {
-      target: "nav-profile",
-      title: "Organisation and verification",
-      body: "Add your logo and website, then request verification. Approved organisations get a Verified badge on every invite.",
+      target: "account-menu",
+      title: "Organisation and Settings",
+      body: "Open your avatar for Organisation (logo, website, verification and your team) and Settings (plan and billing).",
+    },
+  ],
+  // For people who used Ancular before teams: what moved. Shown once.
+  "whats-new": [
+    {
+      target: "account-switcher",
+      title: "Switch between accounts",
+      body: "You're on a team. Pick your own account or the team's here. Events, the Library and new events all follow what you pick.",
     },
     {
-      target: "nav-settings",
-      title: "Plan and billing",
-      body: "Your plan, receipts and account details live in Settings.",
+      target: "account-menu",
+      title: "Organisation and Settings have moved",
+      body: "Your logo, verification, team and plan now live under your avatar. They always belong to your own account, whichever one you're working in.",
     },
   ],
   event: [

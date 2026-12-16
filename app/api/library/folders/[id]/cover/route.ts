@@ -14,6 +14,10 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   const { id } = await params;
   const f = await owned(id);
   if (!f) return NextResponse.json({ error: "Album not found." }, { status: 404 });
+  // Only someone who may change the album (owner, event admin, or the contributor who made it).
+  const { supabase } = await getUser();
+  const { data: mine } = await supabase.from("library_folders").update({ updated_at: new Date().toISOString() }).eq("id", id).select("id");
+  if (!mine?.length) return NextResponse.json({ error: "You can't change this album." }, { status: 403 });
   const upload = await signUpload(libraryCoverKey(f.ownerId, id), "image/jpeg");
   return NextResponse.json({ upload, src: `/api/library/folders/${id}/cover?v=${Date.now()}` });
 }

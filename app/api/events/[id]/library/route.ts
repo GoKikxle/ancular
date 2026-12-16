@@ -36,8 +36,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!lib || lib.status !== "ready" || lib.deleted_at) {
     return NextResponse.json({ status: "failed", error: "That photo isn't in your library." } satisfies Result, { status: 404 });
   }
-  if (!event || event.owner_id !== user.id) {
-    return NextResponse.json({ status: "failed", error: "Only the event's host can add photos." } satisfies Result, { status: 403 });
+  // The library and the event must be on the same account, and the user must be allowed to add photos there.
+  const { data: canUpload } = event ? await supabase.rpc("can_upload_to_event", { p_event: eventId }) : { data: false };
+  if (!event || lib.owner_id !== event.owner_id || !canUpload) {
+    return NextResponse.json({ status: "failed", error: "You can't add photos to this event." } satisfies Result, { status: 403 });
   }
   if (event.face_model !== "v3") {
     return NextResponse.json(

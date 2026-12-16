@@ -7,7 +7,16 @@ import { EventFields } from "@/components/events/EventFields";
 import { createEvent, type FormState } from "../actions";
 
 /** needsPass: the host's trial is used and no plan covers a new event, so it's paid for as it's made. */
-export function NewEventForm({ needsPass = false, passPrice = "" }: { needsPass?: boolean; passPrice?: string }) {
+export function NewEventForm({
+  needsPass = false,
+  passPrice = "",
+  owner = null,
+}: {
+  needsPass?: boolean;
+  passPrice?: string;
+  /** The team account the event is created on (from the account switcher); null for your own. */
+  owner?: string | null;
+}) {
   const [state, action, pending] = useActionState<FormState, FormData>(createEvent, undefined);
   const [payError, setPayError] = useState<string | null>(null);
   const paying = !!state?.checkoutEventId && !payError;
@@ -22,6 +31,7 @@ export function NewEventForm({ needsPass = false, passPrice = "" }: { needsPass?
 
   return (
     <form action={action} className="mt-10 space-y-6">
+      {owner && <input type="hidden" name="owner" value={owner} />}
       <EventFields />
 
       <label className="flex cursor-pointer items-start gap-3 choice-card p-4">

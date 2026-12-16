@@ -10,10 +10,13 @@ export function GuestList({
   eventId,
   guests,
   joinMode,
+  readOnly = false,
 }: {
   eventId: string;
   guests: MemberRow[];
   joinMode: "open" | "approval";
+  /** Viewers and contributors see guests but can't let them in or remove them. */
+  readOnly?: boolean;
 }) {
   const pending = guests.filter((g) => g.status === "pending");
   const approved = guests.filter((g) => g.status === "approved");
@@ -38,7 +41,7 @@ export function GuestList({
             <h2 className="t-title">
               Waiting for you <span className="text-ink-4">{pending.length}</span>
             </h2>
-            {pending.length > 1 && (
+            {!readOnly && pending.length > 1 && (
               <form action={approveAllPending.bind(null, eventId)}>
                 <SubmitButton className="btn btn-quiet btn-sm" pendingLabel="Letting in…">
                   Let everyone in
@@ -53,7 +56,7 @@ export function GuestList({
                   <p className="t-item">{g.display_name ?? "Guest"}</p>
                   <p className="t-item-sub">Asked {when(g.requested_at)}</p>
                 </div>
-                <div className="flex gap-2">
+                {!readOnly && <div className="flex gap-2">
                   <form action={decideGuest.bind(null, eventId, g.user_id, "declined")}>
                     <SubmitButton className="btn btn-quiet btn-sm" pendingLabel="Declining…">
                       Decline
@@ -64,7 +67,7 @@ export function GuestList({
                       Let in
                     </SubmitButton>
                   </form>
-                </div>
+                </div>}
               </li>
             ))}
           </ul>
@@ -82,11 +85,13 @@ export function GuestList({
             {approved.map((g) => (
               <li key={g.user_id} className="flex items-center justify-between gap-3 border-b border-hairline py-3">
                 <p className="t-item">{g.display_name ?? "Guest"}</p>
-                <form action={removeGuest.bind(null, eventId, g.user_id)}>
-                  <SubmitButton className="nav-link hover:!text-danger" pendingLabel="Removing…">
-                    Remove
-                  </SubmitButton>
-                </form>
+                {!readOnly && (
+                  <form action={removeGuest.bind(null, eventId, g.user_id)}>
+                    <SubmitButton className="nav-link hover:!text-danger" pendingLabel="Removing…">
+                      Remove
+                    </SubmitButton>
+                  </form>
+                )}
               </li>
             ))}
           </ul>
