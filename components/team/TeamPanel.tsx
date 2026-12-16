@@ -175,19 +175,9 @@ function MemberRow({ m, options }: { m: TeamMember; options: Options }) {
       {asking?.kind === "role" && (
         <Modal
           title={`Make ${who} ${ROLE_LABEL[asking.to] === "Event admin" ? "an" : "a"} ${ROLE_LABEL[asking.to]}?`}
-          sub={`They're ${ROLE_LABEL[role] === "Event admin" ? "an" : "a"} ${ROLE_LABEL[role]} now. This takes effect straight away.`}
+          sub={`${ROLE_HELP[asking.to]} This takes effect straight away.`}
           onClose={() => !pending && setAsking(null)}
         >
-          <div className="mt-5 grid gap-2">
-            <div className="rounded-[4px] bg-fill p-3">
-              <p className="t-meta">Now · {ROLE_LABEL[role]}</p>
-              <p className="t-item-sub mt-1">{ROLE_HELP[role]}</p>
-            </div>
-            <div className="rounded-[4px] p-3 shadow-[inset_0_0_0_1.5px_var(--ink)]">
-              <p className="t-meta">New · {ROLE_LABEL[asking.to]}</p>
-              <p className="t-item-sub mt-1">{ROLE_HELP[asking.to]}</p>
-            </div>
-          </div>
           <div className="mt-6 flex justify-end gap-2">
             <button type="button" className="btn btn-quiet" disabled={pending} onClick={() => setAsking(null)}>
               Cancel
