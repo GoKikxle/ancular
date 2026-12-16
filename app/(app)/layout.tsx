@@ -1,13 +1,12 @@
 import { redirect } from "next/navigation";
-import { AccountButton, SiteHeader } from "@/components/layout/SiteHeader";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { AccountMenu } from "@/components/layout/AccountMenu";
 import { NewDot } from "@/components/layout/NewDot";
-import { SubmitButton } from "@/components/ui/SubmitButton";
 import { confirmEmailHref } from "@/lib/auth";
 import { isAdmin } from "@/lib/admin";
 import { getUser } from "@/lib/supabase/server";
 import { AccountSwitcher } from "@/components/layout/AccountSwitcher";
 import { loadWorkspaces } from "@/lib/workspace";
-import { signOut } from "./actions";
 import { Tour } from "@/components/onboarding/Tour";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -35,19 +34,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         nav={[
           { href: "/dashboard", label: "Events" },
           { href: "/library", label: "Library", badge: <NewDot id="library" label="New" />, tour: "nav-library" },
-          { href: "/profile", label: "Organisation", tour: "nav-profile" },
-          { href: "/settings", label: "Settings", tour: "nav-settings" },
         ]}
         action={
           user ? (
-            <>
-              <form action={signOut}>
-                <SubmitButton className="nav-link" pendingLabel="Signing out…">
-                  Sign out
-                </SubmitButton>
-              </form>
-              <AccountButton name={name ?? ""} />
-            </>
+            <AccountMenu name={name ?? ""} email={user.email ?? null} />
           ) : (
             <span className="t-meta">Local preview</span>
           )

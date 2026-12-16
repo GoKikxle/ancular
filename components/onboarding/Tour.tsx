@@ -25,14 +25,9 @@ const TOURS: Record<TourName, Step[]> = {
       body: "Keep all your photos here, outside events, in collections and albums. Add the best ones to any event in a few clicks.",
     },
     {
-      target: "nav-profile",
-      title: "Organisation and verification",
-      body: "Add your logo and website, then request verification. Approved organisations get a Verified badge on every invite.",
-    },
-    {
-      target: "nav-settings",
-      title: "Plan and billing",
-      body: "Your plan, receipts and account details live in Settings.",
+      target: "account-menu",
+      title: "Organisation and Settings",
+      body: "Open your avatar for Organisation (logo, website, verification and your team) and Settings (plan and billing).",
     },
   ],
   event: [
