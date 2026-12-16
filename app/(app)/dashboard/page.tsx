@@ -4,7 +4,8 @@ import { UpgradeNudge } from "@/components/billing/UpgradeNudge";
 import { visitorCurrency } from "@/lib/currency";
 import { getUser } from "@/lib/supabase/server";
 import { PendingInvites } from "@/components/team/PendingInvites";
-import { ROLE_LABEL, loadPendingInvites } from "@/lib/team";
+import { loadPendingInvites } from "@/lib/team";
+import { RoleBadge } from "@/components/team/RoleBadge";
 import { loadWorkspaces, type Workspace } from "@/lib/workspace";
 import { EventsBoard } from "@/components/dashboard/EventsBoard";
 import { loadBoard, type BoardRow } from "@/lib/dashboard";
@@ -78,11 +79,7 @@ export default async function DashboardPage() {
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <h1 className="display">{team ? team.name : "Your events"}</h1>
-          {team && (
-            <p className="t-meta mt-3">
-              Team events · You&apos;re {team.role === "event_admin" ? "an" : "a"} {ROLE_LABEL[team.role]}
-            </p>
-          )}
+          {team && <RoleBadge role={team.role} className="mt-3" />}
         </div>
         {canCreate && (
           <Link href="/events/new" className="btn btn-primary btn-lg" data-tour="create">

@@ -15,7 +15,8 @@ import { SettingsPanel } from "@/components/events/SettingsPanel";
 import { NotifyGuestsCard } from "@/components/events/NotifyGuestsCard";
 import { TourAuto } from "@/components/onboarding/Tour";
 import { uploadBlock } from "@/lib/upload-block";
-import { ROLE_LABEL, can, type AccountRole } from "@/lib/team";
+import { can, type AccountRole } from "@/lib/team";
+import { RoleBadge } from "@/components/team/RoleBadge";
 import { emailEnabled } from "@/lib/email";
 import { NavArrowLeft } from "@/components/layout/BackLink";
 import { EventPlanBar } from "@/components/billing/EventPlanBar";
@@ -161,12 +162,7 @@ export default async function EventPage({
         Your events
       </Link>
       <h1 className="display mt-4">{event.name}</h1>
-      {role && role !== "owner" && (
-        <p className="t-meta mt-3">
-          You&apos;re on this team as {ROLE_LABEL[role]}.
-          {role === "viewer" ? " You can look, but not change anything." : role === "contributor" ? " You can upload and remove your own photos." : ""}
-        </p>
-      )}
+      {role && role !== "owner" && <RoleBadge role={role} className="mt-3" />}
       <p className="t-lead t-muted mt-4">
         {[KIND_LABELS[event.kind], event.host_name, formatEventDate(event.event_date), event.venue]
           .filter(Boolean)
