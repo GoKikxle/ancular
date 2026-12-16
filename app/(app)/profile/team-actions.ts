@@ -4,11 +4,23 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { emailEnabled, esc, sendBatch } from "@/lib/email";
 import { plainError } from "@/lib/errors";
+import { headers } from "next/headers";
 import { siteUrl } from "@/lib/events";
 import { getUser } from "@/lib/supabase/server";
 import { ROLE_HELP, ROLE_LABEL, isTeamRole, teamJoinUrl, type TeamRole } from "@/lib/team";
 
-export type TeamState = { error?: string; sent?: string; link?: string } | undefined;
+export type TeamState = { error?: string; sent?: string } | undefined;
+
+/** The address the owner is using (so preview and live links both work), else the site address. */
+async function baseUrl() {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  if (!host) return siteUrl();
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  return `${proto}://${host}`;
+}
+
+const NO_EMAIL = "The invite is saved, but email isn't set up on this site, so it wasn't sent.";
 
 async function orgName(supabase: Awaited<ReturnType<typeof getUser>>["supabase"], userId: string, fallback: string) {
   const { data } = await supabase.from("organisation_profiles").select("org_name").eq("user_id", userId).maybeSingle();
@@ -48,12 +60,12 @@ export async function inviteMember(_: TeamState, form: FormData): Promise<TeamSt
   const { data: token, error } = await supabase.rpc("team_invite", { p_email: email, p_role: role });
   if (error || !token) return { error: plainError(error?.message, "Couldn't create the invite. Try again.") };
 
-  const link = teamJoinUrl(siteUrl(), token as string);
+  const link = teamJoinUrl(await baseUrl(), token as string);
   revalidatePath("/profile");
-  if (!emailEnabled()) return { sent: email, link };
+  if (!emailEnabled()) return { error: NO_EMAIL };
   const from = await orgName(supabase, user.id, user.email ?? "Your colleague");
   const res = await sendBatch([inviteEmail(email, from, role, link)]);
-  if (res.error || !res.sent) return { sent: email, link, error: "The invite is ready, but the email didn't send. Share the link below instead." };
+  if (res.error || !res.sent) return { error: "The invite is saved, but the email didn't send. Press Resend to try again." };
   return { sent: email };
 }
 
@@ -63,11 +75,11 @@ export async function resendInvite(inviteId: string): Promise<TeamState> {
   if (!user) return { error: "Sign in again." };
   const { data: inv } = await supabase.from("team_invites").select("email, role, token").eq("id", inviteId).maybeSingle();
   if (!inv) return { error: "That invite is gone." };
-  const link = teamJoinUrl(siteUrl(), inv.token as string);
-  if (!emailEnabled()) return { link };
+  const link = teamJoinUrl(await baseUrl(), inv.token as string);
+  if (!emailEnabled()) return { error: NO_EMAIL };
   const from = await orgName(supabase, user.id, user.email ?? "Your colleague");
   const res = await sendBatch([inviteEmail(inv.email as string, from, inv.role as TeamRole, link)]);
-  return res.sent ? { sent: inv.email as string } : { error: "The email didn't send. Copy the link instead.", link };
+  return res.sent ? { sent: inv.email as string } : { error: "The email didn't send. Try again in a moment." };
 }
 
 export async function cancelInvite(inviteId: string) {

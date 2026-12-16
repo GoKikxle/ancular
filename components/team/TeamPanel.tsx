@@ -36,24 +36,6 @@ function RoleSelect({ name, value, onChange, disabled }: { name?: string; value:
   );
 }
 
-function CopyLink({ link }: { link: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <div className="mt-3 flex items-center gap-2">
-      <input readOnly value={link} className="field h-9 min-w-0 flex-1 text-[13px]" onFocus={(e) => e.target.select()} />
-      <button
-        type="button"
-        className="btn btn-quiet btn-sm shrink-0"
-        onClick={() => {
-          navigator.clipboard?.writeText(link).then(() => setCopied(true));
-        }}
-      >
-        {copied ? "Copied" : "Copy link"}
-      </button>
-    </div>
-  );
-}
-
 function MemberRow({ m }: { m: TeamMember }) {
   const [role, setRole] = useState<TeamRole>(m.role);
   const [asking, setAsking] = useState<{ kind: "role"; to: TeamRole } | { kind: "remove" } | null>(null);
@@ -133,7 +115,7 @@ function MemberRow({ m }: { m: TeamMember }) {
   );
 }
 
-function InviteRow({ inv, base }: { inv: TeamInvite; base: string }) {
+function InviteRow({ inv }: { inv: TeamInvite }) {
   const [pending, start] = useTransition();
   const [note, setNote] = useState<TeamState>(undefined);
   const expired = new Date(inv.expiresAt) < new Date();
@@ -160,8 +142,6 @@ function InviteRow({ inv, base }: { inv: TeamInvite; base: string }) {
       </div>
       {note?.sent && !note.error && <p className="t-meta mt-1">Sent again to {note.sent}.</p>}
       {note?.error && <p className="t-meta mt-1 !text-danger">{note.error}</p>}
-      {note?.link && <CopyLink link={note.link} />}
-      {!note && expired && <CopyLink link={`${base}/team/join?token=${inv.token}`} />}
     </li>
   );
 }
@@ -208,7 +188,6 @@ function InviteForm({ seatsLeft }: { seatsLeft: number }) {
           Invite sent to {state.sent}. They&apos;ll join once they sign up or sign in with that email.
         </p>
       )}
-      {state?.link && <CopyLink link={state.link} />}
     </form>
   );
 }
@@ -219,14 +198,12 @@ export function TeamPanel({
   members,
   invites,
   myTeams,
-  base,
 }: {
   canHaveTeam: boolean;
   seats: number;
   members: TeamMember[];
   invites: TeamInvite[];
   myTeams: MyTeam[];
-  base: string;
 }) {
   const used = members.length + invites.filter((i) => new Date(i.expiresAt) > new Date()).length;
   const [leaving, startLeave] = useTransition();
@@ -289,19 +266,11 @@ export function TeamPanel({
                   <MemberRow key={m.userId} m={m} />
                 ))}
                 {invites.map((i) => (
-                  <InviteRow key={i.id} inv={i} base={base} />
+                  <InviteRow key={i.id} inv={i} />
                 ))}
               </ul>
             )}
 
-            <dl className="mt-8 grid gap-3 sm:grid-cols-3">
-              {TEAM_ROLES.map((r) => (
-                <div key={r} className="rounded-[4px] bg-fill p-4">
-                  <dt className="t-item">{ROLE_LABEL[r]}</dt>
-                  <dd className="t-item-sub mt-1">{ROLE_HELP[r]}</dd>
-                </div>
-              ))}
-            </dl>
           </>
         )}
       </section>

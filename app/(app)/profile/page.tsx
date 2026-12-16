@@ -7,7 +7,6 @@ import { ProfileForm } from "@/components/profile/ProfileForm";
 import { VerificationSection } from "@/components/profile/VerificationSection";
 import { TeamPanel } from "@/components/team/TeamPanel";
 import Link from "next/link";
-import { siteUrl } from "@/lib/events";
 import { TEAM_SEATS, loadMyTeams, loadTeam } from "@/lib/team";
 
 export const metadata: Metadata = { title: "Organisation profile" };
@@ -67,7 +66,6 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
             members={team.members}
             invites={team.invites}
             myTeams={myTeams}
-            base={siteUrl()}
           />
         </div>
       </div>
