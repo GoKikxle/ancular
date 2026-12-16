@@ -12,6 +12,7 @@ import {
   type TeamState,
 } from "@/app/(app)/profile/team-actions";
 import { Modal } from "@/components/library/ui";
+import { RoleBadge } from "./RoleBadge";
 import { ROLE_HELP, ROLE_LABEL, TEAM_ROLES, type MyTeam, type TeamInvite, type TeamMember, type TeamRole } from "@/lib/team";
 
 const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
@@ -218,9 +219,7 @@ export function TeamPanel({
               <li key={t.ownerId} className="flex flex-wrap items-center gap-3 py-3">
                 <div className="min-w-0 flex-1">
                   <p className="t-item truncate">{t.ownerName}</p>
-                  <p className="t-item-sub">
-                    {ROLE_LABEL[t.role]} · {ROLE_HELP[t.role]}
-                  </p>
+                  <RoleBadge role={t.role} className="mt-1.5" />
                 </div>
                 <button
                   type="button"
