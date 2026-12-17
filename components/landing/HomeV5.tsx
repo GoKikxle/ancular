@@ -37,7 +37,6 @@ import { LIMITS, PASS_UPLOADS, PRICES, TRIAL_DAYS, TRIAL_PHOTOS, formatMoney, n,
  * "/" is in pounds; Nigerian visitors get naira at /ng (see proxy.ts).
  */
 
-const V6 = "/landing/v6";
 const HERO_THUMBS = ["tf-1", "tf-2", "tf-3", "tf-4"].map((n) => `/landing/v6/${n}.webp`);
 const THUMBS = ["/landing/hero/32333369.webp", "/landing/hero/32333364.webp", "/landing/hero/32333376.webp", "/landing/hero/32333372.webp"];
 
@@ -469,80 +468,6 @@ export function HomeV5({ currency }: { currency: Currency }) {
         </section>
 
         <StudioBento />
-
-        {/* ---------- Library ---------- */}
-        <section id="library" className="h5-wrap h5-sec scroll-mt-24">
-          <div className="h5-center" data-m>
-            <p className="h5-eyebrow">Photo library</p>
-            <h2 className="h5-h2">Every shoot in one place. Not scattered across Google Drive.</h2>
-            <p className="h5-sub">
-              Keep your work in collections and albums, then send the photos you choose to any event. No exporting, no
-              re-uploading.
-            </p>
-          </div>
-          <div className="h5-canvas h5-canvas-wide" data-m data-loop="7000">
-            <div className="h5-card h5-lib">
-              <aside className="h5-lib-side">
-                <p className="h5-k uppercase tracking-wide">Collections</p>
-                <p className="h5-lib-c h5-lib-on">
-                  <i style={{ background: "#c9b6ff" }} /> Foreverland Rave
-                </p>
-                <p className="h5-lib-a">Main stage</p>
-                <p className="h5-lib-a">Photo booth</p>
-                <p className="h5-lib-c">
-                  <i style={{ background: "#f3cf8c" }} /> Tolu &amp; Dami
-                </p>
-                <p className="h5-lib-c">
-                  <i style={{ background: "#bfe6d6" }} /> Futurr Tech Fest
-                </p>
-                <div className="mt-7">
-                  <div className="h5-bar">
-                    <span style={{ width: "36%" }} />
-                  </div>
-                  <p className="h5-k">182 GB of 500 GB</p>
-                </div>
-              </aside>
-              <div className="h5-lib-main">
-                <p className="h5-k">Library › Foreverland Rave</p>
-                <p className="h5-card-title">Foreverland Rave</p>
-                <div className="h5-albums">
-                  {[
-                    ["Main stage", "1,240", `${V6}/festivals-700.webp`],
-                    ["Photo booth", "386", `${V6}/party-700.webp`],
-                    ["Backstage", "212", `/landing/uc/raves-600.webp`],
-                    ["Day 2", "954", `/landing/v3/31236825.webp`],
-                  ].map(([name, count, img]) => (
-                    <div key={name}>
-                      <div className="h5-album" style={{ backgroundImage: `url(${img})` }}>
-                        <i className="h5-album-tick" aria-hidden="true" />
-                      </div>
-                      <p className="h5-card-sm mt-2">{name}</p>
-                      <p className="h5-k">{count} photos</p>
-                    </div>
-                  ))}
-                </div>
-                <div className="h5-lib-bar">
-                  <span>24 selected</span>
-                  <span className="h5-ui-btn h5-ui-btn-light">Add to event</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="h5-trio h5-trio-light" data-m="kids" data-step="120">
-            <div>
-              <h3 className="h5-h3">Collections and albums</h3>
-              <p className="h5-p">One collection per client, an album per day or set. Covers, names, search and a 30-day Trash.</p>
-            </div>
-            <div>
-              <h3 className="h5-h3">Add to any event</h3>
-              <p className="h5-p">Pick the best shots and add them to an event. Faces are found as they land.</p>
-            </div>
-            <div>
-              <h3 className="h5-h3">Room to grow</h3>
-              <p className="h5-p">500 GB on Pro, 1 TB on Premium, 3 TB on Enterprise. Event copies don&apos;t use extra space.</p>
-            </div>
-          </div>
-        </section>
 
         {/* ---------- Who it's for ---------- */}
         <section className="h5-wrap h5-sec">
