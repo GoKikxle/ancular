@@ -4,13 +4,14 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ConfirmEmailPanel } from "@/components/auth/ConfirmEmailPanel";
 import { PasswordInput } from "@/components/auth/PasswordInput";
+import { GoogleButton } from "@/components/auth/GoogleButton";
 import { isEmailVerified, isUnconfirmedEmailError, safeNextPath } from "@/lib/auth";
 import { plainError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/client";
 
 type Mode = "login" | "signup";
 
-const MARKETING_WORDING = "Email me Ancular news, tips and offers. You can unsubscribe at any time.";
+export const MARKETING_WORDING = "Email me Ancular news, tips and offers. You can unsubscribe at any time.";
 
 type Props = {
   mode: Mode;
@@ -182,6 +183,12 @@ export function AuthForm({ mode, next, initialError, initialNotice }: Props) {
           {initialNotice}
         </p>
       )}
+      <GoogleButton next={destination} onError={setError} />
+      <div className="flex items-center gap-3 py-1" aria-hidden="true">
+        <span className="h-px flex-1 bg-hairline" />
+        <span className="t-meta">or with email</span>
+        <span className="h-px flex-1 bg-hairline" />
+      </div>
       {!isLogin && (
         <div>
           <label htmlFor="name" className="label">

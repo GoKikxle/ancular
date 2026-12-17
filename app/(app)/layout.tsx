@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { AccountMenu } from "@/components/layout/AccountMenu";
 import { NewDot } from "@/components/layout/NewDot";
-import { confirmEmailHref } from "@/lib/auth";
+import { confirmEmailHref, needsWelcome } from "@/lib/auth";
 import { isAdmin } from "@/lib/admin";
 import { getUser } from "@/lib/supabase/server";
 import { AccountSwitcher } from "@/components/layout/AccountSwitcher";
@@ -18,6 +18,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
   // Dashboard accounts are only for the Ancular dashboard: no events, profile or settings.
   if (user && isAdmin(user.email)) redirect("/admin");
+  // Google sign-ups who left before the welcome step.
+  if (user && needsWelcome(user)) redirect("/welcome?next=/dashboard");
 
   const name = user
     ? (user.user_metadata?.full_name as string | undefined)?.trim() || user.email

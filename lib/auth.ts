@@ -23,3 +23,15 @@ export function confirmEmailHref(next?: string | null) {
 export function isUnconfirmedEmailError(message: string | null | undefined) {
   return /email\s*(not\s*)?confirm|confirm(ation)?\s*(of\s*)?your\s*email|not\s*verified/i.test(message ?? "");
 }
+
+/**
+ * Someone who signed up with Google (or another provider) skipped the sign-up form, so they
+ * haven't confirmed they're 18 or over, or chosen about marketing emails. /welcome asks once.
+ * Email accounts that later link Google have done this already.
+ */
+export function needsWelcome(user: User | null | undefined): boolean {
+  if (!user) return false;
+  const providers = (user.app_metadata?.providers as string[] | undefined) ?? [user.app_metadata?.provider as string];
+  if (providers.includes("email")) return false;
+  return !user.user_metadata?.adult_confirmed_at;
+}
