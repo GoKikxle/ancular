@@ -573,47 +573,49 @@ export function HomeV5({ currency }: { currency: Currency }) {
 
         {/* ---------- Pricing ---------- */}
         <section id="pricing" className="h5-wrap h5-sec scroll-mt-24">
-          <div className="h5-center" data-m>
-            <p className="h5-eyebrow">Pricing</p>
-            <h2 className="h5-h2">Hosts pay for the event. Guests never pay.</h2>
-            <p className="h5-sub">
-              Your first event is free for {TRIAL_DAYS} days, up to {n(TRIAL_PHOTOS)} photos.
+          <div className="h5-price-panel">
+            <div className="h5-center" data-m>
+              <p className="h5-eyebrow">Pricing</p>
+              <h2 className="h5-h2">Hosts pay for the event. Guests never pay.</h2>
+              <p className="h5-sub">
+                Your first event is free for {TRIAL_DAYS} days, up to {n(TRIAL_PHOTOS)} photos.
+              </p>
+            </div>
+            <div className="h5-prices" data-m="kids" data-step="110">
+              <div className="h5-price">
+                <p className="h5-card-sm">Event pass</p>
+                <p className="h5-price-amt">
+                  {money(price.pass)}
+                  <span> once</span>
+                </p>
+                <p className="h5-p">One event, up to {n(PASS_UPLOADS)} photos. No subscription.</p>
+              </div>
+              <div className="h5-price h5-price-hi">
+                <p className="h5-card-sm">Pro</p>
+                <p className="h5-price-amt">
+                  {money(price.pro.month)}
+                  <span> a month</span>
+                </p>
+                <p className="h5-p">
+                  {LIMITS.pro.eventsPerMonth} events a month, your branding, a verified badge and a 500 GB library.
+                </p>
+              </div>
+              <div className="h5-price">
+                <p className="h5-card-sm">Premium</p>
+                <p className="h5-price-amt">
+                  {money(price.premium.month)}
+                  <span> a month</span>
+                </p>
+                <p className="h5-p">{LIMITS.premium.eventsPerMonth} events a month for busy studios, with a 1 TB library.</p>
+              </div>
+            </div>
+            <p className="h5-sub mx-auto mt-6 text-center">
+              Enterprise for large organisations.{" "}
+              <Link href="/pricing" className="h5-link">
+                See all plans
+              </Link>
             </p>
           </div>
-          <div className="h5-prices" data-m="kids" data-step="110">
-            <div className="h5-price">
-              <p className="h5-card-sm">Event pass</p>
-              <p className="h5-price-amt">
-                {money(price.pass)}
-                <span> once</span>
-              </p>
-              <p className="h5-p">One event, up to {n(PASS_UPLOADS)} photos. No subscription.</p>
-            </div>
-            <div className="h5-price h5-price-hi">
-              <p className="h5-card-sm">Pro</p>
-              <p className="h5-price-amt">
-                {money(price.pro.month)}
-                <span> a month</span>
-              </p>
-              <p className="h5-p">
-                {LIMITS.pro.eventsPerMonth} events a month, your branding, a verified badge and a 500 GB library.
-              </p>
-            </div>
-            <div className="h5-price">
-              <p className="h5-card-sm">Premium</p>
-              <p className="h5-price-amt">
-                {money(price.premium.month)}
-                <span> a month</span>
-              </p>
-              <p className="h5-p">{LIMITS.premium.eventsPerMonth} events a month for busy studios, with a 1 TB library.</p>
-            </div>
-          </div>
-          <p className="h5-sub mx-auto mt-6 text-center">
-            Enterprise for large organisations.{" "}
-            <Link href="/pricing" className="h5-link">
-              See all plans
-            </Link>
-          </p>
         </section>
 
         {/* ---------- FAQ ---------- */}
