@@ -4,17 +4,21 @@ import { MarketingHeader } from "@/components/landing/MarketingHeader";
 import { FaqList } from "@/components/marketing/FaqList";
 import { HOME_FAQS } from "@/components/marketing/faqs";
 import { CircleField } from "@/components/landing/CircleField";
-import { BlurWords, EventStory, MorningAfter, StudioBento } from "@/components/landing/HomeStories";
+import { BlurWords, EventStory, FaqAsk, MorningAfter, StudioBento } from "@/components/landing/HomeStories";
 import {
   IconApprove,
   IconAsk,
   IconBin,
   IconBrand,
+  IconCard,
   IconEye,
   IconFaceScan,
+  IconGift,
   IconLive,
   IconLock,
   IconNoCamera,
+  IconPeople,
+  IconPhone,
   IconPhotos,
   IconQr,
   IconSend,
@@ -34,6 +38,7 @@ import { LIMITS, PASS_UPLOADS, PRICES, TRIAL_DAYS, TRIAL_PHOTOS, formatMoney, n,
  */
 
 const V6 = "/landing/v6";
+const HERO_THUMBS = ["tf-1", "tf-2", "tf-3", "tf-4"].map((n) => `/landing/v6/${n}.webp`);
 const THUMBS = ["/landing/hero/32333369.webp", "/landing/hero/32333364.webp", "/landing/hero/32333376.webp", "/landing/hero/32333372.webp"];
 
 function Check() {
@@ -92,15 +97,15 @@ export function HomeV5({ currency }: { currency: Currency }) {
                   <p className="h5-k">
                     Grace Studios <span className="h5-chip">Verified</span>
                   </p>
-                  <p className="h5-card-title">Tolu &amp; Dami&apos;s wedding</p>
-                  <p className="h5-k">Sat 14 Dec · Eko Hotel</p>
+                  <p className="h5-card-title">Futurr Tech Fest</p>
+                  <p className="h5-k">Thu 12 Mar · ExCeL London</p>
                   <span className="h5-ui-btn">Find my photos</span>
                 </div>
                 <div className="h5-card h5-result h5-rise" style={{ animationDelay: "1.7s" }}>
                   <p className="h5-k">Your photos</p>
                   <p className="h5-card-title">38 photos of you</p>
                   <div className="h5-thumbs">
-                    {THUMBS.map((t) => (
+                    {HERO_THUMBS.map((t) => (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img key={t} src={t} alt="" />
                     ))}
@@ -112,7 +117,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
                   <img className="h5-toast-av" src="/landing/hero/selfie.webp" alt="" />
                   <div>
                     <p className="h5-toast-t">Ada shared 6 photos</p>
-                    <p className="h5-k">Tagged @gracestudios · 9:48 PM</p>
+                    <p className="h5-k">Tagged @futurrtechfest · 9:48 PM</p>
                   </div>
                 </div>
                 <HeroCursor />
@@ -407,7 +412,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
                     <p className="h5-k">
                       Grace Studios <span className="h5-chip">Verified</span>
                     </p>
-                    <p className="h5-card-title">TechFest Lagos · Day 2</p>
+                    <p className="h5-card-title">Futurr Tech Fest · Day 2</p>
                   </div>
                   <span className="h5-chip h5-chip-green h5-live">Live</span>
                 </div>
@@ -488,7 +493,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
                   <i style={{ background: "#f3cf8c" }} /> Tolu &amp; Dami
                 </p>
                 <p className="h5-lib-c">
-                  <i style={{ background: "#bfe6d6" }} /> TechFest Lagos
+                  <i style={{ background: "#bfe6d6" }} /> Futurr Tech Fest
                 </p>
                 <div className="mt-7">
                   <div className="h5-bar">
@@ -644,8 +649,8 @@ export function HomeV5({ currency }: { currency: Currency }) {
 
         {/* ---------- FAQ ---------- */}
         <section id="faq" className="h5-wrap h5-sec scroll-mt-24">
-          <div className="h5-split h5-split-top" data-m>
-            <div>
+          <div className="h5-split h5-split-top h5-faq" data-m>
+            <div className="h5-faq-side">
               <p className="h5-eyebrow">Questions</p>
               <h2 className="h5-h2 h5-left">Good to know.</h2>
               <p className="h5-sub h5-left">
@@ -659,8 +664,21 @@ export function HomeV5({ currency }: { currency: Currency }) {
                 </a>
                 .
               </p>
+              <FaqAsk />
             </div>
-            <FaqList items={HOME_FAQS} />
+            <FaqList
+              items={HOME_FAQS}
+              icons={[
+                <IconFaceScan key="a" />,
+                <IconPhone key="b" />,
+                <IconEye key="c" />,
+                <IconNoCamera key="d" />,
+                <IconPeople key="e" />,
+                <IconCard key="f" />,
+                <IconGift key="g" />,
+                <IconQr key="h" />,
+              ]}
+            />
           </div>
         </section>
 

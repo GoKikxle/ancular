@@ -141,8 +141,8 @@ const PANELS = [
         <i style={{ background: "#c9b6ff" }} />
       </span>
       <div>
-        <p className="h5-card-sm">Tolu &amp; Dami&apos;s wedding</p>
-        <p className="h5-k">Sat 14 Dec · Eko Hotel</p>
+        <p className="h5-card-sm">Futurr Tech Fest</p>
+        <p className="h5-k">Thu 12 Mar · ExCeL London</p>
       </div>
     </div>
     <svg className="h5-tree-lines" viewBox="0 0 120 240" preserveAspectRatio="none" aria-hidden="true">
@@ -220,9 +220,9 @@ const PANELS = [
   /* Photos go live: the email lands */
   <div key="p3" className="h5-inbox">
     {[
-      ["Your photos are ready", "Tolu & Dami's wedding · 38 photos of you"],
-      ["Your photos are ready", "Tolu & Dami's wedding · 12 photos of you"],
-      ["Your photos are ready", "Tolu & Dami's wedding · 21 photos of you"],
+      ["Your photos are ready", "Futurr Tech Fest · 38 photos of you"],
+      ["Your photos are ready", "Futurr Tech Fest · 12 photos of you"],
+      ["Your photos are ready", "Futurr Tech Fest · 21 photos of you"],
     ].map(([t, d], i) => (
       <div key={i} className="h5-card h5-mail">
         <span className="h5-mail-ic" aria-hidden="true">
@@ -372,5 +372,43 @@ export function BlurWords({ text }: { text: string }) {
         </span>
       ))}
     </>
+  );
+}
+
+/* ---------------------------------------------------------------- FAQ companion */
+/** A looping chat in the FAQ: guests ask two real questions, Ancular replies with the real answers. */
+export function FaqAsk() {
+  return (
+    <div className="h5-ask grad grad-lilac" data-m data-loop="11000">
+      <div className="h5-ask-chat">
+        <div className="h5-ask-q">Do guests need to download an app?</div>
+        <div className="h5-ask-typing" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </div>
+        <div className="h5-ask-a">
+          <span className="h5-ask-av" aria-hidden="true">
+            a
+          </span>
+          <p>No. Guests use the invite link in their phone&apos;s browser.</p>
+        </div>
+        <div className="h5-ask-q h5-ask-q2">Can guests see other people&apos;s photos?</div>
+        <div className="h5-ask-a h5-ask-a2">
+          <span className="h5-ask-av" aria-hidden="true">
+            a
+          </span>
+          <p>No. Each guest sees only the photos they appear in.</p>
+        </div>
+      </div>
+      <div className="h5-ask-actions">
+        <a href="mailto:hello@ancular.com" className="h5-btn h5-btn-ink">
+          Email us
+        </a>
+        <a href="/pricing#faq" className="h5-btn h5-btn-white">
+          Pricing questions
+        </a>
+      </div>
+    </div>
   );
 }
