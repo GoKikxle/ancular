@@ -6,6 +6,8 @@
  * Motion hooks ([data-m], [data-in], [data-story], [data-loop]) are driven by ./motion.tsx.
  */
 
+import { LogoMark } from "@/components/brand/Logo";
+
 const T = "/landing/hero";
 const THUMBS = ["32333369", "32333364", "32333376", "32333372"].map((id) => `${T}/${id}.webp`);
 
@@ -220,18 +222,18 @@ const PANELS = [
   /* Photos go live: the email lands */
   <div key="p3" className="h5-inbox">
     {[
-      ["Your photos are ready", "Futurr Tech Fest · 38 photos of you"],
-      ["Your photos are ready", "Futurr Tech Fest · 12 photos of you"],
-      ["Your photos are ready", "Futurr Tech Fest · 21 photos of you"],
-    ].map(([t, d], i) => (
+      ["Your photos are ready", "Futurr Tech Fest · Day 1 morning session", "Thu 11:40"],
+      ["Your photos are ready", "Futurr Tech Fest · Day 2 noon session", "Fri 14:20"],
+      ["Your photos are ready", "Futurr Tech Fest · Day 2 closing & dinner", "now"],
+    ].map(([t, d, when], i) => (
       <div key={i} className="h5-card h5-mail">
         <span className="h5-mail-ic" aria-hidden="true">
-          a
+          <LogoMark size={16} solid />
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-3">
             <p className="h5-card-sm">Ancular</p>
-            <p className="h5-k">now</p>
+            <p className="h5-k">{when}</p>
           </div>
           <p className="truncate text-[13.5px] font-medium">{t}</p>
           <p className="h5-k truncate">{d}</p>
@@ -389,14 +391,14 @@ export function FaqAsk() {
         </div>
         <div className="h5-ask-a">
           <span className="h5-ask-av" aria-hidden="true">
-            a
+            <LogoMark size={12} solid />
           </span>
           <p>No. Guests use the invite link in their phone&apos;s browser.</p>
         </div>
         <div className="h5-ask-q h5-ask-q2">Can guests see other people&apos;s photos?</div>
         <div className="h5-ask-a h5-ask-a2">
           <span className="h5-ask-av" aria-hidden="true">
-            a
+            <LogoMark size={12} solid />
           </span>
           <p>No. Each guest sees only the photos they appear in.</p>
         </div>
