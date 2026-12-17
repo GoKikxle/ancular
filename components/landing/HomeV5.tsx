@@ -163,14 +163,16 @@ export function HomeV5({ currency }: { currency: Currency }) {
                 </div>
               </div>
               <div className="h5-step-body">
-                <h3 className="h5-h3 h5-ic-t">
+                <div className="h5-feat">
                   <IconUpload />
-                  Upload as you shoot
-                </h3>
-                <p className="h5-p">
+                  <div>
+                    <h3 className="h5-feat-t">Upload as you shoot</h3>
+                    <p className="h5-feat-d">
                   Your photographers upload through the night, from one camera or ten. Every face is found as each
                   photo arrives.
                 </p>
+                  </div>
+                </div>
               </div>
             </article>
 
@@ -185,14 +187,16 @@ export function HomeV5({ currency }: { currency: Currency }) {
                 </div>
               </div>
               <div className="h5-step-body">
-                <h3 className="h5-h3 h5-ic-t">
+                <div className="h5-feat">
                   <IconQr />
-                  Share one link
-                </h3>
-                <p className="h5-p">
+                  <div>
+                    <h3 className="h5-feat-t">Share one link</h3>
+                    <p className="h5-feat-d">
                   Put the QR code on the big screen and the seat cards. Guests join while they&apos;re still in the
                   room, with your name on the page.
                 </p>
+                  </div>
+                </div>
               </div>
             </article>
 
@@ -210,14 +214,16 @@ export function HomeV5({ currency }: { currency: Currency }) {
                 </div>
               </div>
               <div className="h5-step-body">
-                <h3 className="h5-h3 h5-ic-t">
+                <div className="h5-feat">
                   <IconFaceScan />
-                  Guests take one selfie
-                </h3>
-                <p className="h5-p">
+                  <div>
+                    <h3 className="h5-feat-t">Guests take one selfie</h3>
+                    <p className="h5-feat-d">
                   And see only the photos they&apos;re in. Nobody scrolls through strangers, and nobody else sees
                   theirs.
                 </p>
+                  </div>
+                </div>
               </div>
             </article>
 
@@ -240,14 +246,16 @@ export function HomeV5({ currency }: { currency: Currency }) {
                 </div>
               </div>
               <div className="h5-step-body">
-                <h3 className="h5-h3 h5-ic-t">
+                <div className="h5-feat">
                   <IconShare />
-                  They post it for you
-                </h3>
-                <p className="h5-p">
+                  <div>
+                    <h3 className="h5-feat-t">They post it for you</h3>
+                    <p className="h5-feat-d">
                   Full-quality photos, saved and shared the same night. Every post is your event, seen by people who
                   weren&apos;t there.
                 </p>
+                  </div>
+                </div>
               </div>
             </article>
           </div>
@@ -345,32 +353,40 @@ export function HomeV5({ currency }: { currency: Currency }) {
 
           <ol className="h5-chain" data-m="kids" data-step="140">
             <li>
-              <p className="h5-h3 h5-ic-t">
+              <div className="h5-feat">
                 <IconPhotos />
-                Photos delivered
-              </p>
-              <p className="h5-p">Every guest has their own photos the same night.</p>
+                <div>
+                  <h3 className="h5-feat-t">Photos delivered</h3>
+                  <p className="h5-feat-d">Every guest has their own photos the same night.</p>
+                </div>
+              </div>
             </li>
             <li>
-              <p className="h5-h3 h5-ic-t">
+              <div className="h5-feat">
                 <IconSend />
-                Guests post
-              </p>
-              <p className="h5-p">The best photos of their night, tagged with your event.</p>
+                <div>
+                  <h3 className="h5-feat-t">Guests post</h3>
+                  <p className="h5-feat-d">The best photos of their night, tagged with your event.</p>
+                </div>
+              </div>
             </li>
             <li>
-              <p className="h5-h3 h5-ic-t">
+              <div className="h5-feat">
                 <IconAsk />
-                Friends ask
-              </p>
-              <p className="h5-p">Replies, shares and &ldquo;next time I&apos;m coming&rdquo;.</p>
+                <div>
+                  <h3 className="h5-feat-t">Friends ask</h3>
+                  <p className="h5-feat-d">Replies, shares and &ldquo;next time I&apos;m coming&rdquo;.</p>
+                </div>
+              </div>
             </li>
             <li>
-              <p className="h5-h3 h5-ic-t">
+              <div className="h5-feat">
                 <IconTicket />
-                Your next event sells
-              </p>
-              <p className="h5-p">The fear of missing out turns into ticket sales and sign-ups.</p>
+                <div>
+                  <h3 className="h5-feat-t">Your next event sells</h3>
+                  <p className="h5-feat-d">The fear of missing out turns into ticket sales and sign-ups.</p>
+                </div>
+              </div>
             </li>
           </ol>
         </section>
