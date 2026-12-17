@@ -3781,3 +3781,7 @@ body {
 /* Pricing sits on a soft grey panel; cards stay white, Pro stays black */
 .h5-price-panel { border-radius: 28px; background: var(--panel5); padding: clamp(48px, 7vw, 96px) clamp(16px, 4vw, 56px); }
 .h5-price-panel .h5-price:not(.h5-price-hi) { box-shadow: 0 1px 2px rgba(0,0,0,.04), inset 0 0 0 1px rgba(0,0,0,.05); }
+
+/* More breathing room between sections: +30% (104 -> 135px, 160 -> 208px) */
+.h5-sec { padding-top: 135px; }
+@media (min-width: 1024px) { .h5-sec { padding-top: 208px; } }
