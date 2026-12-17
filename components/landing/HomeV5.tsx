@@ -67,7 +67,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
           </div>
 
           <div className="h5-wrap">
-            <div className="h5-canvas h5-canvas-hero h5-canvas-photo" style={{ backgroundImage: `url(${V6}/wedding-hero-1600.webp)` }}>
+            <div className="h5-canvas h5-canvas-hero">
               <div className="h5-hero-ui">
                 <div className="h5-card h5-invite h5-rise" style={{ animationDelay: ".15s" }}>
                   <p className="h5-k">
