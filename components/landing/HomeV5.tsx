@@ -15,7 +15,6 @@ import { LIMITS, PASS_UPLOADS, PRICES, TRIAL_DAYS, TRIAL_PHOTOS, formatMoney, n,
  */
 
 const V6 = "/landing/v6";
-const WHO_IMG = { small: `${V6}/weddings-700.webp`, room: `${V6}/conferences-700.webp`, field: `${V6}/festivals-700.webp` } as const;
 const THUMBS = ["/landing/hero/32333369.webp", "/landing/hero/32333364.webp", "/landing/hero/32333376.webp", "/landing/hero/32333372.webp"];
 
 function Check() {
@@ -512,8 +511,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
               ] as const
             ).map(([size, t, d, v]) => (
               <div key={t} className="h5-who-item">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={WHO_IMG[v]} alt={t} className="h5-who-img" loading="lazy" />
+                <div className={`h5-who-img h5-who-art h5-who-${v}`} role="img" aria-label={`${size}: ${t}`} />
                 <p className="h5-who-size">{size}</p>
                 <h3 className="h5-who-t">{t}</h3>
                 <p className="h5-p">{d}</p>

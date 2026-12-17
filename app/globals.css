@@ -3680,3 +3680,24 @@ body {
 }
 @media (max-width: 640px) { .h5-close::before { -webkit-mask-size: 84px 84px, 100% 100%; mask-size: 84px 84px, 100% 100%; } }
 .h5-close .h5-ctas { margin-bottom: clamp(140px, 18vw, 220px); }
+
+/* "Any size": brand gradients cut into circles, more and smaller as the crowd grows */
+.h5-who-art { position: relative; overflow: hidden; border-radius: 16px; background: #f4f2fb; }
+.h5-who-art::before { content: ""; position: absolute; inset: 0;
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 97%, transparent 100%); mask-image: radial-gradient(circle closest-side, #000 97%, transparent 100%);
+  -webkit-mask-position: center; mask-position: center; }
+.h5-who-art::after { content: ""; position: absolute; inset: 0; opacity: .4; mix-blend-mode: overlay; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+/* Dozens: a few big circles, warm */
+.h5-who-small::before { -webkit-mask-size: 110px 110px; mask-size: 110px 110px;
+  background: radial-gradient(60% 60% at 20% 20%, #ff3fe0 0%, rgba(255,63,224,0) 70%), radial-gradient(60% 60% at 75% 40%, #ff6a1f 0%, rgba(255,106,31,0) 70%), radial-gradient(70% 60% at 40% 100%, #c9b8ff 0%, rgba(201,184,255,0) 70%), #ffa35a; }
+/* Hundreds to thousands: a room of medium circles, warm into cool */
+.h5-who-room::before { -webkit-mask-size: 44px 44px; mask-size: 44px 44px;
+  background: radial-gradient(50% 60% at 15% 25%, #ff6a1f 0%, rgba(255,106,31,0) 70%), radial-gradient(55% 60% at 60% 30%, #c9b8ff 0%, rgba(201,184,255,0) 70%), radial-gradient(60% 70% at 85% 90%, #1557ff 0%, rgba(21,87,255,0) 70%), #b9a6ff; }
+/* Tens of thousands: a field of tiny circles, cool */
+.h5-who-field::before { -webkit-mask-size: 14px 14px; mask-size: 14px 14px;
+  background: radial-gradient(50% 55% at 20% 20%, #8a3cff 0%, rgba(138,60,255,0) 70%), radial-gradient(55% 60% at 80% 30%, #ff3fe0 0%, rgba(255,63,224,0) 65%), radial-gradient(70% 70% at 50% 100%, #1557ff 0%, rgba(21,87,255,0) 70%), #6fb6ff; }
+/* Reveal: circles drift in gently */
+.m-on .h5 .h5-who[data-m]:not([data-in]) .h5-who-art { clip-path: none; transform: none; }
+.m-on .h5 .h5-who[data-m] .h5-who-art::before { transition: transform 1.6s var(--ease5), opacity 1.2s ease; transition-delay: var(--d, 0s); }
+.m-on .h5 .h5-who[data-m]:not([data-in]) .h5-who-art::before { transform: scale(1.12); opacity: 0; }
