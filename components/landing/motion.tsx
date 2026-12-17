@@ -7,10 +7,13 @@
  *
  *  - <MotionRoot/>  marks [data-m] elements with data-in once they are in view.
  *                   Elements already on screen when the page loads are shown at once.
- *  - <Count/>       counts a number up the first time it comes into view.
- *  - <Words/>       brightens a paragraph word by word as it scrolls through the screen.
+ *                   [data-loop="ms"] blocks replay their animations every few seconds
+ *                   while on screen (cards fade out softly, then play again).
+ *                   Add data-loop-soft to replay without the fade (counters only).
+ *  - <Count/>       counts a number up when it comes into view, and on every loop.
+ *  - <Words/>       brightens a paragraph word by word, on a loop while it is on screen.
  *  - <HeroCursor/>  a cursor that taps "Find my photos", then "Save all 38", synced to the
- *                   CSS timeline of the hero cards. Plays once, on desktop only.
+ *                   CSS timeline of the hero cards. Loops with the hero, on desktop only.
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -71,8 +74,49 @@ export function MotionRoot() {
       window.addEventListener("scroll", onScroll, { passive: true });
     }
 
+    // Loops: replay a block's animations every data-loop ms while it is on screen.
+    const timers = new Map<Element, number>();
+    const replay = (el: HTMLElement) => {
+      const restart = () => {
+        for (const a of el.getAnimations({ subtree: true })) {
+          if ((a as Animation & { _mFade?: boolean })._mFade) continue;
+          a.currentTime = 0;
+          a.play();
+        }
+        el.dispatchEvent(new CustomEvent("m-replay"));
+      };
+      if (el.hasAttribute("data-loop-soft")) return restart();
+      const cards = Array.from(el.querySelectorAll<HTMLElement>(".h5-card"));
+      const fades = cards.map((c) => {
+        const f = c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: "ease", fill: "forwards" });
+        (f as Animation & { _mFade?: boolean })._mFade = true;
+        return f;
+      });
+      window.setTimeout(() => {
+        restart();
+        fades.forEach((f) => f.cancel());
+      }, 500);
+    };
+    const loopIo = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const el = e.target as HTMLElement;
+          const ms = Number(el.dataset.loop) || 8000;
+          if (e.isIntersecting && !timers.has(el)) timers.set(el, window.setInterval(() => replay(el), ms));
+          if (!e.isIntersecting && timers.has(el)) {
+            window.clearInterval(timers.get(el));
+            timers.delete(el);
+          }
+        }
+      },
+      { threshold: 0.25 },
+    );
+    document.querySelectorAll<HTMLElement>("[data-loop]").forEach((el) => loopIo.observe(el));
+
     return () => {
       io.disconnect();
+      loopIo.disconnect();
+      timers.forEach((t) => window.clearInterval(t));
       window.removeEventListener("scroll", onScroll);
       root.classList.remove("m-on");
     };
@@ -90,11 +134,24 @@ export function Count({ to, ms = 1400, delay = 0 }: { to: number; ms?: number; d
   useEffect(() => {
     const el = ref.current;
     if (!el || reduced()) return;
-    const r = el.getBoundingClientRect();
-    if (r.top < window.innerHeight && r.bottom > 0) return; // already visible: leave it
-    setV(0);
     let raf = 0;
     let t0 = 0;
+    const run = () => {
+      cancelAnimationFrame(raf);
+      t0 = 0;
+      setV(0);
+      raf = requestAnimationFrame(tick);
+    };
+    const loop = el.closest("[data-loop]");
+    loop?.addEventListener("m-replay", run);
+    const r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      return () => {
+        loop?.removeEventListener("m-replay", run);
+        cancelAnimationFrame(raf);
+      };
+    }
+    setV(0);
     const tick = (t: number) => {
       if (!t0) t0 = t + delay;
       const k = Math.min(1, Math.max(0, (t - t0) / ms));
@@ -114,6 +171,7 @@ export function Count({ to, ms = 1400, delay = 0 }: { to: number; ms?: number; d
     io.observe(el);
     return () => {
       io.disconnect();
+      loop?.removeEventListener("m-replay", run);
       cancelAnimationFrame(raf);
     };
   }, [to, ms, delay]);
@@ -125,8 +183,11 @@ export function Count({ to, ms = 1400, delay = 0 }: { to: number; ms?: number; d
   );
 }
 
-/** Splits text into words that go from faint to full as the paragraph scrolls up the screen. */
-export function Words({ text }: { text: string }) {
+/**
+ * Splits text into words that brighten one after another while the paragraph is on screen,
+ * hold, then dim and go again.
+ */
+export function Words({ text, ms = 3200, hold = 4500 }: { text: string; ms?: number; hold?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -135,29 +196,43 @@ export function Words({ text }: { text: string }) {
     const words = Array.from(el.querySelectorAll<HTMLElement>(".mw"));
     el.classList.add("mw-on");
     let raf = 0;
-    const update = () => {
-      const r = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      // 0 when the top reaches 85% of the screen, 1 when the bottom reaches 50%.
-      const start = vh * 0.85;
-      const end = vh * 0.5;
-      const p = Math.min(1, Math.max(0, (start - r.top) / (start - end + r.height)));
-      const lit = Math.round(p * words.length);
-      words.forEach((w, i) => w.classList.toggle("mw-lit", i < lit));
+    let timer = 0;
+    let running = false;
+    const light = (n: number) => words.forEach((w, i) => w.classList.toggle("mw-lit", i < n));
+    const cycle = () => {
+      if (!running) return;
+      light(0);
+      let t0 = 0;
+      const tick = (t: number) => {
+        if (!t0) t0 = t + 400;
+        const k = Math.min(1, Math.max(0, (t - t0) / ms));
+        light(Math.round(k * words.length));
+        if (k < 1) raf = requestAnimationFrame(tick);
+        else timer = window.setTimeout(cycle, hold);
+      };
+      raf = requestAnimationFrame(tick);
     };
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting && !running) {
+          running = true;
+          cycle();
+        } else if (!e.isIntersecting && running) {
+          running = false;
+          cancelAnimationFrame(raf);
+          window.clearTimeout(timer);
+          light(words.length);
+        }
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(el);
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      io.disconnect();
       cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
     };
-  }, []);
+  }, [ms, hold]);
 
   const parts = text.split(" ");
   return (
