@@ -3701,3 +3701,14 @@ body {
 .m-on .h5 .h5-who[data-m]:not([data-in]) .h5-who-art { clip-path: none; transform: none; }
 .m-on .h5 .h5-who[data-m] .h5-who-art::before { transition: transform 1.6s var(--ease5), opacity 1.2s ease; transition-delay: var(--d, 0s); }
 .m-on .h5 .h5-who[data-m]:not([data-in]) .h5-who-art::before { transform: scale(1.12); opacity: 0; }
+
+/* Line icons beside titles, instead of numbers (beside.com style) */
+.h5-icon { flex: none; display: block; }
+.h5-ic-t { display: flex; align-items: center; gap: 10px; }
+.h5-step-body .h5-ic-t { margin-top: 0; }
+.h5-ic-t .h5-icon { color: var(--ink5); }
+.h5-chain li::before { display: none; }
+.h5-chain li { padding-top: 22px; }
+.h5-chain .h5-ic-t { margin-top: 0; }
+.h5-chain .h5-p { margin-top: 8px; }
+.h5-dark .h5-ic-t .h5-icon { color: #fff; }
