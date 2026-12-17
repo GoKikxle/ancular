@@ -5,8 +5,8 @@ import { CookieSettingsLink } from "@/components/consent/CookieConsent";
 type Item = { label: string; href: string };
 
 /**
- * Footer for the public pages (Dec 2026), laid out like getroutely.co.uk: the mark, two lines about
- * the company, then link columns grouped like beside.com. Every link goes somewhere real: a section of
+ * Footer for the public pages (Dec 2026), like beside.com: the mark on the left of the link columns,
+ * then two lines about the company under the links. Every link goes somewhere real: a section of
  * the homepage (always "/#…", so it works from any page), a page, or email.
  */
 const COLUMNS: { title: string; items: Item[] }[] = [
@@ -64,47 +64,50 @@ export function MarketingFooter() {
   return (
     <footer className="ft">
       <div className="ft-wrap">
-        <Link href="/" aria-label="Ancular home" className="ft-mark">
-          <LogoMark size={40} solid />
-        </Link>
-        <div className="ft-about">
-          <p>
-            Ancular is private photo sharing for events. Guests take one selfie and see only the photos they&apos;re in.
-          </p>
-          <p>
-            © {new Date().getFullYear()} Halvane Ltd. Ancular is a trading name of Halvane Ltd, a company registered in
-            England and Wales. Registered office: 167-169 Great Portland Street, London, W1W 5PF. ICO registration
-            ZC297871.
-          </p>
-        </div>
-
-        <nav aria-label="Footer" className="ft-cols">
-          {COLUMNS.map((c) => (
-            <div key={c.title}>
-              <p className="ft-title">{c.title}</p>
-              <ul>
-                {c.items.map((i) => (
-                  <li key={i.label}>
-                    <FootLink item={i} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <div className="ft-grid">
+          <Link href="/" aria-label="Ancular home" className="ft-mark">
+            <LogoMark size={40} solid />
+          </Link>
           <div>
-            <p className="ft-title">Legal</p>
-            <ul>
-              <li>
-                <Link href="/privacy" className="ft-link">
-                  Privacy policy
-                </Link>
-              </li>
-              <li>
-                <CookieSettingsLink className="ft-link" />
-              </li>
-            </ul>
+            <nav aria-label="Footer" className="ft-cols">
+              {COLUMNS.map((c) => (
+                <div key={c.title}>
+                  <p className="ft-title">{c.title}</p>
+                  <ul>
+                    {c.items.map((i) => (
+                      <li key={i.label}>
+                        <FootLink item={i} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+              <div>
+                <p className="ft-title">Legal</p>
+                <ul>
+                  <li>
+                    <Link href="/privacy" className="ft-link">
+                      Privacy policy
+                    </Link>
+                  </li>
+                  <li>
+                    <CookieSettingsLink className="ft-link" />
+                  </li>
+                </ul>
+              </div>
+            </nav>
+            <div className="ft-about">
+              <p>
+                Ancular is private photo sharing for events. Guests take one selfie and see only the photos they&apos;re in.
+              </p>
+              <p>
+                © {new Date().getFullYear()} Halvane Ltd. Ancular is a trading name of Halvane Ltd, a company registered in
+                England and Wales. Registered office: 167-169 Great Portland Street, London, W1W 5PF. ICO registration
+                ZC297871.
+              </p>
+            </div>
           </div>
-        </nav>
+        </div>
       </div>
     </footer>
   );

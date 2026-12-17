@@ -3801,3 +3801,9 @@ body {
 .ft-link { font-size: 15px; color: rgba(0,0,0,.55); text-align: left; transition: color .15s ease; }
 .ft-link:hover { color: #000; }
 .h5 main { padding-bottom: 0 !important; }
+
+/* Footer: mark on the left of the link columns; company lines under the links */
+.ft-grid { display: grid; gap: 40px; }
+@media (min-width: 900px) { .ft-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 4.4fr); gap: 32px; } }
+.ft-cols { margin-top: 0 !important; }
+.ft-about { margin-top: 72px !important; }
