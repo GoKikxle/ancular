@@ -3,6 +3,7 @@ import { MarketingFooter } from "@/components/landing/MarketingFooter";
 import { MarketingHeader } from "@/components/landing/MarketingHeader";
 import { FaqList } from "@/components/marketing/FaqList";
 import { HOME_FAQS } from "@/components/marketing/faqs";
+import { BlurWords, EventStory, MorningAfter, StudioBento } from "@/components/landing/HomeStories";
 import { Count, HeroCursor, MotionRoot, Words } from "@/components/landing/motion";
 import { LIMITS, PASS_UPLOADS, PRICES, TRIAL_DAYS, TRIAL_PHOTOS, formatMoney, n, type Currency } from "@/lib/plans";
 
@@ -67,7 +68,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
           </div>
 
           <div className="h5-wrap">
-            <div className="h5-canvas h5-canvas-hero">
+            <div className="h5-canvas h5-canvas-hero grad grad-sky">
               <div className="h5-hero-ui" data-loop="9000">
                 <div className="h5-card h5-invite h5-rise" style={{ animationDelay: ".15s" }}>
                   <p className="h5-k">
@@ -113,6 +114,8 @@ export function HomeV5({ currency }: { currency: Currency }) {
             <Words text="A gallery link goes out a week later. Guests won't scroll through 4,000 photos to find the six they're in, so they never post them, and the best marketing your event produced sits in a folder." />
           </p>
         </section>
+
+        <MorningAfter />
 
         {/* ---------- The loop ---------- */}
         <section id="how-it-works" className="h5-wrap h5-sec scroll-mt-24">
@@ -219,6 +222,8 @@ export function HomeV5({ currency }: { currency: Currency }) {
             </article>
           </div>
         </section>
+
+        <EventStory />
 
         {/* ---------- The ripple ---------- */}
         <section id="ripple" className="h5-wrap h5-sec scroll-mt-24">
@@ -349,7 +354,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
                 <li>Approve guests yourself for private events</li>
               </ul>
             </div>
-            <div className="h5-canvas h5-canvas-tall" data-m data-loop="6000" data-loop-soft>
+            <div className="h5-canvas h5-canvas-tall grad grad-sage" data-m data-loop="6000" data-loop-soft>
               <div className="h5-card h5-dash">
                 <div className="flex items-start justify-between">
                   <div>
@@ -412,6 +417,8 @@ export function HomeV5({ currency }: { currency: Currency }) {
           </div>
         </section>
 
+        <StudioBento />
+
         {/* ---------- Library ---------- */}
         <section id="library" className="h5-wrap h5-sec scroll-mt-24">
           <div className="h5-center" data-m>
@@ -422,7 +429,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
               re-uploading.
             </p>
           </div>
-          <div className="h5-canvas h5-canvas-wide" data-m data-loop="7000">
+          <div className="h5-canvas h5-canvas-wide grad grad-cream" data-m data-loop="7000">
             <div className="h5-card h5-lib">
               <aside className="h5-lib-side">
                 <p className="h5-k uppercase tracking-wide">Collections</p>
@@ -600,8 +607,10 @@ export function HomeV5({ currency }: { currency: Currency }) {
 
         {/* ---------- Closing ---------- */}
         <section className="h5-wrap h5-sec">
-          <div className="h5-close" data-m>
-            <h2 className="h5-display h5-display-sm">Give every guest their photos tonight.</h2>
+          <div className="h5-close grad grad-lilac" data-m>
+            <h2 className="h5-display h5-display-sm">
+              <BlurWords text="Give every guest their photos tonight." />
+            </h2>
             <div className="h5-ctas justify-center">
               <Link href="/signup" className="h5-btn h5-btn-ink">
                 Start free

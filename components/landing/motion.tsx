@@ -25,7 +25,11 @@ export function MotionRoot() {
   useEffect(() => {
     if (reduced()) return;
     const root = document.documentElement;
-    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-m]"));
+    const wide = window.innerWidth >= 900;
+    // On wide screens the pinned story drives its own panels.
+    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-m]")).filter(
+      (el) => !(wide && el.hasAttribute("data-story-panel")),
+    );
     const vh = window.innerHeight;
 
     // Stagger children: [data-m="kids"] gives each direct child a delay.
@@ -74,6 +78,37 @@ export function MotionRoot() {
       window.addEventListener("scroll", onScroll, { passive: true });
     }
 
+    // Pinned stories: scrolling through [data-story] swaps the active step and panel (wide screens).
+    const stories = Array.from(document.querySelectorAll<HTMLElement>("[data-story]"));
+    let sraf = 0;
+    const onStory = () => {
+      cancelAnimationFrame(sraf);
+      sraf = requestAnimationFrame(() => {
+        if (window.innerWidth < 900) return;
+        for (const st of stories) {
+          const steps = Array.from(st.querySelectorAll<HTMLElement>("[data-story-step]"));
+          const panels = Array.from(st.querySelectorAll<HTMLElement>("[data-story-panel]"));
+          const r = st.getBoundingClientRect();
+          const span = Math.max(1, r.height - window.innerHeight);
+          const p = Math.min(0.999, Math.max(0, -r.top / span));
+          const i = Math.floor(p * steps.length);
+          if (st.dataset.active === String(i)) continue;
+          st.dataset.active = String(i);
+          steps.forEach((el, k) => el.toggleAttribute("data-on", k === i));
+          panels.forEach((el, k) => {
+            el.toggleAttribute("data-on", k === i);
+            if (k === i) el.dataset.in = "1";
+            else delete el.dataset.in;
+          });
+        }
+      });
+    };
+    if (stories.length) {
+      onStory();
+      window.addEventListener("scroll", onStory, { passive: true });
+      window.addEventListener("resize", onStory);
+    }
+
     // Loops: replay a block's animations every data-loop ms while it is on screen.
     const timers = new Map<Element, number>();
     const replay = (el: HTMLElement) => {
@@ -118,6 +153,8 @@ export function MotionRoot() {
       loopIo.disconnect();
       timers.forEach((t) => window.clearInterval(t));
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", onStory);
+      window.removeEventListener("resize", onStory);
       root.classList.remove("m-on");
     };
   }, []);
