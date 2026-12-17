@@ -3429,3 +3429,8 @@ body {
   .h5-thumbs img, .h5-rise { opacity: 1 !important; transform: none !important; }
   .h5-cursor { display: none; }
 }
+
+/* Ripple post photos: rows stay inside the card at every width; feed stays phone-width below 900px */
+.h5-post-imgs { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.h5-post-imgs img { min-height: 0; display: block; }
+@media (max-width: 899px) { .h5-ripple-grid { max-width: 420px; margin-inline: auto; } }
