@@ -378,59 +378,66 @@ export function BlurWords({ text }: { text: string }) {
 }
 
 /* ---------------------------------------------------------------- Privacy */
-/** Nine framed tiles: the guest (one purple figure) in three of them, other people in the rest. */
-const PRIV_TILES: { yours: boolean; people: number; tint: string }[] = [
-  { yours: false, people: 3, tint: "sky" },
-  { yours: true, people: 1, tint: "peach" },
-  { yours: false, people: 2, tint: "lilac" },
-  { yours: false, people: 1, tint: "sage" },
-  { yours: false, people: 3, tint: "peach" },
-  { yours: true, people: 1, tint: "sky" },
-  { yours: false, people: 2, tint: "sky" },
-  { yours: false, people: 3, tint: "lilac" },
-  { yours: true, people: 1, tint: "lilac" },
+const ROWS: [string, string, string, string][] = [
+  ["Who sees what", "Only the photos they're in", "Everyone sees every photo", "Whatever someone sends them"],
+  ["Finding yourself", "One selfie, in seconds", "Scroll through thousands", "Ask around and wait"],
+  ["Who can open it", "Invite only, approve each guest", "Anyone with the link", "Whoever's nearby, one by one"],
+  ["At a big event", "One QR code for thousands", "One giant folder", "Apple devices in the room only"],
 ];
 
-/** A guest's view: everyone else's photos blur and lock, theirs stay. Then the selfie is deleted. */
-export function PrivacyVisual() {
+const Yes = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h5-cmp-ic">
+    <circle cx="12" cy="12" r="9" />
+    <path d="m8.5 12.2 2.4 2.4 4.6-5" />
+  </svg>
+);
+const No = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true" className="h5-cmp-ic">
+    <circle cx="12" cy="12" r="9" />
+    <path d="m9.5 9.5 5 5m0-5-5 5" />
+  </svg>
+);
+
+/** Sharing event photos: Ancular against Google Drive and AirDrop. */
+export function PrivacyTable() {
   return (
-    <div className="h5-canvas h5-priv-art grad grad-sky" data-m data-loop="9000">
-      <div className="h5-card h5-priv-card">
-        <div className="flex items-baseline justify-between gap-3">
-          <div>
-            <p className="h5-card-sm">Futurr Tech Fest</p>
-            <p className="h5-k">4,212 photos · searching for you</p>
-          </div>
-          <span className="h5-chip h5-priv-count">3 of 9 are yours</span>
-        </div>
-        <div className="h5-priv-grid">
-          {PRIV_TILES.map((t, i) => (
-            <div key={i} className={`h5-priv-ph h5-tint-${t.tint} ${t.yours ? "is-yours" : "is-other"}`}>
-              <div className={`h5-frame h5-people-${t.people}`} aria-hidden="true">
-                {Array.from({ length: t.people }, (_, k) => (
-                  <span key={k} className="h5-person">
-                    <i />
-                    <b />
-                  </span>
-                ))}
-              </div>
-              <i className="h5-priv-mark" aria-hidden="true" />
-            </div>
-          ))}
-          <span className="h5-priv-scan" aria-hidden="true" />
-        </div>
-      </div>
-      <div className="h5-card h5-priv-toast">
-        <span className="h5-priv-toast-ic" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4.5 6.5h15M9.5 6.5V4.8a.8.8 0 0 1 .8-.8h3.4a.8.8 0 0 1 .8.8v1.7M6.5 6.5 7.3 19a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4l.8-12.5" />
-          </svg>
+    <div className="h5-cmp" role="table" aria-label="Sharing event photos: Ancular, Google Drive and AirDrop">
+      <div className="h5-cmp-row h5-cmp-head" role="row">
+        <span role="columnheader" />
+        <span role="columnheader" className="h5-cmp-us">
+          Ancular
         </span>
-        <div>
-          <p className="h5-card-sm">Selfie deleted</p>
-          <p className="h5-k">Right after your search</p>
-        </div>
+        <span role="columnheader">Google Drive</span>
+        <span role="columnheader">AirDrop</span>
       </div>
+      {ROWS.map(([label, us, drive, air]) => (
+        <div key={label} className="h5-cmp-row" role="row">
+          <span role="rowheader" className="h5-cmp-label">
+            {label}
+          </span>
+          <span role="cell" className="h5-cmp-cell h5-cmp-us">
+            <Yes />
+            <span>
+              <em className="h5-cmp-who">Ancular</em>
+              {us}
+            </span>
+          </span>
+          <span role="cell" className="h5-cmp-cell h5-cmp-them">
+            <No />
+            <span>
+              <em className="h5-cmp-who">Google Drive</em>
+              {drive}
+            </span>
+          </span>
+          <span role="cell" className="h5-cmp-cell h5-cmp-them">
+            <No />
+            <span>
+              <em className="h5-cmp-who">AirDrop</em>
+              {air}
+            </span>
+          </span>
+        </div>
+      ))}
     </div>
   );
 }

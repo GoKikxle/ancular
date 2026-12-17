@@ -4,17 +4,13 @@ import { MarketingHeader } from "@/components/landing/MarketingHeader";
 import { FaqList } from "@/components/marketing/FaqList";
 import { HOME_FAQS } from "@/components/marketing/faqs";
 import { CircleField } from "@/components/landing/CircleField";
-import { BlurWords, EventStory, MorningAfter, PrivacyVisual, StudioBento } from "@/components/landing/HomeStories";
+import { BlurWords, EventStory, MorningAfter, PrivacyTable, StudioBento } from "@/components/landing/HomeStories";
 import {
   IconApprove,
   IconAsk,
-  IconBin,
   IconBrand,
-  IconEye,
   IconFaceScan,
   IconLive,
-  IconLock,
-  IconNoCamera,
   IconPhotos,
   IconQr,
   IconSend,
@@ -560,29 +556,17 @@ export function HomeV5({ currency }: { currency: Currency }) {
 
         {/* ---------- Privacy ---------- */}
         <section id="privacy" className="h5-wrap h5-sec scroll-mt-24">
-          <div className="h5-center" data-m>
-            <p className="h5-eyebrow">Privacy</p>
-            <h2 className="h5-h2">Private by default, not by setting.</h2>
-          </div>
-          <div className="h5-priv">
-            <PrivacyVisual />
-            <div className="h5-priv-points" data-m="kids" data-step="120">
-              {(
-                [
-                  [<IconEye key="i" />, "Guests only ever see photos they're in.", "No public gallery to scroll, and no strangers' photos."],
-                  [<IconNoCamera key="i" />, "A selfie is used for the search and never stored.", "Not by us, and not by AWS, who run the face match."],
-                  [<IconBin key="i" />, "Face data is deleted after the event.", "After 30 days by default, and guests can delete theirs at any time."],
-                  [<IconLock key="i" />, "Invite-only events, with optional guest approval.", "Nobody opens an event without your link, and you can approve each guest."],
-                ] as const
-              ).map(([icon, t, d]) => (
-                <div key={t} className="h5-feat">
-                  {icon}
-                  <div>
-                    <h3 className="h5-feat-t">{t}</h3>
-                    <p className="h5-feat-d">{d}</p>
-                  </div>
-                </div>
-              ))}
+          <div className="h5-priv2">
+            <div data-m>
+              <p className="h5-eyebrow">Privacy</p>
+              <h2 className="h5-h2 h5-left">Private by default, not by setting.</h2>
+              <p className="h5-sub h5-left">
+                Guests only ever see the photos they&apos;re in. A selfie is used for the search and never stored, face
+                data is deleted after the event, and nobody opens an event without your invite.
+              </p>
+            </div>
+            <div data-m>
+              <PrivacyTable />
             </div>
           </div>
         </section>

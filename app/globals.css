@@ -3750,66 +3750,30 @@ body {
 .h5-list li.h5-li-ic { padding: 0; gap: 14px; font-size: 1.0625rem; line-height: 1.45; color: var(--ink5); display: grid; grid-template-columns: 22px minmax(0, 1fr); }
 .h5-list li.h5-li-ic .h5-icon { width: 22px; height: 22px; margin-top: 0; }
 
-/* ---- Privacy as a full section: a guest's view on the left, the four points on the right ---- */
-.h5-priv { margin-top: 56px; display: grid; gap: 40px; align-items: center; }
-@media (min-width: 1024px) { .h5-priv { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; } }
-.h5-priv-art { min-height: 520px; display: grid; place-items: center; padding: 48px 20px; }
-.h5-priv-card { width: min(100%, 400px); }
-.h5-priv-count { margin: 0; background: #111 !important; color: #fff !important; }
-.h5-priv-grid { position: relative; margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; overflow: hidden; border-radius: 10px; }
-.h5-priv-ph { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--media); }
-.h5-priv-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.h5-priv-mark { position: absolute; inset: auto 6px 6px auto; width: 22px; height: 22px; border-radius: 99px; opacity: 0; }
-.is-yours .h5-priv-mark { background: #000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 8.2 2.2 2.2 4.8-5'/%3E%3C/svg%3E") center / 14px no-repeat; box-shadow: 0 0 0 2px #fff; }
-.is-other .h5-priv-mark { inset: 50% auto auto 50%; margin: -14px 0 0 -14px; width: 28px; height: 28px; background: rgba(255,255,255,.92) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='10.5' width='14' height='10' rx='1.8'/%3E%3Cpath d='M8 10.5V8a4 4 0 0 1 8 0v2.5'/%3E%3C/svg%3E") center / 15px no-repeat; }
-.h5-priv-scan { position: absolute; left: 0; right: 0; top: 0; height: 30%; background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,.55), rgba(255,255,255,0)); opacity: 0; pointer-events: none; }
-.h5-priv-toast { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-top: 12px; width: min(100%, 280px); justify-self: center; }
-.h5-priv-art { grid-template-rows: auto auto; align-content: center; }
-.h5-priv-toast-ic { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: #f3f3f3; color: #111; }
-@media (min-width: 900px) { .h5-priv-toast { position: absolute; right: 8%; bottom: 12%; margin: 0; } }
-.h5-priv-points { display: grid; gap: 30px; }
-
-/* The story: scan, others blur and lock, yours get a tick, then the selfie is deleted */
-@keyframes h5-privScan { 0% { transform: translateY(-110%); opacity: 1; } 100% { transform: translateY(380%); opacity: 1; } }
-@keyframes h5-privBlur { from { filter: none; } to { filter: blur(6px) grayscale(.6) brightness(1.05); } }
-@keyframes h5-privDim { from { opacity: 1; } to { opacity: .55; } }
-.m-on .h5 [data-in] .h5-priv-scan { animation: h5-privScan 1.4s ease-in-out .5s both; }
-.m-on .h5 [data-in] .is-other img { animation: h5-privBlur .6s ease 2s both; }
-.m-on .h5 [data-in] .is-other { animation: h5-privDim .6s ease 2s both; }
-.m-on .h5 [data-in] .is-other .h5-priv-mark { animation: m-pop .4s cubic-bezier(.3,1.6,.5,1) 2.3s both; }
-.m-on .h5 [data-in] .is-yours .h5-priv-mark { animation: m-pop .45s cubic-bezier(.3,1.6,.5,1) 2.6s both; }
-.m-on .h5 [data-in] .h5-priv-count { animation: m-pop .4s cubic-bezier(.3,1.6,.5,1) 2.9s both; }
-.m-on .h5 [data-in] .h5-priv-toast { animation: m-up .6s var(--ease5) 3.8s both; }
-/* Without motion, show the end state */
-.h5-priv-art:not([data-in]) .is-other img, .h5 .h5-priv-art .is-other img { filter: blur(6px) grayscale(.6); }
-.h5 .h5-priv-art .is-other { opacity: .55; }
-.h5 .h5-priv-art .h5-priv-mark { opacity: 1; }
-.m-on .h5 .h5-priv-art .is-other img { filter: none; }
-.m-on .h5 .h5-priv-art .is-other { opacity: 1; }
-.m-on .h5 .h5-priv-art .h5-priv-mark { opacity: 0; }
-
 /* Verified chip: the app's seal, in Ancular purple */
 .h5-verified { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; height: 22px; padding: 0 8px 0 5px; border-radius: 99px; background: #f0ebfd; color: #5b3fb0; font-size: 11.5px; font-weight: 600; vertical-align: middle; }
-.h5-priv-count { white-space: nowrap; }
 
-/* Privacy grid: shapes and frames instead of photos. Purple figure = you; grey figures = other guests. */
-.h5-priv-ph { background: #eef1f8; }
-.h5-tint-sky { background: linear-gradient(160deg, #e3eeff, #d3e2ff); }
-.h5-tint-peach { background: linear-gradient(160deg, #fff0e6, #ffdfcc); }
-.h5-tint-lilac { background: linear-gradient(160deg, #efe9ff, #e0d6ff); }
-.h5-tint-sage { background: linear-gradient(160deg, #eef3ea, #e0eadb); }
-.h5-frame { position: absolute; inset: 9%; border-radius: 6px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.9); display: flex; align-items: flex-end; justify-content: center; gap: 6%; overflow: hidden; }
-.h5-person { position: relative; display: flex; flex-direction: column; align-items: center; width: 34%; }
-.h5-person i { width: 52%; aspect-ratio: 1; border-radius: 99px; background: #b9bec9; }
-.h5-person b { margin-top: 6%; width: 100%; height: 0; padding-bottom: 62%; border-radius: 99px 99px 0 0; background: #b9bec9; }
-.h5-people-1 .h5-person { width: 46%; }
-.h5-people-2 .h5-person { width: 34%; }
-.h5-people-3 .h5-person { width: 27%; }
-.h5-people-3 .h5-person:nth-child(2) { transform: translateY(-8%); }
-.is-yours .h5-person i, .is-yours .h5-person b { background: #7b55ea; }
-.is-other .h5-person:nth-child(2) i, .is-other .h5-person:nth-child(2) b { background: #a9aebb; }
-/* blur the shapes instead of a photo */
-.m-on .h5 [data-in] .is-other .h5-frame { animation: h5-privBlur .6s ease 2s both; }
-.h5 .h5-priv-art .is-other .h5-frame { filter: blur(5px) grayscale(.6); }
-.m-on .h5 .h5-priv-art .is-other .h5-frame { filter: none; }
-@media (min-width: 900px) { .h5-priv-art { padding-bottom: 96px; } .h5-priv-toast { bottom: 28px; right: 7%; } }
+
+/* ---- Privacy: a simple comparison table (beside.com style) ---- */
+.h5-priv2 { display: grid; gap: 40px; align-items: center; }
+@media (min-width: 1024px) { .h5-priv2 { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 72px; } }
+.h5-cmp { border-radius: 22px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.09); background: #fff; overflow: hidden; }
+.h5-cmp-row { display: grid; grid-template-columns: 1.1fr 1.3fr 1.2fr 1.2fr; gap: 16px; padding: 20px 24px; align-items: start; }
+.h5-cmp-row + .h5-cmp-row { border-top: 1px solid rgba(0,0,0,.07); }
+.h5-cmp-head { padding-top: 22px; padding-bottom: 18px; font-size: 15px; color: var(--mut5); }
+.h5-cmp-head .h5-cmp-us { color: var(--ink5); font-weight: 500; }
+.h5-cmp-label { font-size: 15.5px; font-weight: 500; color: var(--ink5); }
+.h5-cmp-cell { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.45; }
+.h5-cmp-ic { flex: none; margin-top: 1px; }
+.h5-cmp-cell.h5-cmp-us { color: var(--ink5); }
+.h5-cmp-them { color: var(--mut5); }
+.h5-cmp-them .h5-cmp-ic { color: rgba(0,0,0,.35); }
+.h5-cmp-who { display: none; font-style: normal; }
+/* Phones: each row becomes a small stacked block */
+@media (max-width: 720px) {
+  .h5-cmp-head { display: none; }
+  .h5-cmp-row { grid-template-columns: 1fr; gap: 10px; padding: 18px 18px; }
+  .h5-cmp-row + .h5-cmp-row { border-top: 1px solid rgba(0,0,0,.07); }
+  .h5-cmp-row:nth-child(2) { border-top: 0; }
+  .h5-cmp-who { display: block; font-size: 12px; font-weight: 500; color: var(--mut5); margin-bottom: 1px; }
+}
