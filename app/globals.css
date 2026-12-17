@@ -3785,3 +3785,19 @@ body {
 /* More breathing room between sections: +30% (104 -> 135px, 160 -> 208px) */
 .h5-sec { padding-top: 135px; }
 @media (min-width: 1024px) { .h5-sec { padding-top: 208px; } }
+
+/* ---- Footer (Dec 2026): mark, two lines about the company, grouped link columns ---- */
+.ft { background: #f5f5f5; color: #000; margin-top: 135px; }
+@media (min-width: 1024px) { .ft { margin-top: 208px; } }
+.ft-wrap { max-width: 1312px; margin-inline: auto; padding: 72px 20px 96px; }
+@media (min-width: 768px) { .ft-wrap { padding-inline: 40px; } }
+.ft-mark { display: inline-flex; color: #000; }
+.ft-about { margin-top: 28px; display: grid; gap: 10px; max-width: 90ch; }
+.ft-about p { font-size: 14px; line-height: 1.6; color: rgba(0,0,0,.55); }
+.ft-cols { margin-top: 72px; display: grid; gap: 40px 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 900px) { .ft-cols { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.ft-title { font-size: 15px; font-weight: 500; color: #000; letter-spacing: -0.01em; }
+.ft-cols ul { margin-top: 18px; display: grid; gap: 12px; }
+.ft-link { font-size: 15px; color: rgba(0,0,0,.55); text-align: left; transition: color .15s ease; }
+.ft-link:hover { color: #000; }
+.h5 main { padding-bottom: 0 !important; }

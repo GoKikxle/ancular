@@ -21,7 +21,26 @@ import { useEffect, useRef, useState } from "react";
 const reduced = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** Opens the FAQ question named in the address (#faq-…), on load and when the link changes. */
+function useFaqHash() {
+  useEffect(() => {
+    const open = () => {
+      const h = decodeURIComponent(window.location.hash.slice(1));
+      if (!h.startsWith("faq-")) return;
+      const el = document.getElementById(h);
+      if (el instanceof HTMLDetailsElement) {
+        el.open = true;
+        el.scrollIntoView({ block: "start" });
+      }
+    };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, []);
+}
+
 export function MotionRoot() {
+  useFaqHash();
   useEffect(() => {
     if (reduced()) return;
     const root = document.documentElement;

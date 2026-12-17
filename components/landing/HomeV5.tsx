@@ -387,7 +387,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
         </section>
 
         {/* ---------- For brands: results ---------- */}
-        <section className="h5-wrap h5-sec">
+        <section id="brands" className="h5-wrap h5-sec scroll-mt-24">
           <div className="h5-split">
             <div data-m>
               <p className="h5-eyebrow">For brands and organisers</p>
@@ -525,7 +525,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
         </section>
 
         {/* ---------- Who it's for ---------- */}
-        <section className="h5-wrap h5-sec">
+        <section id="any-size" className="h5-wrap h5-sec scroll-mt-24">
           <div className="h5-center" data-m>
             <p className="h5-eyebrow">Any size</p>
             <h2 className="h5-h2">From fifty guests to fifty thousand.</h2>
