@@ -377,39 +377,43 @@ export function BlurWords({ text }: { text: string }) {
   );
 }
 
-/* ---------------------------------------------------------------- FAQ companion */
-/** A looping chat in the FAQ: guests ask two real questions, Ancular replies with the real answers. */
-export function FaqAsk() {
+/* ---------------------------------------------------------------- Privacy */
+const PRIV_PHOTOS = ["tf-5", "tf-1", "tf-6", "tf-2", "tf-7", "tf-3", "tf-8", "tf-9", "tf-4"].map((n) => `/landing/v6/${n}.webp`);
+const YOURS = new Set([1, 5, 8]);
+
+/** A guest's view: everyone else's photos blur and lock, theirs stay. Then the selfie is deleted. */
+export function PrivacyVisual() {
   return (
-    <div className="h5-ask grad grad-lilac" data-m data-loop="11000">
-      <div className="h5-ask-chat">
-        <div className="h5-ask-q">Do guests need to download an app?</div>
-        <div className="h5-ask-typing" aria-hidden="true">
-          <i />
-          <i />
-          <i />
+    <div className="h5-canvas h5-priv-art grad grad-sky" data-m data-loop="9000">
+      <div className="h5-card h5-priv-card">
+        <div className="flex items-baseline justify-between gap-3">
+          <div>
+            <p className="h5-card-sm">Futurr Tech Fest</p>
+            <p className="h5-k">4,212 photos · searching for you</p>
+          </div>
+          <span className="h5-chip h5-priv-count">3 of 9 are yours</span>
         </div>
-        <div className="h5-ask-a">
-          <span className="h5-ask-av" aria-hidden="true">
-            <LogoMark size={12} solid />
-          </span>
-          <p>No. Guests use the invite link in their phone&apos;s browser.</p>
-        </div>
-        <div className="h5-ask-q h5-ask-q2">Can guests see other people&apos;s photos?</div>
-        <div className="h5-ask-a h5-ask-a2">
-          <span className="h5-ask-av" aria-hidden="true">
-            <LogoMark size={12} solid />
-          </span>
-          <p>No. Each guest sees only the photos they appear in.</p>
+        <div className="h5-priv-grid">
+          {PRIV_PHOTOS.map((src, i) => (
+            <div key={src} className={`h5-priv-ph ${YOURS.has(i) ? "is-yours" : "is-other"}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt="" loading="lazy" />
+              <i className="h5-priv-mark" aria-hidden="true" />
+            </div>
+          ))}
+          <span className="h5-priv-scan" aria-hidden="true" />
         </div>
       </div>
-      <div className="h5-ask-actions">
-        <a href="mailto:hello@ancular.com" className="h5-btn h5-btn-ink">
-          Email us
-        </a>
-        <a href="/pricing#faq" className="h5-btn h5-btn-white">
-          Pricing questions
-        </a>
+      <div className="h5-card h5-priv-toast">
+        <span className="h5-priv-toast-ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4.5 6.5h15M9.5 6.5V4.8a.8.8 0 0 1 .8-.8h3.4a.8.8 0 0 1 .8.8v1.7M6.5 6.5 7.3 19a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4l.8-12.5" />
+          </svg>
+        </span>
+        <div>
+          <p className="h5-card-sm">Selfie deleted</p>
+          <p className="h5-k">Right after your search</p>
+        </div>
       </div>
     </div>
   );

@@ -172,36 +172,18 @@ export const IconLock = () => (
   </I>
 );
 
-/** No app: a phone. */
-export const IconPhone = () => (
-  <I>
-    <rect x="6.5" y="2.8" width="11" height="18.4" rx="2.2" />
-    <path d="M10.5 18h3" />
-  </I>
-);
-
-/** Who it's for: people. */
-export const IconPeople = () => (
-  <I>
-    <circle cx="9" cy="8.5" r="3.2" />
-    <path d="M3.5 19.5c.8-3 2.9-4.6 5.5-4.6s4.7 1.6 5.5 4.6" />
-    <path d="M15.5 5.6a3.2 3.2 0 0 1 0 5.8M17.5 15.2c1.4.6 2.4 2 2.9 4.3" />
-  </I>
-);
-
-/** Payment: a card. */
-export const IconCard = () => (
-  <I>
-    <rect x="3" y="5.5" width="18" height="13" rx="1.8" />
-    <path d="M3 9.5h18M7 15h3" />
-  </I>
-);
-
-/** Free trial: a gift. */
-export const IconGift = () => (
-  <I>
-    <rect x="3.5" y="8.5" width="17" height="4" rx="1" />
-    <path d="M5 12.5v6.5A1.5 1.5 0 0 0 6.5 20.5h11a1.5 1.5 0 0 0 1.5-1.5v-6.5M12 8.5v12" />
-    <path d="M12 8.5S10.8 4 8.5 4a2.2 2.2 0 0 0 0 4.5H12ZM12 8.5S13.2 4 15.5 4a2.2 2.2 0 0 1 0 4.5H12Z" />
-  </I>
-);
+/** The app's verified seal (iconoir badge-check), in Ancular purple, as a chip. */
+export function VerifiedChip() {
+  return (
+    <span className="h5-verified">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M10.521 2.624a2 2 0 0 1 2.958 0l1.02 1.12a2 2 0 0 0 1.572.651l1.514-.07a2 2 0 0 1 2.092 2.09l-.071 1.515a2 2 0 0 0 .651 1.572l1.12 1.02a2 2 0 0 1 0 2.958l-1.12 1.02a2 2 0 0 0-.651 1.572l.07 1.514a2 2 0 0 1-2.09 2.092l-1.515-.071a2 2 0 0 0-1.572.651l-1.02 1.12a2 2 0 0 1-2.958 0l-1.02-1.12a2 2 0 0 0-1.572-.651l-1.514.07a2 2 0 0 1-2.092-2.09l.071-1.515a2 2 0 0 0-.651-1.572l-1.12-1.02a2 2 0 0 1 0-2.958l1.12-1.02a2 2 0 0 0 .651-1.572l-.07-1.514a2 2 0 0 1 2.09-2.092l1.515.071a2 2 0 0 0 1.572-.651l1.02-1.12Z"
+          fill="#7b55ea"
+        />
+        <path d="M9 12l2 2 4-4" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      Verified
+    </span>
+  );
+}

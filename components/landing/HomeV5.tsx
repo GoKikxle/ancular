@@ -4,21 +4,17 @@ import { MarketingHeader } from "@/components/landing/MarketingHeader";
 import { FaqList } from "@/components/marketing/FaqList";
 import { HOME_FAQS } from "@/components/marketing/faqs";
 import { CircleField } from "@/components/landing/CircleField";
-import { BlurWords, EventStory, FaqAsk, MorningAfter, StudioBento } from "@/components/landing/HomeStories";
+import { BlurWords, EventStory, MorningAfter, PrivacyVisual, StudioBento } from "@/components/landing/HomeStories";
 import {
   IconApprove,
   IconAsk,
   IconBin,
   IconBrand,
-  IconCard,
   IconEye,
   IconFaceScan,
-  IconGift,
   IconLive,
   IconLock,
   IconNoCamera,
-  IconPeople,
-  IconPhone,
   IconPhotos,
   IconQr,
   IconSend,
@@ -26,6 +22,7 @@ import {
   IconTicket,
   IconUpload,
   IconVerified,
+  VerifiedChip,
 } from "@/components/landing/icons";
 import { Count, HeroCursor, MotionRoot, Words } from "@/components/landing/motion";
 import { LIMITS, PASS_UPLOADS, PRICES, TRIAL_DAYS, TRIAL_PHOTOS, formatMoney, n, type Currency } from "@/lib/plans";
@@ -94,7 +91,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
               <div className="h5-hero-ui" data-loop="9000">
                 <div className="h5-card h5-invite h5-rise" style={{ animationDelay: ".15s" }}>
                   <p className="h5-k">
-                    Grace Studios <span className="h5-chip">Verified</span>
+                    Grace Studios <VerifiedChip />
                   </p>
                   <p className="h5-card-title">Futurr Tech Fest</p>
                   <p className="h5-k">Thu 12 Mar · ExCeL London</p>
@@ -425,7 +422,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
                 <div className="flex items-start justify-between">
                   <div>
                     <p className="h5-k">
-                      Grace Studios <span className="h5-chip">Verified</span>
+                      Grace Studios <VerifiedChip />
                     </p>
                     <p className="h5-card-title">Futurr Tech Fest · Day 2</p>
                   </div>
@@ -517,28 +514,29 @@ export function HomeV5({ currency }: { currency: Currency }) {
 
         {/* ---------- Privacy ---------- */}
         <section id="privacy" className="h5-wrap h5-sec scroll-mt-24">
-          <div className="h5-privacy" data-m>
-            <div className="h5-privacy-in">
-              <p className="h5-eyebrow">Privacy</p>
-              <h2 className="h5-h2 h5-left">Private by default, not by setting.</h2>
-              <ul className="h5-list">
-                <li className="h5-li-ic">
-                  <IconEye />
-                  <span>Guests only ever see photos they&apos;re in.</span>
-                </li>
-                <li className="h5-li-ic">
-                  <IconNoCamera />
-                  <span>A selfie is used for the search and never stored.</span>
-                </li>
-                <li className="h5-li-ic">
-                  <IconBin />
-                  <span>Face data is deleted after the event.</span>
-                </li>
-                <li className="h5-li-ic">
-                  <IconLock />
-                  <span>Invite-only events, with optional guest approval.</span>
-                </li>
-              </ul>
+          <div className="h5-center" data-m>
+            <p className="h5-eyebrow">Privacy</p>
+            <h2 className="h5-h2">Private by default, not by setting.</h2>
+          </div>
+          <div className="h5-priv">
+            <PrivacyVisual />
+            <div className="h5-priv-points" data-m="kids" data-step="120">
+              {(
+                [
+                  [<IconEye key="i" />, "Guests only ever see photos they're in.", "No public gallery to scroll, and no strangers' photos."],
+                  [<IconNoCamera key="i" />, "A selfie is used for the search and never stored.", "Not by us, and not by AWS, who run the face match."],
+                  [<IconBin key="i" />, "Face data is deleted after the event.", "After 30 days by default, and guests can delete theirs at any time."],
+                  [<IconLock key="i" />, "Invite-only events, with optional guest approval.", "Nobody opens an event without your link, and you can approve each guest."],
+                ] as const
+              ).map(([icon, t, d]) => (
+                <div key={t} className="h5-feat">
+                  {icon}
+                  <div>
+                    <h3 className="h5-feat-t">{t}</h3>
+                    <p className="h5-feat-d">{d}</p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </section>
@@ -590,8 +588,8 @@ export function HomeV5({ currency }: { currency: Currency }) {
 
         {/* ---------- FAQ ---------- */}
         <section id="faq" className="h5-wrap h5-sec scroll-mt-24">
-          <div className="h5-split h5-split-top h5-faq" data-m>
-            <div className="h5-faq-side">
+          <div className="h5-split h5-split-top" data-m>
+            <div>
               <p className="h5-eyebrow">Questions</p>
               <h2 className="h5-h2 h5-left">Good to know.</h2>
               <p className="h5-sub h5-left">
@@ -605,21 +603,8 @@ export function HomeV5({ currency }: { currency: Currency }) {
                 </a>
                 .
               </p>
-              <FaqAsk />
             </div>
-            <FaqList
-              items={HOME_FAQS}
-              icons={[
-                <IconFaceScan key="a" />,
-                <IconPhone key="b" />,
-                <IconEye key="c" />,
-                <IconNoCamera key="d" />,
-                <IconPeople key="e" />,
-                <IconCard key="f" />,
-                <IconGift key="g" />,
-                <IconQr key="h" />,
-              ]}
-            />
+            <FaqList items={HOME_FAQS} />
           </div>
         </section>
 
