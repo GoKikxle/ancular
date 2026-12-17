@@ -98,3 +98,76 @@ export const IconTicket = () => (
     </g>
   </I>
 );
+
+/** Live numbers: a rising line in a frame. */
+export const IconLive = () => (
+  <I>
+    <path d="M4 19.5h16" />
+    <path d="m4.5 15 4-4.5 3.5 3 6-7" />
+    <path d="M15 6.5h3.5V10" />
+  </I>
+);
+
+/** Brand: a palette. */
+export const IconBrand = () => (
+  <I>
+    <path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.9 1.4-1.9-.5-1.2.3-2.4 1.6-2.4h1.6a3.9 3.9 0 0 0 3.9-3.9c0-4.9-3.8-8.8-8.5-8.8Z" />
+    <circle cx="7.8" cy="11" r="1" />
+    <circle cx="10.5" cy="7.5" r="1" />
+    <circle cx="15" cy="8" r="1" />
+  </I>
+);
+
+/** Verified: a scalloped badge with a tick. */
+export const IconVerified = () => (
+  <I>
+    <path d="M12 3.2 14.2 5l2.8-.3.9 2.7 2.4 1.5-.9 2.7.9 2.7-2.4 1.5-.9 2.7-2.8-.3L12 20.8 9.8 19l-2.8.3-.9-2.7-2.4-1.5.9-2.7-.9-2.7 2.4-1.5.9-2.7 2.8.3Z" />
+    <path d="m8.8 12.2 2.2 2.2 4.2-4.6" />
+  </I>
+);
+
+/** Approve: a person with a tick. */
+export const IconApprove = () => (
+  <I>
+    <circle cx="9.5" cy="8" r="3.5" />
+    <path d="M3.5 19.5c.9-3.1 3.2-4.8 6-4.8 1.3 0 2.5.3 3.5 1" />
+    <path d="m15 17.5 2 2 4-4.5" />
+  </I>
+);
+
+/** Only yours: an eye. */
+export const IconEye = () => (
+  <I>
+    <path d="M2.8 12S6 5.5 12 5.5 21.2 12 21.2 12 18 18.5 12 18.5 2.8 12 2.8 12Z" />
+    <circle cx="12" cy="12" r="2.8" />
+  </I>
+);
+
+/** Not stored: a camera with a slash. */
+export const IconNoCamera = () => (
+  <I>
+    <path d="M9 5.5h6l1.5 2h2A1.5 1.5 0 0 1 20 9v7.5" />
+    <path d="M17.5 19H5.5A1.5 1.5 0 0 1 4 17.5V9a1.5 1.5 0 0 1 1.5-1.5h1" />
+    <path d="M10 10.2a3 3 0 0 0 4 4.2" />
+    <path d="m3.5 3.5 17 17" />
+  </I>
+);
+
+/** Deleted: a bin. */
+export const IconBin = () => (
+  <I>
+    <path d="M4.5 6.5h15" />
+    <path d="M9.5 6.5V4.8a.8.8 0 0 1 .8-.8h3.4a.8.8 0 0 1 .8.8v1.7" />
+    <path d="M6.5 6.5 7.3 19a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4l.8-12.5" />
+    <path d="M10.2 10.5v6M13.8 10.5v6" />
+  </I>
+);
+
+/** Invite only: a padlock. */
+export const IconLock = () => (
+  <I>
+    <rect x="5" y="10.5" width="14" height="10" rx="1.8" />
+    <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+    <path d="M12 14.5v2" />
+  </I>
+);

@@ -3712,3 +3712,19 @@ body {
 .h5-chain .h5-ic-t { margin-top: 0; }
 .h5-chain .h5-p { margin-top: 8px; }
 .h5-dark .h5-ic-t .h5-icon { color: #fff; }
+
+/* Circle grids that fill one by one (CircleField canvas); the CSS mask is the fallback */
+.h5-field { position: absolute !important; inset: 0; z-index: 0 !important; pointer-events: none; display: block; }
+.has-field::before { display: none !important; }
+.h5-close > :not(.h5-field) { position: relative; z-index: 1; }
+
+/* Bento: artwork panels share one height on each row; the titles take up the difference */
+@media (min-width: 900px) {
+  .h5-tile-art { height: 360px; min-height: 0; }
+  .h5-tile-t { flex: 1; }
+}
+
+/* Lists: line icons instead of square dots */
+.h5-list li.h5-li-ic { align-items: flex-start; gap: 12px; }
+.h5-list li.h5-li-ic::before { display: none; }
+.h5-li-ic .h5-icon { margin-top: 1px; color: var(--ink5); }

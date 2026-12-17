@@ -3,8 +3,26 @@ import { MarketingFooter } from "@/components/landing/MarketingFooter";
 import { MarketingHeader } from "@/components/landing/MarketingHeader";
 import { FaqList } from "@/components/marketing/FaqList";
 import { HOME_FAQS } from "@/components/marketing/faqs";
+import { CircleField } from "@/components/landing/CircleField";
 import { BlurWords, EventStory, MorningAfter, StudioBento } from "@/components/landing/HomeStories";
-import { IconAsk, IconFaceScan, IconPhotos, IconQr, IconSend, IconShare, IconTicket, IconUpload } from "@/components/landing/icons";
+import {
+  IconApprove,
+  IconAsk,
+  IconBin,
+  IconBrand,
+  IconEye,
+  IconFaceScan,
+  IconLive,
+  IconLock,
+  IconNoCamera,
+  IconPhotos,
+  IconQr,
+  IconSend,
+  IconShare,
+  IconTicket,
+  IconUpload,
+  IconVerified,
+} from "@/components/landing/icons";
 import { Count, HeroCursor, MotionRoot, Words } from "@/components/landing/motion";
 import { LIMITS, PASS_UPLOADS, PRICES, TRIAL_DAYS, TRIAL_PHOTOS, formatMoney, n, type Currency } from "@/lib/plans";
 
@@ -364,10 +382,22 @@ export function HomeV5({ currency }: { currency: Currency }) {
                 colours and a verified badge on every guest page, so the credit comes back to you.
               </p>
               <ul className="h5-list">
-                <li>Live numbers for uploads, guests, matches and saves</li>
-                <li>Your brand on the invite and every guest&apos;s album</li>
-                <li>Verified organiser badge, so guests trust the link</li>
-                <li>Approve guests yourself for private events</li>
+                <li className="h5-li-ic">
+                  <IconLive />
+                  <span>Live numbers for uploads, guests, matches and saves</span>
+                </li>
+                <li className="h5-li-ic">
+                  <IconBrand />
+                  <span>Your brand on the invite and every guest&apos;s album</span>
+                </li>
+                <li className="h5-li-ic">
+                  <IconVerified />
+                  <span>Verified organiser badge, so guests trust the link</span>
+                </li>
+                <li className="h5-li-ic">
+                  <IconApprove />
+                  <span>Approve guests yourself for private events</span>
+                </li>
               </ul>
             </div>
             <div className="h5-canvas h5-canvas-tall grad grad-sage" data-m data-loop="6000" data-loop-soft>
@@ -409,7 +439,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
             <div className="h5-dark-head" data-m>
               <div>
                 <p className="h5-eyebrow h5-eyebrow-light">Festivals, conferences, block parties</p>
-                <h2 className="h5-h2 h5-left">Built for 15,000 guests, not 50.</h2>
+                <h2 className="h5-h2 h5-left">Built for crowds of 15,000, too.</h2>
                 <p className="h5-sub h5-left h5-sub-light">
                   Big crowds only pay off if people join while they&apos;re still there. Ancular gives your team a plan
                   for the night, and tells you when you&apos;ve shot enough.
@@ -445,7 +475,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
               re-uploading.
             </p>
           </div>
-          <div className="h5-canvas h5-canvas-wide grad grad-cream" data-m data-loop="7000">
+          <div className="h5-canvas h5-canvas-wide" data-m data-loop="7000">
             <div className="h5-card h5-lib">
               <aside className="h5-lib-side">
                 <p className="h5-k uppercase tracking-wide">Collections</p>
@@ -528,7 +558,9 @@ export function HomeV5({ currency }: { currency: Currency }) {
               ] as const
             ).map(([size, t, d, v]) => (
               <div key={t} className="h5-who-item">
-                <div className={`h5-who-img h5-who-art h5-who-${v}`} role="img" aria-label={`${size}: ${t}`} />
+                <div className={`h5-who-img h5-who-art h5-who-${v}`} role="img" aria-label={`${size}: ${t}`}>
+                  <CircleField variant={v} />
+                </div>
                 <p className="h5-who-size">{size}</p>
                 <h3 className="h5-who-t">{t}</h3>
                 <p className="h5-p">{d}</p>
@@ -544,10 +576,22 @@ export function HomeV5({ currency }: { currency: Currency }) {
               <p className="h5-eyebrow">Privacy</p>
               <h2 className="h5-h2 h5-left">Private by default, not by setting.</h2>
               <ul className="h5-list">
-                <li>Guests only ever see photos they&apos;re in.</li>
-                <li>A selfie is used for the search and never stored.</li>
-                <li>Face data is deleted after the event.</li>
-                <li>Invite-only events, with optional guest approval.</li>
+                <li className="h5-li-ic">
+                  <IconEye />
+                  <span>Guests only ever see photos they&apos;re in.</span>
+                </li>
+                <li className="h5-li-ic">
+                  <IconNoCamera />
+                  <span>A selfie is used for the search and never stored.</span>
+                </li>
+                <li className="h5-li-ic">
+                  <IconBin />
+                  <span>Face data is deleted after the event.</span>
+                </li>
+                <li className="h5-li-ic">
+                  <IconLock />
+                  <span>Invite-only events, with optional guest approval.</span>
+                </li>
               </ul>
             </div>
           </div>
@@ -623,6 +667,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
         {/* ---------- Closing ---------- */}
         <section className="h5-wrap h5-sec">
           <div className="h5-close grad grad-lilac" data-m>
+            <CircleField variant="close" />
             <h2 className="h5-display h5-display-sm">
               <BlurWords text="Give every guest their photos tonight." />
             </h2>
