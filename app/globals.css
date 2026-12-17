@@ -3791,3 +3791,25 @@ body {
 /* Verified chip: the app's seal, in Ancular purple */
 .h5-verified { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; height: 22px; padding: 0 8px 0 5px; border-radius: 99px; background: #f0ebfd; color: #5b3fb0; font-size: 11.5px; font-weight: 600; vertical-align: middle; }
 .h5-priv-count { white-space: nowrap; }
+
+/* Privacy grid: shapes and frames instead of photos. Purple figure = you; grey figures = other guests. */
+.h5-priv-ph { background: #eef1f8; }
+.h5-tint-sky { background: linear-gradient(160deg, #e3eeff, #d3e2ff); }
+.h5-tint-peach { background: linear-gradient(160deg, #fff0e6, #ffdfcc); }
+.h5-tint-lilac { background: linear-gradient(160deg, #efe9ff, #e0d6ff); }
+.h5-tint-sage { background: linear-gradient(160deg, #eef3ea, #e0eadb); }
+.h5-frame { position: absolute; inset: 9%; border-radius: 6px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.9); display: flex; align-items: flex-end; justify-content: center; gap: 6%; overflow: hidden; }
+.h5-person { position: relative; display: flex; flex-direction: column; align-items: center; width: 34%; }
+.h5-person i { width: 52%; aspect-ratio: 1; border-radius: 99px; background: #b9bec9; }
+.h5-person b { margin-top: 6%; width: 100%; height: 0; padding-bottom: 62%; border-radius: 99px 99px 0 0; background: #b9bec9; }
+.h5-people-1 .h5-person { width: 46%; }
+.h5-people-2 .h5-person { width: 34%; }
+.h5-people-3 .h5-person { width: 27%; }
+.h5-people-3 .h5-person:nth-child(2) { transform: translateY(-8%); }
+.is-yours .h5-person i, .is-yours .h5-person b { background: #7b55ea; }
+.is-other .h5-person:nth-child(2) i, .is-other .h5-person:nth-child(2) b { background: #a9aebb; }
+/* blur the shapes instead of a photo */
+.m-on .h5 [data-in] .is-other .h5-frame { animation: h5-privBlur .6s ease 2s both; }
+.h5 .h5-priv-art .is-other .h5-frame { filter: blur(5px) grayscale(.6); }
+.m-on .h5 .h5-priv-art .is-other .h5-frame { filter: none; }
+@media (min-width: 900px) { .h5-priv-art { padding-bottom: 96px; } .h5-priv-toast { bottom: 28px; right: 7%; } }

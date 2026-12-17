@@ -34,6 +34,7 @@ import { LIMITS, PASS_UPLOADS, PRICES, TRIAL_DAYS, TRIAL_PHOTOS, formatMoney, n,
  * "/" is in pounds; Nigerian visitors get naira at /ng (see proxy.ts).
  */
 
+const V6 = "/landing/v6";
 const HERO_THUMBS = ["tf-1", "tf-2", "tf-3", "tf-4"].map((n) => `/landing/v6/${n}.webp`);
 /** Foreverland Rave: crowd photos for Ada's post and story. */
 const RAVE = ["rv-1", "rv-2", "rv-3", "rv-ring"].map((n) => `/landing/v6/${n}.webp`);
@@ -451,37 +452,81 @@ export function HomeV5({ currency }: { currency: Currency }) {
           </div>
         </section>
 
-        {/* ---------- Big crowds ---------- */}
-        <section id="crowds" className="h5-dark scroll-mt-24">
-          <div className="h5-wrap h5-dark-in">
-            <div className="h5-dark-head" data-m>
-              <div>
-                <p className="h5-eyebrow h5-eyebrow-light">Festivals, conferences, block parties</p>
-                <h2 className="h5-h2 h5-left">Built for crowds of 15,000, too.</h2>
-                <p className="h5-sub h5-left h5-sub-light">
-                  Big crowds only pay off if people join while they&apos;re still there. Ancular gives your team a plan
-                  for the night, and tells you when you&apos;ve shot enough.
+        <StudioBento />
+
+        {/* ---------- Library ---------- */}
+        <section id="library" className="h5-wrap h5-sec scroll-mt-24">
+          <div className="h5-center" data-m>
+            <p className="h5-eyebrow">Photo library</p>
+            <h2 className="h5-h2">Every shoot in one place. Not scattered across Google Drive.</h2>
+            <p className="h5-sub">
+              Keep your work in collections and albums, then send the photos you choose to any event. No exporting, no
+              re-uploading.
+            </p>
+          </div>
+          <div className="h5-canvas h5-canvas-wide" data-m data-loop="7000">
+            <div className="h5-card h5-lib">
+              <aside className="h5-lib-side">
+                <p className="h5-k uppercase tracking-wide">Collections</p>
+                <p className="h5-lib-c h5-lib-on">
+                  <i style={{ background: "#c9b6ff" }} /> Foreverland Rave
                 </p>
-              </div>
-            </div>
-            <div className="h5-trio" data-m="kids" data-step="120">
-              <div>
-                <h3 className="h5-h3">A guide for the night</h3>
-                <p className="h5-p">What to put on the screens, a script for your MC, and print ideas from hand fans to seat cards.</p>
-              </div>
-              <div>
-                <h3 className="h5-h3">A coverage check</h3>
-                <p className="h5-p">Faces found against the crowd you expected, so the back rows aren&apos;t forgotten.</p>
-              </div>
-              <div>
-                <h3 className="h5-h3">Join now, photos later</h3>
-                <p className="h5-p">Guests sign up on the night and get an email the moment their photos are ready.</p>
+                <p className="h5-lib-a">Main stage</p>
+                <p className="h5-lib-a">Photo booth</p>
+                <p className="h5-lib-c">
+                  <i style={{ background: "#f3cf8c" }} /> Tolu &amp; Dami
+                </p>
+                <p className="h5-lib-c">
+                  <i style={{ background: "#bfe6d6" }} /> Futurr Tech Fest
+                </p>
+                <div className="mt-7">
+                  <div className="h5-bar">
+                    <span style={{ width: "36%" }} />
+                  </div>
+                  <p className="h5-k">182 GB of 500 GB</p>
+                </div>
+              </aside>
+              <div className="h5-lib-main">
+                <p className="h5-k">Library › Foreverland Rave</p>
+                <p className="h5-card-title">Foreverland Rave</p>
+                <div className="h5-albums">
+                  {[
+                    ["Main stage", "1,240", `${V6}/festivals-700.webp`],
+                    ["Photo booth", "386", `${V6}/party-700.webp`],
+                    ["Backstage", "212", `/landing/uc/raves-600.webp`],
+                    ["Day 2", "954", `/landing/v3/31236825.webp`],
+                  ].map(([name, count, img]) => (
+                    <div key={name}>
+                      <div className="h5-album" style={{ backgroundImage: `url(${img})` }}>
+                        <i className="h5-album-tick" aria-hidden="true" />
+                      </div>
+                      <p className="h5-card-sm mt-2">{name}</p>
+                      <p className="h5-k">{count} photos</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="h5-lib-bar">
+                  <span>24 selected</span>
+                  <span className="h5-ui-btn h5-ui-btn-light">Add to event</span>
+                </div>
               </div>
             </div>
           </div>
+          <div className="h5-trio h5-trio-light" data-m="kids" data-step="120">
+            <div>
+              <h3 className="h5-h3">Collections and albums</h3>
+              <p className="h5-p">One collection per client, an album per day or set. Covers, names, search and a 30-day Trash.</p>
+            </div>
+            <div>
+              <h3 className="h5-h3">Add to any event</h3>
+              <p className="h5-p">Pick the best shots and add them to an event. Faces are found as they land.</p>
+            </div>
+            <div>
+              <h3 className="h5-h3">Room to grow</h3>
+              <p className="h5-p">500 GB on Pro, 1 TB on Premium, 3 TB on Enterprise. Event copies don&apos;t use extra space.</p>
+            </div>
+          </div>
         </section>
-
-        <StudioBento />
 
         {/* ---------- Who it's for ---------- */}
         <section className="h5-wrap h5-sec">

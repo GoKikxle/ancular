@@ -378,8 +378,18 @@ export function BlurWords({ text }: { text: string }) {
 }
 
 /* ---------------------------------------------------------------- Privacy */
-const PRIV_PHOTOS = ["tf-5", "tf-1", "tf-6", "tf-2", "tf-7", "tf-3", "tf-8", "tf-9", "tf-4"].map((n) => `/landing/v6/${n}.webp`);
-const YOURS = new Set([1, 5, 8]);
+/** Nine framed tiles: the guest (one purple figure) in three of them, other people in the rest. */
+const PRIV_TILES: { yours: boolean; people: number; tint: string }[] = [
+  { yours: false, people: 3, tint: "sky" },
+  { yours: true, people: 1, tint: "peach" },
+  { yours: false, people: 2, tint: "lilac" },
+  { yours: false, people: 1, tint: "sage" },
+  { yours: false, people: 3, tint: "peach" },
+  { yours: true, people: 1, tint: "sky" },
+  { yours: false, people: 2, tint: "sky" },
+  { yours: false, people: 3, tint: "lilac" },
+  { yours: true, people: 1, tint: "lilac" },
+];
 
 /** A guest's view: everyone else's photos blur and lock, theirs stay. Then the selfie is deleted. */
 export function PrivacyVisual() {
@@ -394,10 +404,16 @@ export function PrivacyVisual() {
           <span className="h5-chip h5-priv-count">3 of 9 are yours</span>
         </div>
         <div className="h5-priv-grid">
-          {PRIV_PHOTOS.map((src, i) => (
-            <div key={src} className={`h5-priv-ph ${YOURS.has(i) ? "is-yours" : "is-other"}`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt="" loading="lazy" />
+          {PRIV_TILES.map((t, i) => (
+            <div key={i} className={`h5-priv-ph h5-tint-${t.tint} ${t.yours ? "is-yours" : "is-other"}`}>
+              <div className={`h5-frame h5-people-${t.people}`} aria-hidden="true">
+                {Array.from({ length: t.people }, (_, k) => (
+                  <span key={k} className="h5-person">
+                    <i />
+                    <b />
+                  </span>
+                ))}
+              </div>
               <i className="h5-priv-mark" aria-hidden="true" />
             </div>
           ))}
