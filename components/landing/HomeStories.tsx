@@ -381,8 +381,9 @@ export function BlurWords({ text }: { text: string }) {
 const ROWS: [string, string, string, string][] = [
   ["Who sees what", "Only the photos they're in", "Everyone sees every photo", "Whatever someone sends them"],
   ["Finding yourself", "One selfie, in seconds", "Scroll through thousands", "Ask around and wait"],
-  ["Who can open it", "Invite only, approve each guest", "Anyone with the link", "Whoever's nearby, one by one"],
+  ["Anyone with the link", "Can join, but sees only the photos they're in", "Sees every photo in the folder", "No link, only people nearby"],
   ["At a big event", "One QR code for thousands", "One giant folder", "Apple devices in the room only"],
+  ["Children and teens", "Adults only. Parents search for their children.", "Every child in every photo, open to the link", "No control once a photo is sent"],
 ];
 
 const Yes = () => (
