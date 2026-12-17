@@ -35,6 +35,8 @@ const COLUMNS: { title: string; items: Item[] }[] = [
       { label: "Pricing", href: "/pricing" },
       { label: "Questions", href: "/#faq" },
       { label: "Pricing questions", href: "/pricing#faq" },
+      { label: "Sign in", href: "/login" },
+      { label: "Start free", href: "/signup" },
     ],
   },
   {
@@ -42,8 +44,9 @@ const COLUMNS: { title: string; items: Item[] }[] = [
     items: [
       { label: "Email us", href: "mailto:hello@ancular.com" },
       { label: "Talk to us", href: "mailto:hello@ancular.com?subject=Ancular%20for%20our%20events" },
-      { label: "Sign in", href: "/login" },
-      { label: "Start free", href: "/signup" },
+      { label: "Instagram", href: "https://www.instagram.com/ancularapp/" },
+      { label: "X", href: "https://x.com/ancularapp" },
+      { label: "LinkedIn", href: "https://www.linkedin.com/company/ancular" },
     ],
   },
 ];
@@ -53,6 +56,10 @@ function FootLink({ item }: { item: Item }) {
     <Link href={item.href} className="ft-link">
       {item.label}
     </Link>
+  ) : item.href.startsWith("http") ? (
+    <a href={item.href} className="ft-link" target="_blank" rel="noopener noreferrer">
+      {item.label}
+    </a>
   ) : (
     <a href={item.href} className="ft-link">
       {item.label}

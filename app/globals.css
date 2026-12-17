@@ -3807,3 +3807,6 @@ body {
 @media (min-width: 900px) { .ft-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 4.4fr); gap: 32px; } }
 .ft-cols { margin-top: 0 !important; }
 .ft-about { margin-top: 72px !important; }
+
+/* Footer stays white */
+.ft { background: #fff; }
