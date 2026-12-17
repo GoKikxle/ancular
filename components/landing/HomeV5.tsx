@@ -35,7 +35,8 @@ import { LIMITS, PASS_UPLOADS, PRICES, TRIAL_DAYS, TRIAL_PHOTOS, formatMoney, n,
  */
 
 const HERO_THUMBS = ["tf-1", "tf-2", "tf-3", "tf-4"].map((n) => `/landing/v6/${n}.webp`);
-const THUMBS = ["/landing/hero/32333369.webp", "/landing/hero/32333364.webp", "/landing/hero/32333376.webp", "/landing/hero/32333372.webp"];
+/** Foreverland Rave: crowd photos for Ada's post and story. */
+const RAVE = ["rv-1", "rv-2", "rv-3", "rv-ring"].map((n) => `/landing/v6/${n}.webp`);
 
 function Check() {
   return (
@@ -110,7 +111,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
                 </div>
                 <div className="h5-card h5-toast h5-rise h5-toast-in" style={{ animationDelay: "3.3s" }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="h5-toast-av" src="/landing/hero/selfie.webp" alt="" />
+                  <img className="h5-toast-av" src="/landing/v6/ada.webp" alt="" />
                   <div>
                     <p className="h5-toast-t">Ada shared 6 photos</p>
                     <p className="h5-k">Tagged @futurrtechfest · 9:48 PM</p>
@@ -286,7 +287,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
                   found 38 photos of me before I even got home 😭 @foreverlandrave you lot are not serious
                 </p>
                 <div className="h5-post-imgs">
-                  {THUMBS.slice(0, 3).map((t) => (
+                  {RAVE.slice(0, 3).map((t) => (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img key={t} src={t} alt="" />
                   ))}
@@ -329,7 +330,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
               <div className="h5-card h5-story" style={{ gridArea: "e" }}>
                 <div className="h5-story-ring">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={THUMBS[3]} alt="" />
+                  <img src={RAVE[3]} alt="" />
                 </div>
                 <div>
                   <p className="h5-card-sm">Shared to stories</p>
