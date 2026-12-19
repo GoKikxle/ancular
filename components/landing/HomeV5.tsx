@@ -33,7 +33,7 @@ import { LIMITS, PASS_UPLOADS, PRICES, TRIAL_DAYS, TRIAL_PHOTOS, formatMoney, n,
  */
 
 const V6 = "/landing/v6";
-/** Foreverland Rave: crowd photos for Ada's post and story. */
+/** Foreverland Rave: crowd photos for Daniel's post and story. */
 const RAVE = ["rv2-1", "rv2-2", "rv2-3", "rv-ring"].map((n) => `/landing/v6/${n}.webp`);
 
 function Check() {
@@ -249,10 +249,10 @@ export function HomeV5({ currency }: { currency: Currency }) {
             <div className="h5-ripple-grid">
               <div className="h5-card h5-post" style={{ gridArea: "a" }}>
                 <div className="h5-post-head">
-                  <span className="h5-avatar h5-av-1">A</span>
+                  <span className="h5-avatar h5-av-1">D</span>
                   <div>
-                    <p className="h5-card-sm">Ada O.</p>
-                    <p className="h5-k">@ada.o · 11:02 PM</p>
+                    <p className="h5-card-sm">Daniel O.</p>
+                    <p className="h5-k">@daniel.o · 11:02 PM</p>
                   </div>
                 </div>
                 <p className="h5-post-body">
