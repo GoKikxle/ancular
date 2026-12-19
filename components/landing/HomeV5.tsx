@@ -34,7 +34,7 @@ import { LIMITS, PASS_UPLOADS, PRICES, TRIAL_DAYS, TRIAL_PHOTOS, formatMoney, n,
 
 const V6 = "/landing/v6";
 /** Foreverland Rave: crowd photos for Daniel's post and story. */
-const RAVE = ["rv2-1", "rv2-2", "rv2-3", "rv-ring"].map((n) => `/landing/v6/${n}.webp`);
+const RAVE = ["rv2-1", "rv2-2", "rv2-3"].map((n) => `/landing/v6/${n}.webp`);
 
 function Check() {
   return (
@@ -265,9 +265,18 @@ export function HomeV5({ currency }: { currency: Currency }) {
                   ))}
                 </div>
                 <p className="h5-post-meta">
-                  <span>♥ 1.2k</span>
-                  <span>↻ 214</span>
-                  <span>💬 86</span>
+                  <span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4h5a7 7 0 0 1 0 14h-1.8L8.4 21.1c-.6.4-1.4 0-1.4-.7v-2.9A7 7 0 0 1 9.5 4Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /></svg>
+                    86
+                  </span>
+                  <span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.5V17a2 2 0 0 0 2 2h6.5M2 12.5l3-3 3 3M19 14.5V7a2 2 0 0 0-2-2h-6.5M22 11.5l-3 3-3-3" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    214
+                  </span>
+                  <span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-8.3-4.6-8.3-10.6A4.7 4.7 0 0 1 12 6.8a4.7 4.7 0 0 1 8.3 2.9c0 6-8.3 10.6-8.3 10.6Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /></svg>
+                    1.2K
+                  </span>
                 </p>
               </div>
 
@@ -302,7 +311,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
               <div className="h5-card h5-story" style={{ gridArea: "e" }}>
                 <div className="h5-story-ring">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={RAVE[3]} alt="" />
+                  <img src={RAVE[1]} alt="" />
                 </div>
                 <div>
                   <p className="h5-card-sm">Shared to stories</p>
