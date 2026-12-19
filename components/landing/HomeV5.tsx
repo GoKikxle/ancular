@@ -5,6 +5,7 @@ import { FaqList } from "@/components/marketing/FaqList";
 import { HOME_FAQS } from "@/components/marketing/faqs";
 import { CircleField } from "@/components/landing/CircleField";
 import { CameraTile, LockTile, ShapeTile } from "@/components/landing/HeroTiles";
+import { ChatPhone } from "@/components/landing/ChatPhone";
 import { BlurWords, EventStory, MorningAfter, PrivacyTable, StudioBento } from "@/components/landing/HomeStories";
 import {
   IconApprove,
@@ -21,7 +22,7 @@ import {
   IconVerified,
   VerifiedChip,
 } from "@/components/landing/icons";
-import { Count, HeroCursor, MotionRoot, Words } from "@/components/landing/motion";
+import { Count, MotionRoot, Words } from "@/components/landing/motion";
 import { LIMITS, PASS_UPLOADS, PRICES, TRIAL_DAYS, TRIAL_PHOTOS, formatMoney, n, type Currency } from "@/lib/plans";
 
 /**
@@ -32,7 +33,6 @@ import { LIMITS, PASS_UPLOADS, PRICES, TRIAL_DAYS, TRIAL_PHOTOS, formatMoney, n,
  */
 
 const V6 = "/landing/v6";
-const HERO_THUMBS = ["tf-1", "tf-2", "tf-3", "tf-4"].map((n) => `/landing/v6/${n}.webp`);
 /** Foreverland Rave: crowd photos for Ada's post and story. */
 const RAVE = ["rv-1", "rv-2", "rv-3", "rv-ring"].map((n) => `/landing/v6/${n}.webp`);
 
@@ -89,37 +89,8 @@ export function HomeV5({ currency }: { currency: Currency }) {
           </div>
 
           <div className="h5-wrap">
-            <div className="h5-canvas h5-canvas-hero grad grad-sky">
-              <div className="h5-hero-ui" data-loop="9000">
-                <div className="h5-card h5-invite h5-rise" style={{ animationDelay: ".15s" }}>
-                  <p className="h5-k">
-                    Grace Studios <VerifiedChip />
-                  </p>
-                  <p className="h5-card-title">Futurr Tech Fest</p>
-                  <p className="h5-k">Thu 12 Mar · ExCeL London</p>
-                  <span className="h5-ui-btn">Find my photos</span>
-                </div>
-                <div className="h5-card h5-result h5-rise" style={{ animationDelay: "1.7s" }}>
-                  <p className="h5-k">Your photos</p>
-                  <p className="h5-card-title">38 photos of you</p>
-                  <div className="h5-thumbs">
-                    {HERO_THUMBS.map((t) => (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img key={t} src={t} alt="" />
-                    ))}
-                  </div>
-                  <span className="h5-ui-btn">Save all 38</span>
-                </div>
-                <div className="h5-card h5-toast h5-rise h5-toast-in" style={{ animationDelay: "3.3s" }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="h5-toast-av" src="/landing/v6/ada.webp" alt="" />
-                  <div>
-                    <p className="h5-toast-t">Ada shared 6 photos</p>
-                    <p className="h5-k">Tagged @futurrtechfest · 9:48 PM</p>
-                  </div>
-                </div>
-                <HeroCursor />
-              </div>
+            <div className="h5-canvas h5-canvas-hero h5-canvas-chat grad grad-sky">
+              <ChatPhone />
             </div>
           </div>
         </section>
