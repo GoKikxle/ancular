@@ -34,7 +34,7 @@ import { LIMITS, PASS_UPLOADS, PRICES, TRIAL_DAYS, TRIAL_PHOTOS, formatMoney, n,
 
 const V6 = "/landing/v6";
 /** Foreverland Rave: crowd photos for Ada's post and story. */
-const RAVE = ["rv-1", "rv-2", "rv-3", "rv-ring"].map((n) => `/landing/v6/${n}.webp`);
+const RAVE = ["rv2-1", "rv2-2", "rv2-3", "rv-ring"].map((n) => `/landing/v6/${n}.webp`);
 
 function Check() {
   return (
