@@ -3910,3 +3910,5 @@ body {
 .mf-row { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .mf-row a { height: 40px; display: grid; place-items: center; border-radius: 10px; background: #f5f5f5; font-weight: 500; }
 .mf-row a:hover, .mf-addr button:hover { filter: brightness(.95); }
+.mf-app { margin-top: 10px; display: block; text-align: center; font-size: 13px; color: #6b6b6b; text-decoration: underline; text-underline-offset: 3px; }
+.mf-app:hover { color: #111; }

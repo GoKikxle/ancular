@@ -1,19 +1,21 @@
 "use client";
 
 /**
- * Makes every mailto: link on the site work, even when the visitor has no default email app
- * (common for Gmail/Outlook-in-the-browser users and in-app browsers). The click still tries the
- * email app first. If the page keeps focus for a moment afterwards, nothing opened, so we show a
- * small panel with the address, a Copy button, and Gmail / Outlook compose links, prefilled.
+ * Makes every mailto: link on the site work, even when the visitor has no default email app.
+ * Laptops/desktops (fine pointer + hover): the click opens a small panel straight away with Gmail,
+ * Outlook, "Email app" (the original mailto) and Copy, because desktop browsers often swallow
+ * mailto: (an "Open Mail?" prompt, or an unconfigured Mail app) and we can't tell.
+ * Phones: the click goes to the email app as normal; if the page keeps focus for a moment
+ * afterwards, nothing opened, so we show the same panel.
  */
 import { useEffect, useState } from "react";
 
-type Mail = { to: string; subject: string; body: string };
+type Mail = { to: string; subject: string; body: string; href: string };
 
 function parse(href: string): Mail {
   const [addr, query = ""] = href.replace(/^mailto:/i, "").split("?");
   const q = new URLSearchParams(query);
-  return { to: decodeURIComponent(addr), subject: q.get("subject") ?? "", body: q.get("body") ?? "" };
+  return { to: decodeURIComponent(addr), subject: q.get("subject") ?? "", body: q.get("body") ?? "", href };
 }
 
 export function MailtoFallback() {
@@ -32,8 +34,14 @@ export function MailtoFallback() {
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element | null)?.closest?.('a[href^="mailto:"]') as HTMLAnchorElement | null;
-      if (!a) return;
+      if (!a || a.hasAttribute("data-mf-skip")) return;
       const m = parse(a.getAttribute("href") ?? "");
+      if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        e.preventDefault();
+        setCopied(false);
+        setMail(m);
+        return;
+      }
       left = false;
       window.clearTimeout(timer);
       window.addEventListener("blur", markLeft, { once: true });
@@ -82,7 +90,7 @@ export function MailtoFallback() {
           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
         </button>
         <p id="mf-title" className="mf-t">Email us</p>
-        <p className="mf-d">No email app opened? Use one of these instead.</p>
+        <p className="mf-d">Write to us from whichever email you use.</p>
         <div className="mf-addr">
           <span>{mail.to}</span>
           <button type="button" onClick={copy}>{copied ? "Copied" : "Copy"}</button>
@@ -91,6 +99,7 @@ export function MailtoFallback() {
           <a href={gmail} target="_blank" rel="noopener noreferrer" onClick={() => setMail(null)}>Open in Gmail</a>
           <a href={outlook} target="_blank" rel="noopener noreferrer" onClick={() => setMail(null)}>Open in Outlook</a>
         </div>
+        <a className="mf-app" href={mail.href} data-mf-skip onClick={() => setMail(null)}>Open my email app</a>
       </div>
     </div>
   );
