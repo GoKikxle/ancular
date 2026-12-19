@@ -65,7 +65,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
               Give your guests <CameraTile /> the gift of <ShapeTile /> their own photos <LockTile />
             </h1>
             <p className="h5-lead">
-              One selfie finds every photo they&apos;re in. Only theirs.
+              Guests see only their own photos. Selfies aren&apos;t stored.
             </p>
             <div className="h5-ctas">
               <Link href="/signup" className="h5-btn h5-btn-ink">
