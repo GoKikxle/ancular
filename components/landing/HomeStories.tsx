@@ -8,8 +8,7 @@
 
 import { LogoMark } from "@/components/brand/Logo";
 
-const T = "/landing/hero";
-const THUMBS = ["32333369", "32333364", "32333376", "32333372"].map((id) => `${T}/${id}.webp`);
+const THUMBS = ["jl-1", "jl-2", "jl-3", "jl-4"].map((id) => `/landing/v6/${id}.webp`);
 
 /* ---------------------------------------------------------------- The morning after */
 export function MorningAfter() {
@@ -29,7 +28,7 @@ export function MorningAfter() {
               <div className="h5-bubble">
                 Hi all! Photos from Saturday 📸
                 <span className="h5-file">
-                  <b>Tolu-Dami-ALL.zip</b> 4,212 files · 18.6 GB
+                  <b>Jane-Lucky-ALL.zip</b> 4,212 files · 18.6 GB
                 </span>
               </div>
               <div className="h5-bubble h5-bubble-in">which folder am I in? 😩</div>
@@ -46,7 +45,7 @@ export function MorningAfter() {
           <p className="h5-vs-label h5-vs-label-on">Ancular</p>
           <div className="h5-canvas h5-vs-canvas grad grad-sky">
             <div className="h5-card h5-vs-result">
-              <p className="h5-k">Tolu &amp; Dami&apos;s wedding</p>
+              <p className="h5-k">Jane &amp; Lucky&apos;s wedding</p>
               <p className="h5-card-title">38 photos of you</p>
               <div className="h5-thumbs h5-vs-thumbs">
                 {THUMBS.map((t) => (
