@@ -3878,3 +3878,9 @@ body {
 .cp-home { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); width: 95px; height: 3px; border-radius: 999px; background: rgba(0,0,0,.2); z-index: 2; }
 @media (max-width: 420px) { .h5-canvas-chat { padding: 40px 10px; } .cp { height: 680px; } }
 @media (prefers-reduced-motion: reduce) { .cp-row, .cp-bub, .cp-card, .cp-typing { animation: none !important; grid-template-rows: 1fr; opacity: 1; } }
+
+/* ---- No drop shadows on mockups (19 Dec): hairline outline only ---- */
+.h5 .h5-card, .h5-card { box-shadow: 0 0 0 1px rgba(0,0,0,.08) !important; }
+.h5-card.h5-core { box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 0 0 10px rgba(255,255,255,.45), 0 0 0 22px rgba(255,255,255,.22) !important; }
+.cp { box-shadow: 0 0 0 1px rgba(0,0,0,.11); }
+.cp-plus, .cp-input { box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
