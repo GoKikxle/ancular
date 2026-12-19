@@ -103,7 +103,7 @@ export function ChatPhone() {
 
         <div className="cp-head" aria-hidden="true">
           <span className="cp-back">
-            <svg width="10" height="17" viewBox="0 0 10 17"><path d="M8.5 1.5 1.5 8.5l7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
             <span className="cp-badge">12</span>
           </span>
           <span className="cp-id">
@@ -113,7 +113,7 @@ export function ChatPhone() {
             </span>
           </span>
           <span className="cp-call">
-            <svg width="22" height="15" viewBox="0 0 22 15"><rect x="1" y="1.5" width="13.5" height="12" rx="3" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="m15 6 5.2-3.2c.4-.2.8 0 .8.4v8.6c0 .4-.4.6-.8.4L15 9" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>
+            <svg width="26" height="17" viewBox="0 0 26 17"><rect x="1" y="1.5" width="16" height="14" rx="3.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="m18 6.2 6-3.6c.5-.3 1 0 1 .5v10.8c0 .5-.5.8-1 .5l-6-3.6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
           </span>
         </div>
 
