@@ -6,7 +6,6 @@ const NAV = [
   { href: "#teams", label: "Teams" },
   { href: "#privacy", label: "Privacy" },
   { href: "/pricing", label: "Pricing" },
-  { href: "#faq", label: "Questions" },
 ];
 
 /**
