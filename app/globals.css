@@ -3818,9 +3818,6 @@ body {
 .h5::before, .h5::after { display: none !important; }
 
 /* ---- Hero: headline with animated tiles between the words ---- */
-.h5-pill { display: inline-flex; align-items: center; gap: 10px; height: 36px; padding: 0 14px 0 4px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); font-size: 14.5px; color: var(--ink5); margin-bottom: 32px; transition: box-shadow .2s ease; }
-.h5-pill:hover { box-shadow: inset 0 0 0 1px rgba(0,0,0,.22); }
-.h5-pill-new { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 7px; background: #f1f1f1; font: 500 11.5px/1 "Geist Mono Variable", ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; }
 .ht { display: inline-flex; align-items: center; justify-content: center; vertical-align: -0.1em; height: 0.86em; width: 1.05em; border-radius: 0.2em; background: #f2f2f2; margin: 0 0.04em; overflow: hidden; }
 .ht img { height: 100%; width: 100%; object-fit: contain; display: block; }
 .ht-shape img { height: 80%; width: 80%; }
@@ -3889,3 +3886,13 @@ body {
 .h5-post-meta { gap: 28px; font-size: 13px; line-height: 16px; color: #536471; }
 .h5-post-meta span { display: inline-flex; align-items: center; gap: 4px; }
 .h5-post-meta svg { width: 18.75px; height: 18.75px; flex: none; }
+
+/* Hero badge: two pills joined by a gooey neck (19 Dec) */
+.h5-pill { --pill: #efefef; display: inline-flex; align-items: center; height: 40px; margin-bottom: 32px; color: var(--ink5); }
+.h5-pill-a, .h5-pill-b { height: 40px; display: inline-flex; align-items: center; background: var(--pill); border-radius: 12px; transition: background .2s ease; }
+.h5-pill-a { padding: 0 14px; font: 500 13px/1 "Geist Mono Variable", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
+.h5-pill-b { gap: 8px; padding: 0 16px; font-size: 14.5px; }
+.h5-pill-neck { width: 14px; height: 40px; fill: var(--pill); margin: 0 -1px; transition: fill .2s ease; }
+.h5-pill:hover { --pill: #e6e6e6; }
+.h5-pill-b svg { transition: transform .2s ease; }
+.h5-pill:hover .h5-pill-b svg { transform: translateX(2px); }
