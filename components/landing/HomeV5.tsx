@@ -63,7 +63,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
                 <path d="M-1 12C4 12 4.5 17.6 7 17.6S10 12 15 12V28C10 28 9.5 22.4 7 22.4S4 28-1 28Z" />
               </svg>
               <span className="h5-pill-b">
-                Teams for studios
+                Teams for studios and organisations
                 <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </span>
             </a>

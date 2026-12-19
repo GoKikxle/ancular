@@ -89,6 +89,7 @@ export function Plans({
     name: string;
     Icon: () => React.ReactElement;
     badge?: string;
+    highlight?: boolean;
     for: string;
     price: string;
     unit: string;
@@ -116,7 +117,7 @@ export function Plans({
       id: "pro",
       name: "Pro",
       Icon: IconPro,
-      badge: "Photographers",
+      highlight: true,
       for: "Solo photographers and regular hosts.",
       price: money(price.pro[interval]),
       unit: per,
@@ -137,7 +138,7 @@ export function Plans({
       id: "premium",
       name: "Premium",
       Icon: IconPremium,
-      for: "Studios and busy photographers.",
+      for: "Studios and big teams.",
       price: money(price.premium[interval]),
       unit: per,
       note:
@@ -212,14 +213,14 @@ export function Plans({
       </div>
 
       <ul className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4" role="listbox" aria-label="Plans">
-        {plans.map(({ id, name, Icon, badge, for: who, price: p, unit, note, points, cta }) => {
+        {plans.map(({ id, name, Icon, badge, highlight, for: who, price: p, unit, note, points, cta }) => {
           const active = selected === id;
           const checkout = (id === "pro" || id === "premium") && signedIn && billingOn;
           return (
             <li key={id}>
               <div
                 className="pc-card h-full"
-                data-highlight={!!badge}
+                data-highlight={!!(highlight || badge)}
                 data-selected={active}
                 role="option"
                 aria-selected={active}
@@ -263,7 +264,7 @@ export function Plans({
                     {checkout ? (
                       <button
                         type="button"
-                        className={`btn btn-pill w-full ${active || badge ? "btn-primary" : "btn-quiet"}`}
+                        className={`btn btn-pill w-full ${active || highlight || badge ? "btn-primary" : "btn-quiet"}`}
                         disabled={busy !== null}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -276,7 +277,7 @@ export function Plans({
                     ) : (
                       <Link
                         href={hrefFor(id)}
-                        className={`btn btn-pill w-full ${active || badge ? "btn-primary" : "btn-quiet"}`}
+                        className={`btn btn-pill w-full ${active || highlight || badge ? "btn-primary" : "btn-quiet"}`}
                         onClick={(e) => {
                           e.stopPropagation();
                           setSelected(id);
