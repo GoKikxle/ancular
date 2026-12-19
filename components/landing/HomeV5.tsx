@@ -449,7 +449,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
               <aside className="h5-lib-side">
                 <p className="h5-k uppercase tracking-wide">Collections</p>
                 <p className="h5-lib-c h5-lib-on">
-                  <i style={{ background: "#c9b6ff" }} /> Foreverland Rave
+                  <i style={{ background: "#c9b6ff" }} /> Greater Worship 26
                 </p>
                 <p className="h5-lib-a">Main stage</p>
                 <p className="h5-lib-a">Photo booth</p>
@@ -467,14 +467,14 @@ export function HomeV5({ currency }: { currency: Currency }) {
                 </div>
               </aside>
               <div className="h5-lib-main">
-                <p className="h5-k">Library › Foreverland Rave</p>
-                <p className="h5-card-title">Foreverland Rave</p>
+                <p className="h5-k">Library › Greater Worship 26</p>
+                <p className="h5-card-title">Greater Worship 26</p>
                 <div className="h5-albums">
                   {[
-                    ["Main stage", "1,240", `${V6}/festivals-700.webp`],
-                    ["Photo booth", "386", `${V6}/party-700.webp`],
-                    ["Backstage", "212", `/landing/uc/raves-600.webp`],
-                    ["Day 2", "954", `/landing/v3/31236825.webp`],
+                    ["Main stage", "1,240", `${V6}/gw-1.webp`],
+                    ["Photo booth", "386", `${V6}/gw-2.webp`],
+                    ["Backstage", "212", `${V6}/gw-3.webp`],
+                    ["Day 2", "954", `${V6}/gw-4.webp`],
                   ].map(([name, count, img]) => (
                     <div key={name}>
                       <div className="h5-album" style={{ backgroundImage: `url(${img})` }}>
