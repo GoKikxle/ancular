@@ -3835,9 +3835,9 @@ body {
 .cp-status { background: rgba(247,247,247,.92); }
 .cp-head { position: absolute; top: 52px; left: 0; right: 0; height: 82px; z-index: 2; background: rgba(247,247,247,.92); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: inset 0 -0.5px 0 rgba(0,0,0,.22); }
 .cp-status { -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
-.cp-back { position: absolute; left: 10px; top: 14px; display: inline-flex; align-items: center; gap: 4px; color: #007aff; }
-.cp-badge { min-width: 22px; height: 20px; padding: 0 6px; border-radius: 10px; background: #007aff; color: #fff; font-size: 13px; font-weight: 600; line-height: 20px; text-align: center; }
-.cp-call { position: absolute; right: 16px; top: 15px; color: #007aff; display: inline-flex; }
+.cp-back { position: absolute; left: 10px; top: 14px; display: inline-flex; align-items: center; gap: 4px; color: #7b55ea; }
+.cp-badge { min-width: 22px; height: 20px; padding: 0 6px; border-radius: 10px; background: #7b55ea; color: #fff; font-size: 13px; font-weight: 600; line-height: 20px; text-align: center; }
+.cp-call { position: absolute; right: 16px; top: 15px; color: #7b55ea; display: inline-flex; }
 .cp-id { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .cp-av { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(180deg, #a5abb8 0%, #858a96 100%); color: #fff; font-size: 21px; font-weight: 500; letter-spacing: .01em; }
 .cp-name { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 400; line-height: 14px; color: #000; }
@@ -3853,7 +3853,7 @@ body {
 .cp-row-in .cp-grow { align-items: flex-start; }
 @keyframes cp-in { from { grid-template-rows: 0fr; opacity: 0; } 40% { opacity: 0; } to { grid-template-rows: 1fr; opacity: 1; } }
 .cp-bub { position: relative; max-width: 78%; padding: 10px 14px; border-radius: 24px; font-size: 17px; line-height: 21px; animation: cp-pop .45s cubic-bezier(.2,.8,.2,1); }
-.cp-bub-out { background: #009dff; color: #fff; transform-origin: right bottom; }
+.cp-bub-out { background: #7b55ea; color: #fff; transform-origin: right bottom; }
 .cp-bub-in { background: #e9e9e9; color: #000; transform-origin: left bottom; }
 .cp-bub::after { content: ""; position: absolute; bottom: 0; width: 16px; height: 18px; background: inherit; }
 .cp-bub-out::after { right: -5px; clip-path: path("M0 0 C1 9 6 15 16 18 C9 18 3 17 0 14 Z"); }

@@ -14,17 +14,16 @@ type Msg =
   | { id: string; kind: "typing" };
 
 const SCRIPT: { at: number; add?: Msg; drop?: string; read?: boolean }[] = [
-  { at: 500, add: { id: "m1", kind: "out", text: "Hi! Are today’s photos up yet?" } },
-  { at: 1300, read: true },
-  { at: 1500, add: { id: "t1", kind: "typing" } },
-  { at: 2900, drop: "t1", add: { id: "m2", kind: "in", text: "Yes! Tap the link and take one selfie. You’ll only see the photos you’re in." } },
-  { at: 3500, add: { id: "t2", kind: "typing" } },
-  { at: 4500, drop: "t2", add: { id: "card", kind: "card" } },
-  { at: 6600, add: { id: "m3", kind: "out", text: "Found 38 of me in seconds 😍" } },
-  { at: 7400, add: { id: "t3", kind: "typing" } },
-  { at: 8600, drop: "t3", add: { id: "m4", kind: "in", text: "Only you can see them. Post your faves and tag us!" } },
+  { at: 400, add: { id: "t1", kind: "typing" } },
+  { at: 1600, drop: "t1", add: { id: "m1", kind: "in", text: "Thank you for coming to TedXLondon! 💛 We loved having you. Here are your photos from Day 1." } },
+  { at: 2500, add: { id: "card", kind: "card" } },
+  { at: 4200, add: { id: "m2", kind: "out", text: "Aww, thank you! Let me check it out 🙌" } },
+  { at: 4800, read: true },
+  { at: 6600, add: { id: "m3", kind: "out", text: "I found my photos instantly. This means so much, a memory I’ll keep of TedX." } },
+  { at: 8400, add: { id: "m4", kind: "out", text: "Please let me know when early bird tickets for the next event go live!" } },
+  { at: 9000, read: true },
 ];
-const LOOP_MS = 12500;
+const LOOP_MS = 13500;
 const FINAL: Msg[] = SCRIPT.reduce<Msg[]>((acc, s) => {
   let next = s.drop ? acc.filter((m) => m.id !== s.drop) : acc;
   if (s.add) next = [...next, s.add];
@@ -57,6 +56,7 @@ export function ChatPhone() {
         timers.push(
           window.setTimeout(() => {
             if (s.read) setRead(true);
+            else if (s.add?.kind === "out") setRead(false);
             setMsgs((cur) => {
               let next = s.drop ? cur.filter((m) => m.id !== s.drop) : cur;
               if (s.add) next = [...next, s.add];
@@ -90,7 +90,7 @@ export function ChatPhone() {
   const lastOut = [...msgs].reverse().find((m) => m.kind === "out")?.id;
 
   return (
-    <div className="cp" ref={ref} aria-label="A guest messages the host and gets a private link to their photos" role="img">
+    <div className="cp" ref={ref} aria-label="The host thanks a guest and sends a private link to their photos; the guest replies" role="img">
       <div className="cp-canvas">
         <div className="cp-status" aria-hidden="true">
           <span>9:41</span>
