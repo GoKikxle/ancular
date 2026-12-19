@@ -451,8 +451,8 @@ export function HomeV5({ currency }: { currency: Currency }) {
                 <p className="h5-lib-c h5-lib-on">
                   <i style={{ background: "#c9b6ff" }} /> Greater Worship 26
                 </p>
-                <p className="h5-lib-a">Main stage</p>
-                <p className="h5-lib-a">Photo booth</p>
+                <p className="h5-lib-a">Auditorium</p>
+                <p className="h5-lib-a">Youth area</p>
                 <p className="h5-lib-c">
                   <i style={{ background: "#f3cf8c" }} /> Tolu &amp; Dami
                 </p>
@@ -471,10 +471,10 @@ export function HomeV5({ currency }: { currency: Currency }) {
                 <p className="h5-card-title">Greater Worship 26</p>
                 <div className="h5-albums">
                   {[
-                    ["Main stage", "1,240", `${V6}/gw-1.webp`],
-                    ["Photo booth", "386", `${V6}/gw-2.webp`],
-                    ["Backstage", "212", `${V6}/gw-3.webp`],
-                    ["Day 2", "954", `${V6}/gw-4.webp`],
+                    ["Auditorium", "1,240", `${V6}/gw-1.webp`],
+                    ["Youth area", "386", `${V6}/gw-2.webp`],
+                    ["Bleachers", "212", `${V6}/gw-3.webp`],
+                    ["Minister section", "954", `${V6}/gw-4.webp`],
                   ].map(([name, count, img]) => (
                     <div key={name}>
                       <div className="h5-album" style={{ backgroundImage: `url(${img})` }}>
