@@ -3813,3 +3813,6 @@ body {
 
 /* Header: no bottom stroke */
 .v3-top, .h5 .v3-top { border-bottom: 0 !important; box-shadow: none !important; }
+
+/* No side frame lines */
+.h5::before, .h5::after { display: none !important; }
