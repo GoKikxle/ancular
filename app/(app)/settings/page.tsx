@@ -4,6 +4,7 @@ import { getUser } from "@/lib/supabase/server";
 import { ClearSearchForm, DeleteAccountForm, ProfileForm } from "./SettingsForms";
 import { PlanSection } from "@/components/billing/PlanSection";
 import Link from "next/link";
+import { EmailNotifications } from "@/components/settings/EmailNotifications";
 import { billingEnabled } from "@/lib/billing";
 import { visitorCurrency } from "@/lib/currency";
 import { readHostPlanState, shortDate } from "@/lib/plan-state";
@@ -26,10 +27,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
   const name = (user.user_metadata?.full_name as string | undefined)?.trim() ?? "";
   const billingOn = billingEnabled();
-  const [{ data: billing }, host, currency] = await Promise.all([
+  const [{ data: billing }, host, currency, { data: prefs }] = await Promise.all([
     supabase.from("host_billing").select("stripe_subscription_id").eq("user_id", user.id).maybeSingle(),
     readHostPlanState(supabase),
     visitorCurrency(),
+    supabase.from("notification_settings").select("emails").eq("user_id", user.id).maybeSingle(),
   ]);
 
   return (
@@ -56,6 +58,9 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             billingOn={billingOn}
             currency={currency}
           />
+        </Section>
+        <Section title="Notifications">
+          <EmailNotifications on={prefs?.emails ?? true} />
         </Section>
         <Section title="Organisation">
           <p className="t-item-sub">

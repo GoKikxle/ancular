@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { startTour } from "@/components/onboarding/Tour";
 import { useEffect, useRef, useState } from "react";
 import { signOut } from "@/app/(app)/actions";
 
@@ -11,6 +13,15 @@ import { signOut } from "@/app/(app)/actions";
 export function AccountMenu({ name, email }: { name: string; email: string | null }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const pathname = usePathname();
+
+  // The tour lives on the dashboard; from anywhere else, go there and start it.
+  const tourAgain = () => {
+    setOpen(false);
+    if (pathname === "/dashboard") startTour("dashboard");
+    else router.push("/dashboard?tour=1");
+  };
   const initials =
     name
       .split(/[\s@.]+/)
@@ -72,6 +83,9 @@ export function AccountMenu({ name, email }: { name: string; email: string | nul
             <Link href="/settings" role="menuitem" className={item} onClick={() => setOpen(false)}>
               Settings
             </Link>
+            <button type="button" role="menuitem" className={`${item} max-lg:hidden`} onClick={tourAgain}>
+              Take the tour again
+            </button>
           </div>
           <div className="mt-1 border-t border-hairline pt-1">
             <form action={signOut}>

@@ -105,6 +105,16 @@ Stop emails for this event: ${stop}`;
   if (res.error && res.sent === 0) {
     // Nothing went out: release the claim so the host can try again.
     await admin.from("events").update({ photos_notified_at: null }).eq("id", eventId);
+  } else if (res.sent > 0) {
+    await admin.rpc("notify", {
+      p_user: ev.owner_id,
+      p_account: ev.owner_id,
+      p_kind: "photos_live",
+      p_title: `Photos from ${ev.name} are live`,
+      p_body: `We emailed ${res.sent} ${res.sent === 1 ? "guest" : "guests"} to come and find their photos.`,
+      p_href: `/events/${ev.id}?tab=photos`,
+      p_dedupe: `photos_live:${ev.id}`,
+    });
   }
   return res;
 }

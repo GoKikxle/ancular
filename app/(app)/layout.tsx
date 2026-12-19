@@ -8,6 +8,8 @@ import { getUser } from "@/lib/supabase/server";
 import { AccountSwitcher } from "@/components/layout/AccountSwitcher";
 import { loadWorkspaces } from "@/lib/workspace";
 import { Tour } from "@/components/onboarding/Tour";
+import { NotificationBell } from "@/components/layout/NotificationBell";
+import { unreadCount } from "@/lib/notifications";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { supabase, user, emailVerified } = await getUser();
@@ -24,7 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     : "Local preview";
 
   // Only people on a team get the switcher; everyone else has just their own account.
-  const ws = user ? await loadWorkspaces(supabase, user) : null;
+  const [ws, unread] = user ? await Promise.all([loadWorkspaces(supabase, user), unreadCount(supabase)]) : [null, 0];
 
   return (
     <div className="min-h-dvh">
@@ -37,7 +39,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         ]}
         action={
           user ? (
-            <AccountMenu name={name ?? ""} email={user.email ?? null} />
+            <div className="flex items-center gap-1.5">
+              <NotificationBell initialUnread={unread} />
+              <AccountMenu name={name ?? ""} email={user.email ?? null} />
+            </div>
           ) : (
             <span className="t-meta">Local preview</span>
           )

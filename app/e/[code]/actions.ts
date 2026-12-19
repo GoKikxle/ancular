@@ -1,8 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { emailNotification } from "@/lib/notify-email";
 import { isEmailVerified } from "@/lib/auth";
-import { getUser } from "@/lib/supabase/server";
+import { createAdminClient, getUser } from "@/lib/supabase/server";
 import { PREVIEW_OWNER_ID, getPreviewEvent, getPreviewEventByInviteCode, previewEnabled } from "@/lib/preview-events";
 import { plainError } from "@/lib/errors";
 import { joinPreviewGuest, previewGuestActive, setPreviewGuestConsent } from "@/lib/preview-guest";
@@ -41,7 +43,31 @@ export async function joinEvent(code: string, _: JoinState, form: FormData): Pro
 
   const { error } = await supabase.rpc("join_event", { p_code: code, p_display_name: name });
   if (error) return { error: plainError(error.message, "Could not join this event. Try again.") };
+  // Approval-only events: the database told the host and event admins under the bell; email them too.
+  const guestId = user.id;
+  after(() => emailGuestRequest(guestId));
   revalidatePath(`/e/${code}`);
+}
+
+async function emailGuestRequest(guestId: string) {
+  try {
+    const admin = createAdminClient();
+    const since = new Date(Date.now() - 2 * 60_000).toISOString();
+    const { data } = await admin
+      .from("notifications")
+      .select("user_id, title, body, href")
+      .eq("kind", "guest_request")
+      .like("dedupe", `%:${guestId}`)
+      .gte("created_at", since);
+    if (!data?.length) return;
+    await emailNotification(
+      admin,
+      data.map((n) => n.user_id as string),
+      { title: data[0].title, body: data[0].body, href: data[0].href, cta: "Review the request" },
+    );
+  } catch {
+    /* Email is a nice-to-have here; the bell already has it. */
+  }
 }
 
 export async function grantPreviewConsent(eventId: string): Promise<{ error?: string }> {
