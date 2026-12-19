@@ -260,7 +260,6 @@ export function StudioBento() {
         {/* Teams */}
         <article className="h5-tile h5-tile-wide">
           <div className="h5-tile-art grad grad-sky" data-m data-loop="8000">
-            <span className="h5-tag h5-tag-sky">Teams</span>
             <div className="h5-card h5-team">
               <div className="h5-invite-row">
                 <span className="h5-input">
@@ -290,7 +289,6 @@ export function StudioBento() {
         {/* Switch accounts */}
         <article className="h5-tile">
           <div className="h5-tile-art grad grad-cream" data-m data-loop="7000">
-            <span className="h5-tag h5-tag-cream">Switch accounts</span>
             <div className="h5-card h5-switch">
               <p className="h5-k px-2 pb-1">Switch account</p>
               {[
@@ -317,7 +315,6 @@ export function StudioBento() {
         {/* Roles */}
         <article className="h5-tile">
           <div className="h5-tile-art grad grad-sage" data-m data-loop="7000">
-            <span className="h5-tag h5-tag-sage">Roles</span>
             <div className="h5-roles">
               {[
                 ["Viewer", "Sees events, photos and guests. Changes nothing.", "viewer"],
@@ -339,7 +336,6 @@ export function StudioBento() {
         {/* Seats */}
         <article className="h5-tile h5-tile-wide">
           <div className="h5-tile-art grad grad-lilac" data-m data-loop="7000">
-            <span className="h5-tag h5-tag-lilac">Seats</span>
             <div className="h5-card h5-seats">
               <div className="flex items-baseline justify-between">
                 <p className="h5-card-sm">Premium · Team</p>
