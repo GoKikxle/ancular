@@ -10,20 +10,25 @@ import { useEffect, useRef, useState } from "react";
 
 type Msg =
   | { id: string; kind: "out" | "in"; text: string }
-  | { id: string; kind: "card" }
+  | { id: string; kind: "card"; title: string; tag: string; grad: string; verified?: boolean }
   | { id: string; kind: "typing" };
 
 const SCRIPT: { at: number; add?: Msg; drop?: string; read?: boolean }[] = [
   { at: 400, add: { id: "t1", kind: "typing" } },
   { at: 1600, drop: "t1", add: { id: "m1", kind: "in", text: "Thank you for coming to TedXLondon! 💛 We loved having you. Here are your photos from Day 1." } },
-  { at: 2500, add: { id: "card", kind: "card" } },
+  { at: 2500, add: { id: "card", kind: "card", title: "TedXLondon Day 1 photos", tag: "Tedxlondon", grad: "grad-lilac", verified: true } },
   { at: 4200, add: { id: "m2", kind: "out", text: "Aww, thank you! Let me check it out 🙌" } },
   { at: 4800, read: true },
   { at: 6600, add: { id: "m3", kind: "out", text: "I found my photos instantly. This means so much, a memory I’ll keep of TedX." } },
   { at: 8400, add: { id: "m4", kind: "out", text: "Please let me know when early bird tickets for the next event go live!" } },
   { at: 9000, read: true },
+  { at: 9800, add: { id: "t2", kind: "typing" } },
+  { at: 11000, drop: "t2", add: { id: "m5", kind: "in", text: "We’re so glad you love them! 💜 Early bird tickets are live now:" } },
+  { at: 11900, add: { id: "card2", kind: "card", title: "TedXLondon 2027 · Early bird", tag: "Tickets", grad: "grad-sky" } },
+  { at: 14000, add: { id: "m6", kind: "out", text: "Got my tickets! 🎉" } },
+  { at: 14600, read: true },
 ];
-const LOOP_MS = 13500;
+const LOOP_MS = 18500;
 const FINAL: Msg[] = SCRIPT.reduce<Msg[]>((acc, s) => {
   let next = s.drop ? acc.filter((m) => m.id !== s.drop) : acc;
   if (s.add) next = [...next, s.add];
@@ -133,16 +138,20 @@ export function ChatPhone() {
                     </span>
                   ) : m.kind === "card" ? (
                     <div className="cp-card">
-                      <div className="cp-card-img grad grad-lilac" />
+                      <div className={`cp-card-img grad ${m.grad}`} />
                       <div className="cp-card-cap">
-                        <p className="cp-card-t">TedXLondon Day 1 photos</p>
+                        <p className="cp-card-t">{m.title}</p>
                         <p className="cp-card-d">
-                          Tedxlondon
-                          <svg width="13" height="13" viewBox="0 0 24 24" aria-label="verified">
-                            <path fill="#7b55ea" d="M12 1.5 14.6 3.4 17.8 3.2 18.8 6.3 21.4 8.2 20.4 11.3 21.4 14.4 18.8 16.3 17.8 19.4 14.6 19.2 12 21.1 9.4 19.2 6.2 19.4 5.2 16.3 2.6 14.4 3.6 11.3 2.6 8.2 5.2 6.3 6.2 3.2 9.4 3.4Z" />
-                            <path d="m8.3 11.4 2.5 2.5 4.9-5" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                          </svg>
-                          Verified
+                          {m.tag}
+                          {m.verified && (
+                            <>
+                              <svg width="13" height="13" viewBox="0 0 24 24" aria-label="verified">
+                                <path fill="#7b55ea" d="M12 1.5 14.6 3.4 17.8 3.2 18.8 6.3 21.4 8.2 20.4 11.3 21.4 14.4 18.8 16.3 17.8 19.4 14.6 19.2 12 21.1 9.4 19.2 6.2 19.4 5.2 16.3 2.6 14.4 3.6 11.3 2.6 8.2 5.2 6.3 6.2 3.2 9.4 3.4Z" />
+                                <path d="m8.3 11.4 2.5 2.5 4.9-5" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                              </svg>
+                              Verified
+                            </>
+                          )}
                         </p>
                       </div>
                     </div>
