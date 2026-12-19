@@ -5,6 +5,7 @@ import { CookieConsent } from "@/components/consent/CookieConsent";
 import { OptionalAnalytics } from "@/components/consent/OptionalAnalytics";
 import { VisitBeacon } from "@/components/analytics/VisitBeacon";
 import { NavProgress } from "@/components/layout/NavProgress";
+import { MailtoFallback } from "@/components/MailtoFallback";
 
 export const metadata: Metadata = {
   title: {
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Suspense fallback={null}>
           <VisitBeacon />
         </Suspense>
+        <MailtoFallback />
       </body>
     </html>
   );
