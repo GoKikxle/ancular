@@ -4,6 +4,7 @@ import { MarketingHeader } from "@/components/landing/MarketingHeader";
 import { FaqList } from "@/components/marketing/FaqList";
 import { HOME_FAQS } from "@/components/marketing/faqs";
 import { CircleField } from "@/components/landing/CircleField";
+import { CameraTile, LockTile, ShapeTile } from "@/components/landing/HeroTiles";
 import { BlurWords, EventStory, MorningAfter, PrivacyTable, StudioBento } from "@/components/landing/HomeStories";
 import {
   IconApprove,
@@ -56,12 +57,15 @@ export function HomeV5({ currency }: { currency: Currency }) {
         {/* ---------- Hero ---------- */}
         <section className="h5-hero">
           <div className="h5-wrap h5-hero-text">
-            <h1 className="h5-display">
-              Every guest. Every photo.
-              <br /> Delivered privately.
+            <a href="#teams" className="h5-pill">
+              <span className="h5-pill-new">New</span>
+              Teams for studios
+            </a>
+            <h1 className="h5-display h5-hero-h1">
+              Give your guests <CameraTile /> the gift of <ShapeTile /> their own photos <LockTile />
             </h1>
             <p className="h5-lead">
-              Every guest gets their photos the same night. They post them, and tag you.
+              One selfie finds every photo they&apos;re in, the same night. Nobody sees anyone else&apos;s.
             </p>
             <div className="h5-ctas">
               <Link href="/signup" className="h5-btn h5-btn-ink">

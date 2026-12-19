@@ -3816,3 +3816,38 @@ body {
 
 /* No side frame lines */
 .h5::before, .h5::after { display: none !important; }
+
+/* ---- Hero: headline with animated tiles between the words ---- */
+.h5-pill { display: inline-flex; align-items: center; gap: 10px; height: 36px; padding: 0 14px 0 4px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); font-size: 14.5px; color: var(--ink5); margin-bottom: 32px; transition: box-shadow .2s ease; }
+.h5-pill:hover { box-shadow: inset 0 0 0 1px rgba(0,0,0,.22); }
+.h5-pill-new { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 7px; background: #f1f1f1; font: 500 11.5px/1 "Geist Mono Variable", ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; }
+.h5-hero-h1 { font-weight: 600; letter-spacing: -0.055em; line-height: 1.08; max-width: 15ch; text-wrap: balance; }
+.ht { display: inline-flex; align-items: center; justify-content: center; vertical-align: -0.12em; height: 0.86em; border-radius: 0.2em; background: #f2f2f2; box-shadow: inset 0 0 0 1px rgba(0,0,0,.04); margin: 0 0.04em; overflow: hidden; }
+.ht svg { height: 82%; width: auto; overflow: visible; }
+.ht-shape { width: 1.05em; }
+.ht-camera { width: 1.5em; }
+.ht-lock { width: 0.95em; }
+.ht-camera svg { height: 92%; }
+
+/* Camera: press, flash, iris, a photo slides out (4.5s loop) */
+.ht-camera svg * { transform-box: fill-box; transform-origin: center; }
+.ht-button { animation: ht-press 4.5s ease-in-out infinite; }
+.ht-burst { opacity: 0; animation: ht-burst 4.5s ease-out infinite; }
+.ht-iris { animation: ht-iris 4.5s ease-in-out infinite; }
+.ht-photo { animation: ht-photo 4.5s cubic-bezier(.3,.7,.2,1) infinite; }
+@keyframes ht-press { 0%, 18%, 26%, 100% { transform: none; } 21% { transform: translateY(2.5px); } }
+@keyframes ht-burst { 0%, 21% { opacity: 0; transform: scale(.4); } 24% { opacity: 1; transform: scale(1.1); } 34%, 100% { opacity: 0; transform: scale(1.3); } }
+@keyframes ht-iris { 0%, 20%, 30%, 100% { transform: none; } 24% { transform: scale(.25); } }
+@keyframes ht-photo { 0%, 30% { transform: translateY(-30px); opacity: 0; } 34% { opacity: 1; } 62% { transform: translateY(0); opacity: 1; } 88% { transform: translateY(0); opacity: 1; } 96%, 100% { transform: translateY(0); opacity: 0; } }
+
+/* Lock: key turns, shackle opens, closes, key turns back (4s loop) */
+.ht-lock svg * { transform-box: fill-box; }
+.ht-key { transform-origin: 50% 25%; animation: ht-key 4s ease-in-out infinite; }
+.ht-shackle { animation: ht-shackle 4s cubic-bezier(.5,0,.2,1) infinite; transform-origin: 100% 100%; }
+@keyframes ht-key { 0%, 10% { transform: rotate(0); } 22%, 62% { transform: rotate(90deg); } 74%, 100% { transform: rotate(0); } }
+@keyframes ht-shackle { 0%, 22% { transform: none; } 34%, 52% { transform: translateY(-10px) rotate(-22deg); } 62%, 100% { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ht *, .ht-photo { animation: none !important; }
+  .ht-photo { opacity: 0; }
+}
