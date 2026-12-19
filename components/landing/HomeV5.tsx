@@ -61,7 +61,7 @@ export function HomeV5({ currency }: { currency: Currency }) {
               <span className="h5-pill-new">New</span>
               Teams for studios
             </a>
-            <h1 className="h5-display h5-hero-h1">
+            <h1 className="h5-display">
               Give your guests <CameraTile /> the gift of <ShapeTile /> their own photos <LockTile />
             </h1>
             <p className="h5-lead">
