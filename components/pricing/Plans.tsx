@@ -138,7 +138,7 @@ export function Plans({
       id: "premium",
       name: "Premium",
       Icon: IconPremium,
-      for: "Studios and busy photographers.",
+      for: "Studios and big teams.",
       price: money(price.premium[interval]),
       unit: per,
       note:
