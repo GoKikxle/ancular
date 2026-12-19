@@ -3,7 +3,7 @@
 /**
  * Hero visual (19 Dec 2026): an iMessage-style chat between a guest and the host, played on a loop.
  * Phone styling follows beside.com's hero phone (340×739, 56px radius, frosted header pills,
- * #009dff / #e9e9e9 bubbles, link-preview card). Messages glide in from the bottom and older ones
+ * Ancular-purple / #e9e9e9 bubbles, link-preview card). Messages glide in from the bottom and older ones
  * scroll up under the header. Runs only while on screen; reduced motion shows the finished chat.
  */
 import { useEffect, useRef, useState } from "react";
@@ -30,7 +30,6 @@ const FINAL: Msg[] = SCRIPT.reduce<Msg[]>((acc, s) => {
   return next;
 }, []);
 
-const CARD_PHOTOS = ["/landing/v6/tf-1.webp", "/landing/v6/tf-2.webp", "/landing/v6/tf-3.webp", "/landing/v6/tf-4.webp"];
 
 export function ChatPhone() {
   const ref = useRef<HTMLDivElement>(null);
@@ -134,12 +133,7 @@ export function ChatPhone() {
                     </span>
                   ) : m.kind === "card" ? (
                     <div className="cp-card">
-                      <div className="cp-card-img">
-                        {CARD_PHOTOS.map((src) => (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img key={src} src={src} alt="" />
-                        ))}
-                      </div>
+                      <div className="cp-card-img grad grad-lilac" />
                       <div className="cp-card-cap">
                         <p className="cp-card-t">TedXLondon Day 1 photos</p>
                         <p className="cp-card-d">
